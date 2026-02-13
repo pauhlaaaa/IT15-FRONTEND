@@ -1,0 +1,154 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "Invoices - BookEase";
+    ViewData["ActivePage"] = "Invoices";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    @await Html.PartialAsync("_CustomerHead")
+</head>
+<body class="bg-light-bg font-poppins">
+<div class="min-h-screen bg-light-bg">
+    <div class="flex">
+        @await Html.PartialAsync("_CustomerSidebar")
+
+        <!-- Main Content -->
+        <div class="flex-1 p-8">
+            <div class="max-w-6xl mx-auto">
+                <!-- Page Header -->
+                <button onclick="history.back()" class="inline-flex items-center mb-4 text-sm font-medium text-gray-500 hover:text-blue-600 transition">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                    Back
+                </button>
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-gray-800">Invoices</h1>
+                    <p class="mt-1 text-gray-500">View and download your invoices and payment records.</p>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-1 gap-6 mb-8 sm:grid-cols-3">
+                    <div class="p-6 bg-white border border-gray-100 shadow-sm rounded-xl">
+                        <p class="text-sm font-medium text-gray-500">Total Invoices</p>
+                        <p class="mt-1 text-2xl font-bold text-gray-900">18</p>
+                    </div>
+                    <div class="p-6 bg-white border border-gray-100 shadow-sm rounded-xl">
+                        <p class="text-sm font-medium text-gray-500">Paid</p>
+                        <p class="mt-1 text-2xl font-bold text-green-600">₱10,847.00</p>
+                    </div>
+                    <div class="p-6 bg-white border border-gray-100 shadow-sm rounded-xl">
+                        <p class="text-sm font-medium text-gray-500">Unpaid</p>
+                        <p class="mt-1 text-2xl font-bold text-amber-600">₱350.00</p>
+                    </div>
+                </div>
+
+                <!-- Invoices Table -->
+                <div class="bg-white border border-gray-100 shadow-sm rounded-xl">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="text-left bg-gray-50">
+                                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">Invoice #</th>
+                                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">Order #</th>
+                                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">Issued Date</th>
+                                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">Due Date</th>
+                                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">Amount</th>
+                                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">Status</th>
+                                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="px-6 py-4 text-sm font-medium text-blue-600">INV-2026-0024</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">#ORD-2026-0024</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Feb 10, 2026</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Feb 10, 2026</td>
+                                    <td class="px-6 py-4 text-sm font-semibold text-gray-900">₱1,249.00</td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Paid</span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex space-x-2">
+                                            <button onclick="openViewModal('Invoice INV-2026-0024', [{label:'Invoice',value:'INV-2026-0024'},{label:'Order',value:'#ORD-2026-0024'},{label:'Issued Date',value:'Feb 10, 2026'},{label:'Due Date',value:'Feb 10, 2026'},{label:'Amount',value:'₱1,249.00'},{label:'Status',value:'Paid'}])" class="px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 transition">View</button>
+                                            <button type="button" onclick="downloadInvoicePDF('INV-2026-0024', 'ORD-2026-0024', 'Customer', 'Feb 10, 2026', '₱1,249.00', 'Paid')" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition">
+                                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                </svg>
+                                                Download PDF
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="px-6 py-4 text-sm font-medium text-blue-600">INV-2026-0023</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">#ORD-2026-0023</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Feb 8, 2026</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Feb 8, 2026</td>
+                                    <td class="px-6 py-4 text-sm font-semibold text-gray-900">₱589.00</td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Paid</span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex space-x-2">
+                                            <button onclick="openViewModal('Invoice INV-2026-0023', [{label:'Invoice',value:'INV-2026-0023'},{label:'Order',value:'#ORD-2026-0023'},{label:'Issued Date',value:'Feb 8, 2026'},{label:'Due Date',value:'Feb 8, 2026'},{label:'Amount',value:'₱589.00'},{label:'Status',value:'Paid'}])" class="px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 transition">View</button>
+                                            <button type="button" onclick="downloadInvoicePDF('INV-2026-0023', 'ORD-2026-0023', 'Customer', 'Feb 8, 2026', '₱589.00', 'Paid')" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition">
+                                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                </svg>
+                                                Download PDF
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="px-6 py-4 text-sm font-medium text-blue-600">INV-2026-0022</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">#ORD-2026-0022</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Feb 5, 2026</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Feb 12, 2026</td>
+                                    <td class="px-6 py-4 text-sm font-semibold text-gray-900">₱350.00</td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2.5 py-1 text-xs font-semibold text-amber-700 bg-amber-100 rounded-full">Unpaid</span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <a href="/Cart/Checkout" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-white bg-amber-500 rounded-lg hover:bg-amber-600 transition">
+                                            Pay Now
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="px-6 py-4 text-sm font-medium text-blue-600">INV-2026-0021</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">#ORD-2026-0021</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Jan 28, 2026</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Jan 28, 2026</td>
+                                    <td class="px-6 py-4 text-sm font-semibold text-gray-900">₱899.00</td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Paid</span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex space-x-2">
+                                            <button onclick="openViewModal('Invoice INV-2026-0021', [{label:'Invoice',value:'INV-2026-0021'},{label:'Order',value:'#ORD-2026-0021'},{label:'Issued Date',value:'Jan 28, 2026'},{label:'Due Date',value:'Jan 28, 2026'},{label:'Amount',value:'₱899.00'},{label:'Status',value:'Paid'}])" class="px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 transition">View</button>
+                                            <button type="button" onclick="downloadInvoicePDF('INV-2026-0021', 'ORD-2026-0021', 'Customer', 'Jan 28, 2026', '₱899.00', 'Paid')" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition">
+                                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                </svg>
+                                                Download PDF
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+@await Html.PartialAsync("_ActionModals")
+@await Html.PartialAsync("_SidebarCollapse")
+</body>
+</html>

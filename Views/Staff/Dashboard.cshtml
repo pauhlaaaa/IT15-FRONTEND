@@ -1,0 +1,200 @@
+@{
+    ViewData["Title"] = "Staff Dashboard";
+    Layout = "_StaffLayout";
+}
+
+<!-- Page Header -->
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800">Staff Dashboard</h1>
+    <p class="mt-1 text-gray-500">Monitor your support workload and performance</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 gap-4 mb-8 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+            </div>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800">87</h3>
+        <p class="text-sm text-gray-600">Total Assigned Tickets</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-50">
+                <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">12</span>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800">12</h3>
+        <p class="text-sm text-gray-600">Open Tickets</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-purple-50">
+                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            </div>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800">8</h3>
+        <p class="text-sm text-gray-600">In Progress</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-50">
+                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-green-100 text-green-800">+18%</span>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800">67</h3>
+        <p class="text-sm text-gray-600">Resolved This Month</p>
+    </div>
+</div>
+
+<!-- Two-column layout: Recent Tickets + Ticket Status chart -->
+<div class="grid grid-cols-1 gap-6 mb-8 lg:grid-cols-3">
+    <!-- Left: Recent Tickets table (2 cols) -->
+    <div class="overflow-hidden bg-white border border-gray-100 rounded-xl shadow-sm lg:col-span-2">
+        <div class="px-6 py-4 border-b border-gray-100">
+            <h2 class="text-lg font-bold text-gray-800">Recent Tickets</h2>
+            <p class="text-sm text-gray-500">Latest support requests</p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="text-left text-gray-600 bg-gray-50">
+                        <th class="px-6 py-4 text-xs font-semibold tracking-wider uppercase">Ticket ID</th>
+                        <th class="px-6 py-4 text-xs font-semibold tracking-wider uppercase">Customer</th>
+                        <th class="px-6 py-4 text-xs font-semibold tracking-wider uppercase">Subject</th>
+                        <th class="px-6 py-4 text-xs font-semibold tracking-wider uppercase">Priority</th>
+                        <th class="px-6 py-4 text-xs font-semibold tracking-wider uppercase">Status</th>
+                        <th class="px-6 py-4 text-xs font-semibold tracking-wider uppercase">Date</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    <tr class="transition hover:bg-gray-50">
+                        <td class="px-6 py-4"><a href="#" onclick="openViewModal('Ticket TKT-0087', [{label:'Customer',value:'Maria Santos'},{label:'Subject',value:'Payment declined on Order #2040'},{label:'Priority',value:'High'},{label:'Status',value:'Open'},{label:'Date',value:'Feb 14, 2026'}]); return false;" class="text-sm font-medium text-blue-600 hover:underline">TKT-0087</a></td>
+                        <td class="px-6 py-4 text-sm text-gray-800">Maria Santos</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 max-w-[180px] truncate">Payment declined on Order #2040</td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-100 rounded-full">High</span></td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-blue-800 bg-blue-100 rounded-full">Open</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-600">Feb 14, 2026</td>
+                    </tr>
+                    <tr class="transition hover:bg-gray-50">
+                        <td class="px-6 py-4"><a href="#" onclick="openViewModal('Ticket TKT-0086', [{label:'Customer',value:'Juan Dela Cruz'},{label:'Subject',value:'Book delivery delayed'},{label:'Priority',value:'Medium'},{label:'Status',value:'In Progress'},{label:'Date',value:'Feb 13, 2026'}]); return false;" class="text-sm font-medium text-blue-600 hover:underline">TKT-0086</a></td>
+                        <td class="px-6 py-4 text-sm text-gray-800">Juan Dela Cruz</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 max-w-[180px] truncate">Book delivery delayed</td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-blue-800 bg-blue-100 rounded-full">Medium</span></td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-100 rounded-full">In Progress</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-600">Feb 13, 2026</td>
+                    </tr>
+                    <tr class="transition hover:bg-gray-50">
+                        <td class="px-6 py-4"><a href="#" onclick="openViewModal('Ticket TKT-0085', [{label:'Customer',value:'Ana Reyes'},{label:'Subject',value:'Wrong book received'},{label:'Priority',value:'High'},{label:'Status',value:'Open'},{label:'Date',value:'Feb 13, 2026'}]); return false;" class="text-sm font-medium text-blue-600 hover:underline">TKT-0085</a></td>
+                        <td class="px-6 py-4 text-sm text-gray-800">Ana Reyes</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 max-w-[180px] truncate">Wrong book received</td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-100 rounded-full">High</span></td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-blue-800 bg-blue-100 rounded-full">Open</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-600">Feb 13, 2026</td>
+                    </tr>
+                    <tr class="transition hover:bg-gray-50">
+                        <td class="px-6 py-4"><a href="#" onclick="openViewModal('Ticket TKT-0084', [{label:'Customer',value:'Pedro Garcia'},{label:'Subject',value:'Refund request for cancelled order'},{label:'Priority',value:'Medium'},{label:'Status',value:'In Progress'},{label:'Date',value:'Feb 12, 2026'}]); return false;" class="text-sm font-medium text-blue-600 hover:underline">TKT-0084</a></td>
+                        <td class="px-6 py-4 text-sm text-gray-800">Pedro Garcia</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 max-w-[180px] truncate">Refund request for cancelled order</td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-blue-800 bg-blue-100 rounded-full">Medium</span></td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-100 rounded-full">In Progress</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-600">Feb 12, 2026</td>
+                    </tr>
+                    <tr class="transition hover:bg-gray-50">
+                        <td class="px-6 py-4"><a href="#" onclick="openViewModal('Ticket TKT-0083', [{label:'Customer',value:'Corazon Aquino'},{label:'Subject',value:'Payment refund request'},{label:'Priority',value:'Low'},{label:'Status',value:'Resolved'},{label:'Date',value:'Feb 12, 2026'}]); return false;" class="text-sm font-medium text-blue-600 hover:underline">TKT-0083</a></td>
+                        <td class="px-6 py-4 text-sm text-gray-800">Corazon Aquino</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 max-w-[180px] truncate">Payment refund request</td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-gray-700 bg-gray-200 rounded-full">Low</span></td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Resolved</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-600">Feb 12, 2026</td>
+                    </tr>
+                    <tr class="transition hover:bg-gray-50">
+                        <td class="px-6 py-4"><a href="#" onclick="openViewModal('Ticket TKT-0082', [{label:'Customer',value:'Eduardo Villanueva'},{label:'Subject',value:'Damaged book received'},{label:'Priority',value:'High'},{label:'Status',value:'Resolved'},{label:'Date',value:'Feb 11, 2026'}]); return false;" class="text-sm font-medium text-blue-600 hover:underline">TKT-0082</a></td>
+                        <td class="px-6 py-4 text-sm text-gray-800">Eduardo Villanueva</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 max-w-[180px] truncate">Damaged book received</td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-100 rounded-full">High</span></td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Resolved</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-600">Feb 11, 2026</td>
+                    </tr>
+                    <tr class="transition hover:bg-gray-50">
+                        <td class="px-6 py-4"><a href="#" onclick="openViewModal('Ticket TKT-0081', [{label:'Customer',value:'Lourdes Mendoza'},{label:'Subject',value:'Account login problem'},{label:'Priority',value:'Low'},{label:'Status',value:'Resolved'},{label:'Date',value:'Feb 10, 2026'}]); return false;" class="text-sm font-medium text-blue-600 hover:underline">TKT-0081</a></td>
+                        <td class="px-6 py-4 text-sm text-gray-800">Lourdes Mendoza</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 max-w-[180px] truncate">Account login problem</td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-gray-700 bg-gray-200 rounded-full">Low</span></td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Resolved</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-600">Feb 10, 2026</td>
+                    </tr>
+                    <tr class="transition hover:bg-gray-50">
+                        <td class="px-6 py-4"><a href="#" onclick="openViewModal('Ticket TKT-0080', [{label:'Customer',value:'Ramon Torres'},{label:'Subject',value:'Shipping delay inquiry'},{label:'Priority',value:'Medium'},{label:'Status',value:'In Progress'},{label:'Date',value:'Feb 9, 2026'}]); return false;" class="text-sm font-medium text-blue-600 hover:underline">TKT-0080</a></td>
+                        <td class="px-6 py-4 text-sm text-gray-800">Ramon Torres</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 max-w-[180px] truncate">Shipping delay inquiry</td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-blue-800 bg-blue-100 rounded-full">Medium</span></td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-100 rounded-full">In Progress</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-600">Feb 9, 2026</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Right: Ticket Status chart card -->
+    <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <h2 class="mb-6 text-lg font-bold text-gray-800">Ticket Status</h2>
+        <div class="space-y-6">
+            <div>
+                <div class="flex justify-between mb-1.5">
+                    <span class="text-sm font-medium text-gray-700">Open</span>
+                    <span class="text-sm font-semibold text-blue-600">12</span>
+                </div>
+                <div class="h-2.5 w-full rounded-full bg-gray-100 overflow-hidden">
+                    <div class="h-full rounded-full bg-blue-500" style="width: 13.8%;"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex justify-between mb-1.5">
+                    <span class="text-sm font-medium text-gray-700">In Progress</span>
+                    <span class="text-sm font-semibold text-amber-600">8</span>
+                </div>
+                <div class="h-2.5 w-full rounded-full bg-gray-100 overflow-hidden">
+                    <div class="h-full rounded-full bg-amber-500" style="width: 9.2%;"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex justify-between mb-1.5">
+                    <span class="text-sm font-medium text-gray-700">Resolved</span>
+                    <span class="text-sm font-semibold text-green-600">67</span>
+                </div>
+                <div class="h-2.5 w-full rounded-full bg-gray-100 overflow-hidden">
+                    <div class="h-full rounded-full bg-green-500" style="width: 77%;"></div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-6 pt-6 border-t border-gray-100">
+            <p class="text-sm text-gray-600">Avg Resolution Time</p>
+            <p class="text-xl font-bold text-gray-800">1.8 days</p>
+        </div>
+    </div>
+</div>
+
+<!-- Performance Summary -->
+<div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
+    <h2 class="mb-6 text-lg font-bold text-gray-800">Performance Summary</h2>
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div>
+            <p class="text-sm text-gray-600">Tickets Handled Today</p>
+            <p class="text-2xl font-bold text-gray-800">5</p>
+        </div>
+        <div>
+            <p class="text-sm text-gray-600">Escalated This Week</p>
+            <p class="text-2xl font-bold text-gray-800">2</p>
+        </div>
+        <div>
+            <p class="text-sm text-gray-600">Customer Satisfaction</p>
+            <p class="text-2xl font-bold text-green-600">94%</p>
+        </div>
+    </div>
+</div>

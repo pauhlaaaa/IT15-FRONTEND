@@ -1,0 +1,16 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\assets",
+    "\\Controllers",
+    "\\Data",
+    "\\Views",
+    "\\Views\\Admin",
+    "\\Views\\Book",
+    "\\Views\\Cart",
+    "\\Views\\Home",
+    "\\Views\\Shared"
+  ],
+  "SelectedNode": "\\Views\\Account\\Dashboard.cshtml",
+  "PreviewInSolutionExplorer": false
+}

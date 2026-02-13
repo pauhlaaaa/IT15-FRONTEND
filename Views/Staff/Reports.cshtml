@@ -1,0 +1,185 @@
+@{
+    Layout = "_StaffLayout";
+    ViewData["Title"] = "Reports";
+}
+
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800">Support Reports</h1>
+    <p class="mt-1 text-gray-500">Your support performance metrics (limited access)</p>
+</div>
+
+<!-- Date Range Filter Bar -->
+<div class="p-4 mb-6 bg-white border border-gray-100 rounded-xl shadow-sm">
+    <div class="flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-2">
+            <input type="date" class="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+            <span class="text-gray-400">to</span>
+            <input type="date" class="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+        </div>
+        <button type="button" onclick="alert('Exporting PDF...')" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            Export PDF
+        </button>
+        <button type="button" onclick="alert('Exporting Excel...')" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            Export Excel
+        </button>
+    </div>
+</div>
+
+<!-- Report Cards - 2-column grid -->
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <!-- Tickets Handled -->
+    <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <h2 class="mb-4 text-lg font-semibold text-gray-800">Tickets Handled</h2>
+        <div class="space-y-3 mb-4">
+            <div class="flex justify-between">
+                <span class="text-sm text-gray-600">Total Handled</span>
+                <span class="text-lg font-bold text-gray-900">87</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-sm text-gray-600">This Week</span>
+                <span class="font-medium text-gray-800">23</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-sm text-gray-600">This Month</span>
+                <span class="font-medium text-gray-800">67</span>
+            </div>
+        </div>
+        <p class="mb-2 text-xs font-medium text-gray-500 uppercase">Last 6 months</p>
+        <div class="flex items-end gap-2 h-16">
+            <div class="flex-1 bg-blue-200 rounded-t" style="height: 45%"></div>
+            <div class="flex-1 bg-blue-300 rounded-t" style="height: 60%"></div>
+            <div class="flex-1 bg-blue-400 rounded-t" style="height: 75%"></div>
+            <div class="flex-1 bg-blue-500 rounded-t" style="height: 85%"></div>
+            <div class="flex-1 bg-blue-600 rounded-t" style="height: 70%"></div>
+            <div class="flex-1 bg-blue-600 rounded-t" style="height: 100%"></div>
+        </div>
+        <div class="flex justify-between mt-1 text-[10px] text-gray-500">
+            <span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span><span>Feb</span>
+        </div>
+    </div>
+
+    <!-- Resolution Performance -->
+    <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <h2 class="mb-4 text-lg font-semibold text-gray-800">Resolution Performance</h2>
+        <div class="space-y-3 mb-4">
+            <div class="flex justify-between">
+                <span class="text-sm text-gray-600">Average Resolution Time</span>
+                <span class="text-lg font-bold text-gray-900">1.8 days</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-sm text-gray-600">Fastest</span>
+                <span class="font-medium text-green-600">2 hours</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-sm text-gray-600">Slowest</span>
+                <span class="font-medium text-amber-600">5.2 days</span>
+            </div>
+        </div>
+        <p class="mb-2 text-xs font-medium text-gray-500 uppercase">Within SLA</p>
+        <div class="w-full h-4 bg-gray-200 rounded-full overflow-hidden">
+            <div class="h-full bg-green-500 rounded-full" style="width: 92%"></div>
+        </div>
+        <p class="mt-1 text-sm font-medium text-green-700">92%</p>
+    </div>
+
+    <!-- Status Breakdown -->
+    <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <h2 class="mb-4 text-lg font-semibold text-gray-800">Status Breakdown</h2>
+        <div class="space-y-3">
+            <div>
+                <div class="flex justify-between mb-1 text-sm">
+                    <span class="text-gray-600">Open</span>
+                    <span class="font-medium text-gray-800">12</span>
+                </div>
+                <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-blue-500 rounded-full" style="width: 13%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex justify-between mb-1 text-sm">
+                    <span class="text-gray-600">In Progress</span>
+                    <span class="font-medium text-gray-800">8</span>
+                </div>
+                <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-amber-500 rounded-full" style="width: 9%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex justify-between mb-1 text-sm">
+                    <span class="text-gray-600">Resolved</span>
+                    <span class="font-medium text-gray-800">67</span>
+                </div>
+                <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-green-500 rounded-full" style="width: 74%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex justify-between mb-1 text-sm">
+                    <span class="text-gray-600">Escalated</span>
+                    <span class="font-medium text-gray-800">3</span>
+                </div>
+                <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-red-500 rounded-full" style="width: 3%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Satisfaction -->
+    <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <h2 class="mb-4 text-lg font-semibold text-gray-800">Customer Satisfaction</h2>
+        <div class="space-y-3 mb-4">
+            <div class="flex justify-between items-baseline">
+                <span class="text-sm text-gray-600">Overall Rating</span>
+                <span class="text-2xl font-bold text-gray-900">4.7<span class="text-base font-normal text-gray-500">/5.0</span></span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-sm text-gray-600">Satisfaction Rate</span>
+                <span class="font-bold text-green-600">94%</span>
+            </div>
+        </div>
+        <div class="w-full h-4 mb-4 bg-gray-200 rounded-full overflow-hidden">
+            <div class="h-full bg-green-500 rounded-full" style="width: 94%"></div>
+        </div>
+        <p class="mb-2 text-xs font-medium text-gray-500 uppercase">Rating distribution</p>
+        <div class="space-y-2">
+            <div class="flex items-center gap-2">
+                <span class="w-12 text-xs text-gray-600">5-star</span>
+                <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-green-500 rounded-full" style="width: 72%"></div>
+                </div>
+                <span class="w-8 text-xs font-medium text-gray-700">72%</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="w-12 text-xs text-gray-600">4-star</span>
+                <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-green-400 rounded-full" style="width: 18%"></div>
+                </div>
+                <span class="w-8 text-xs font-medium text-gray-700">18%</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="w-12 text-xs text-gray-600">3-star</span>
+                <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-amber-400 rounded-full" style="width: 6%"></div>
+                </div>
+                <span class="w-8 text-xs font-medium text-gray-700">6%</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="w-12 text-xs text-gray-600">2-star</span>
+                <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-amber-500 rounded-full" style="width: 3%"></div>
+                </div>
+                <span class="w-8 text-xs font-medium text-gray-700">3%</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="w-12 text-xs text-gray-600">1-star</span>
+                <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-red-400 rounded-full" style="width: 1%"></div>
+                </div>
+                <span class="w-8 text-xs font-medium text-gray-700">1%</span>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,171 @@
+@{
+    ViewData["Title"] = "Order Inquiry";
+    Layout = "_StaffLayout";
+}
+
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Order Inquiry</h1>
+    <p class="mt-1 text-gray-500">View order details for support reference (read-only)</p>
+</div>
+
+<!-- Stats Row -->
+<div class="grid grid-cols-1 gap-4 mb-6 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <p class="text-sm text-gray-500">Total Orders</p>
+        <h3 class="mt-1 text-2xl font-bold text-gray-900">1,842</h3>
+    </div>
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <p class="text-sm text-gray-500">Completed</p>
+        <h3 class="mt-1 text-2xl font-bold text-green-600">1,523</h3>
+    </div>
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <p class="text-sm text-gray-500">Processing</p>
+        <h3 class="mt-1 text-2xl font-bold text-blue-600">156</h3>
+    </div>
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <p class="text-sm text-gray-500">Cancelled</p>
+        <h3 class="mt-1 text-2xl font-bold text-red-600">163</h3>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="p-4 mb-6 bg-white border border-gray-100 rounded-xl shadow-sm">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-center">
+        <div class="relative flex-1">
+            <svg class="absolute left-3 top-1/2 w-5 h-5 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" placeholder="Search by Order ID or Customer..." class="w-full py-2 pl-10 pr-4 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+        </div>
+        <select class="px-4 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+            <option>All</option>
+            <option>Completed</option>
+            <option>Processing</option>
+            <option>Cancelled</option>
+            <option>Pending</option>
+        </select>
+        <select class="px-4 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+            <option>All</option>
+            <option>Paid</option>
+            <option>Pending</option>
+            <option>Failed</option>
+        </select>
+    </div>
+</div>
+
+<!-- Orders Table -->
+<div class="overflow-hidden bg-white border border-gray-100 rounded-xl shadow-sm">
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-100">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Order ID</th>
+                    <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Customer Name</th>
+                    <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Order Date</th>
+                    <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Total Amount</th>
+                    <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Payment Status</th>
+                    <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Order Status</th>
+                    <th class="px-6 py-3 text-xs font-medium tracking-wider text-right text-gray-500 uppercase">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-100">
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4"><a href="#" onclick="event.preventDefault(); openViewModal('Order #ORD-2026-1842', [{label:'Order ID',value:'#ORD-2026-1842'},{label:'Customer',value:'Maria Santos'},{label:'Order Date',value:'Feb 14, 2026'},{label:'Total Amount',value:'₱1,250.00'},{label:'Payment Status',value:'Paid'},{label:'Order Status',value:'Completed'}])" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">#ORD-2026-1842</a></td>
+                    <td class="px-6 py-4 text-sm text-gray-900">Maria Santos</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">Feb 14, 2026</td>
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900">₱1,250.00</td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Paid</span></td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Completed</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="openViewModal('Order #ORD-2026-1842', [{label:'Order ID',value:'#ORD-2026-1842'},{label:'Customer',value:'Maria Santos'},{label:'Order Date',value:'Feb 14, 2026'},{label:'Total Amount',value:'₱1,250.00'},{label:'Payment Status',value:'Paid'},{label:'Order Status',value:'Completed'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4"><a href="#" onclick="event.preventDefault(); openViewModal('Order #ORD-2026-1841', [{label:'Order ID',value:'#ORD-2026-1841'},{label:'Customer',value:'Juan Dela Cruz'},{label:'Order Date',value:'Feb 13, 2026'},{label:'Total Amount',value:'₱2,450.00'},{label:'Payment Status',value:'Paid'},{label:'Order Status',value:'Processing'}])" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">#ORD-2026-1841</a></td>
+                    <td class="px-6 py-4 text-sm text-gray-900">Juan Dela Cruz</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">Feb 13, 2026</td>
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900">₱2,450.00</td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Paid</span></td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-blue-800 bg-blue-100 rounded-full">Processing</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="openViewModal('Order #ORD-2026-1841', [{label:'Order ID',value:'#ORD-2026-1841'},{label:'Customer',value:'Juan Dela Cruz'},{label:'Order Date',value:'Feb 13, 2026'},{label:'Total Amount',value:'₱2,450.00'},{label:'Payment Status',value:'Paid'},{label:'Order Status',value:'Processing'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4"><a href="#" onclick="event.preventDefault(); openViewModal('Order #ORD-2026-1840', [{label:'Order ID',value:'#ORD-2026-1840'},{label:'Customer',value:'Ana Reyes'},{label:'Order Date',value:'Feb 12, 2026'},{label:'Total Amount',value:'₱780.00'},{label:'Payment Status',value:'Pending'},{label:'Order Status',value:'Processing'}])" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">#ORD-2026-1840</a></td>
+                    <td class="px-6 py-4 text-sm text-gray-900">Ana Reyes</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">Feb 12, 2026</td>
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900">₱780.00</td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-100 rounded-full">Pending</span></td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-blue-800 bg-blue-100 rounded-full">Processing</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="openViewModal('Order #ORD-2026-1840', [{label:'Order ID',value:'#ORD-2026-1840'},{label:'Customer',value:'Ana Reyes'},{label:'Order Date',value:'Feb 12, 2026'},{label:'Total Amount',value:'₱780.00'},{label:'Payment Status',value:'Pending'},{label:'Order Status',value:'Processing'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4"><a href="#" onclick="event.preventDefault(); openViewModal('Order #ORD-2026-1839', [{label:'Order ID',value:'#ORD-2026-1839'},{label:'Customer',value:'Pedro Garcia'},{label:'Order Date',value:'Feb 11, 2026'},{label:'Total Amount',value:'₱1,899.00'},{label:'Payment Status',value:'Failed'},{label:'Order Status',value:'Cancelled'}])" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">#ORD-2026-1839</a></td>
+                    <td class="px-6 py-4 text-sm text-gray-900">Pedro Garcia</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">Feb 11, 2026</td>
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900">₱1,899.00</td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-red-800 bg-red-100 rounded-full">Failed</span></td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-red-800 bg-red-100 rounded-full">Cancelled</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="openViewModal('Order #ORD-2026-1839', [{label:'Order ID',value:'#ORD-2026-1839'},{label:'Customer',value:'Pedro Garcia'},{label:'Order Date',value:'Feb 11, 2026'},{label:'Total Amount',value:'₱1,899.00'},{label:'Payment Status',value:'Failed'},{label:'Order Status',value:'Cancelled'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4"><a href="#" onclick="event.preventDefault(); openViewModal('Order #ORD-2026-1838', [{label:'Order ID',value:'#ORD-2026-1838'},{label:'Customer',value:'Liza Mendoza'},{label:'Order Date',value:'Feb 10, 2026'},{label:'Total Amount',value:'₱620.00'},{label:'Payment Status',value:'Paid'},{label:'Order Status',value:'Completed'}])" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">#ORD-2026-1838</a></td>
+                    <td class="px-6 py-4 text-sm text-gray-900">Liza Mendoza</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">Feb 10, 2026</td>
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900">₱620.00</td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Paid</span></td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Completed</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="openViewModal('Order #ORD-2026-1838', [{label:'Order ID',value:'#ORD-2026-1838'},{label:'Customer',value:'Liza Mendoza'},{label:'Order Date',value:'Feb 10, 2026'},{label:'Total Amount',value:'₱620.00'},{label:'Payment Status',value:'Paid'},{label:'Order Status',value:'Completed'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4"><a href="#" onclick="event.preventDefault(); openViewModal('Order #ORD-2026-1837', [{label:'Order ID',value:'#ORD-2026-1837'},{label:'Customer',value:'Carlos Villanueva'},{label:'Order Date',value:'Feb 9, 2026'},{label:'Total Amount',value:'₱3,150.00'},{label:'Payment Status',value:'Paid'},{label:'Order Status',value:'Completed'}])" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">#ORD-2026-1837</a></td>
+                    <td class="px-6 py-4 text-sm text-gray-900">Carlos Villanueva</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">Feb 9, 2026</td>
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900">₱3,150.00</td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Paid</span></td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Completed</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="openViewModal('Order #ORD-2026-1837', [{label:'Order ID',value:'#ORD-2026-1837'},{label:'Customer',value:'Carlos Villanueva'},{label:'Order Date',value:'Feb 9, 2026'},{label:'Total Amount',value:'₱3,150.00'},{label:'Payment Status',value:'Paid'},{label:'Order Status',value:'Completed'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4"><a href="#" onclick="event.preventDefault(); openViewModal('Order #ORD-2026-1836', [{label:'Order ID',value:'#ORD-2026-1836'},{label:'Customer',value:'Sofia Dela Rosa'},{label:'Order Date',value:'Feb 8, 2026'},{label:'Total Amount',value:'₱450.00'},{label:'Payment Status',value:'Pending'},{label:'Order Status',value:'Pending'}])" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">#ORD-2026-1836</a></td>
+                    <td class="px-6 py-4 text-sm text-gray-900">Sofia Dela Rosa</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">Feb 8, 2026</td>
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900">₱450.00</td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-100 rounded-full">Pending</span></td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-100 rounded-full">Pending</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="openViewModal('Order #ORD-2026-1836', [{label:'Order ID',value:'#ORD-2026-1836'},{label:'Customer',value:'Sofia Dela Rosa'},{label:'Order Date',value:'Feb 8, 2026'},{label:'Total Amount',value:'₱450.00'},{label:'Payment Status',value:'Pending'},{label:'Order Status',value:'Pending'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4"><a href="#" onclick="event.preventDefault(); openViewModal('Order #ORD-2026-1835', [{label:'Order ID',value:'#ORD-2026-1835'},{label:'Customer',value:'Miguel Torres'},{label:'Order Date',value:'Feb 7, 2026'},{label:'Total Amount',value:'₱1,120.00'},{label:'Payment Status',value:'Paid'},{label:'Order Status',value:'Processing'}])" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">#ORD-2026-1835</a></td>
+                    <td class="px-6 py-4 text-sm text-gray-900">Miguel Torres</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">Feb 7, 2026</td>
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900">₱1,120.00</td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Paid</span></td>
+                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-blue-800 bg-blue-100 rounded-full">Processing</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="openViewModal('Order #ORD-2026-1835', [{label:'Order ID',value:'#ORD-2026-1835'},{label:'Customer',value:'Miguel Torres'},{label:'Order Date',value:'Feb 7, 2026'},{label:'Total Amount',value:'₱1,120.00'},{label:'Payment Status',value:'Paid'},{label:'Order Status',value:'Processing'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!-- Pagination -->
+    <div class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
+        <p class="text-sm text-gray-600">Showing <span class="font-medium">1</span> to <span class="font-medium">8</span> of <span class="font-medium">1,842</span> results</p>
+        <nav class="flex space-x-2">
+            <a href="#" class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition">Previous</a>
+            <a href="#" class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-white rounded-lg bg-blue-600">1</a>
+            <a href="#" class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition">2</a>
+            <a href="#" class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition">Next</a>
+        </nav>
+    </div>
+</div>

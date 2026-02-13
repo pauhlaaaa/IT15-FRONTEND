@@ -1,0 +1,195 @@
+<!-- ========== SIDEBAR COLLAPSE STYLES & SCRIPT ========== -->
+<style>
+    #appSidebar {
+        transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        overflow-x: hidden;
+    }
+    /* Make sidebar-inner a flex column to push user card to bottom */
+    #appSidebar .sidebar-inner {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+    /* Ensure user card text truncates properly */
+    #appSidebar .sidebar-user-card {
+        overflow: hidden;
+    }
+    #appSidebar .sidebar-user-details {
+        min-width: 0;
+    }
+    /* Nav section grows to push bottom section down */
+    #appSidebar .sidebar-nav-section {
+        flex: 1;
+    }
+    #appSidebar.collapsed {
+        width: 5rem;
+    }
+    /* Hide user details when collapsed */
+    #appSidebar.collapsed .sidebar-user-details {
+        display: none;
+    }
+    #appSidebar.collapsed .sidebar-user-card {
+        justify-content: center;
+        padding: 0.5rem;
+    }
+    /* Hide logout icon text/label when collapsed */
+    #appSidebar.collapsed .sidebar-logout-icon {
+        display: none;
+    }
+    /* Reduce padding */
+    #appSidebar.collapsed .sidebar-inner {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+    /* Hide brand text */
+    #appSidebar.collapsed .sidebar-brand-text {
+        display: none;
+    }
+    /* Hide nav link text */
+    #appSidebar.collapsed nav a > span,
+    #appSidebar.collapsed .sidebar-logout > span {
+        display: none;
+    }
+    /* Hide submenu toggle button text when collapsed */
+    #appSidebar.collapsed .sidebar-submenu-toggle span,
+    #appSidebar.collapsed .sidebar-submenu-toggle .sa-arrow,
+    #appSidebar.collapsed button[onclick*="toggleSASubmenu"] span,
+    #appSidebar.collapsed button[onclick*="toggleSASubmenu"] .sa-arrow {
+        display: none;
+    }
+    /* Center submenu toggle buttons when collapsed */
+    #appSidebar.collapsed .sidebar-submenu-toggle,
+    #appSidebar.collapsed button[onclick*="toggleSASubmenu"] {
+        justify-content: center;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+    #appSidebar.collapsed .sidebar-submenu-toggle > div,
+    #appSidebar.collapsed button[onclick*="toggleSASubmenu"] > div {
+        justify-content: center;
+    }
+    #appSidebar.collapsed .sidebar-submenu-toggle > div > span,
+    #appSidebar.collapsed button[onclick*="toggleSASubmenu"] > div > span {
+        display: none;
+    }
+    /* Center nav icons */
+    #appSidebar.collapsed nav a,
+    #appSidebar.collapsed .sidebar-logout {
+        justify-content: center;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+    #appSidebar.collapsed nav a > svg,
+    #appSidebar.collapsed .sidebar-logout > svg {
+        margin-right: 0;
+    }
+    /* Prevent text overflow */
+    #appSidebar.collapsed nav {
+        overflow: hidden;
+    }
+    /* Hide dropdown submenus when collapsed */
+    #appSidebar.collapsed .sa-submenu {
+        max-height: 0 !important;
+        opacity: 0 !important;
+        margin-top: 0 !important;
+        overflow: hidden;
+    }
+    #appSidebar.collapsed .sa-arrow {
+        display: none;
+    }
+    /* Tooltip for submenu toggle buttons */
+    #appSidebar.collapsed button[data-tooltip] {
+        position: relative;
+    }
+    #appSidebar.collapsed button[data-tooltip]:hover::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        left: calc(100% + 0.5rem);
+        top: 50%;
+        transform: translateY(-50%);
+        padding: 0.375rem 0.75rem;
+        background: #1f2937;
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 500;
+        border-radius: 0.5rem;
+        white-space: nowrap;
+        z-index: 50;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        pointer-events: none;
+    }
+    /* Hide section label */
+    #appSidebar.collapsed .sidebar-nav-section p {
+        display: none;
+    }
+    /* Tooltips for nav links */
+    #appSidebar.collapsed nav a[data-tooltip],
+    #appSidebar.collapsed .sidebar-logout[data-tooltip] {
+        position: relative;
+    }
+    #appSidebar.collapsed nav a[data-tooltip]:hover::after,
+    #appSidebar.collapsed .sidebar-logout[data-tooltip]:hover::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        left: calc(100% + 0.5rem);
+        top: 50%;
+        transform: translateY(-50%);
+        padding: 0.375rem 0.75rem;
+        background: #1f2937;
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 500;
+        border-radius: 0.5rem;
+        white-space: nowrap;
+        z-index: 50;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        pointer-events: none;
+    }
+    /* Tooltip for bottom user card when collapsed */
+    #appSidebar.collapsed .sidebar-bottom-section .sidebar-user-card[data-tooltip] {
+        position: relative;
+    }
+    #appSidebar.collapsed .sidebar-bottom-section .sidebar-user-card[data-tooltip]:hover::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        left: calc(100% + 0.5rem);
+        top: 50%;
+        transform: translateY(-50%);
+        padding: 0.375rem 0.75rem;
+        background: #1f2937;
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 500;
+        border-radius: 0.5rem;
+        white-space: nowrap;
+        z-index: 50;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        pointer-events: none;
+    }
+    /* Toggle icon rotation */
+    #appSidebar .sidebar-toggle-icon {
+        transition: transform 0.3s ease;
+    }
+    #appSidebar.collapsed .sidebar-toggle-icon {
+        transform: rotate(180deg);
+    }
+    /* Toggle button center when collapsed */
+    #appSidebar.collapsed .sidebar-toggle-row {
+        justify-content: center;
+    }
+</style>
+<script>
+    (function () {
+        var sidebar = document.getElementById('appSidebar');
+        var toggleBtn = document.getElementById('sidebarToggle');
+        if (!sidebar || !toggleBtn) return;
+        var key = 'bookease-sidebar-collapsed';
+        if (localStorage.getItem(key) === 'true') {
+            sidebar.classList.add('collapsed');
+        }
+        toggleBtn.addEventListener('click', function () {
+            sidebar.classList.toggle('collapsed');
+            localStorage.setItem(key, sidebar.classList.contains('collapsed'));
+        });
+    })();
+</script>

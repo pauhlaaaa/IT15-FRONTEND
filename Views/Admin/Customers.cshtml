@@ -1,0 +1,266 @@
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Customer Management";
+}
+
+<!-- Page Header -->
+<div class="mb-8">
+    <h1 class="mb-2 text-3xl font-bold text-gray-800">Customer Management</h1>
+    <p class="text-gray-500">Manage customer accounts and view activity</p>
+</div>
+
+<!-- Stats Row -->
+<div class="grid grid-cols-1 gap-6 mb-8 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Total Customers</p>
+                <p class="mt-1 text-2xl font-bold text-gray-800">3,621</p>
+            </div>
+            <div class="p-3 rounded-lg bg-blue-100">
+                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            </div>
+        </div>
+    </div>
+    <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Active</p>
+                <p class="mt-1 text-2xl font-bold text-gray-800">3,412</p>
+            </div>
+            <div class="p-3 rounded-lg bg-green-100">
+                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+        </div>
+    </div>
+    <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Inactive</p>
+                <p class="mt-1 text-2xl font-bold text-gray-800">209</p>
+            </div>
+            <div class="p-3 rounded-lg bg-red-100">
+                <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
+            </div>
+        </div>
+    </div>
+    <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">New This Month</p>
+                <p class="mt-1 text-2xl font-bold text-gray-800">142</p>
+            </div>
+            <div class="p-3 rounded-lg bg-amber-100">
+                <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="p-4 mb-6 bg-white border border-gray-100 rounded-xl shadow-sm">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="relative flex-1 max-w-md">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+            <input type="text" placeholder="Search by name, email, or UserID..." class="w-full py-2.5 pl-10 pr-4 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            <select class="px-4 py-2.5 text-sm border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option>All</option>
+                <option>Active</option>
+                <option>Inactive</option>
+            </select>
+            <div class="flex items-center gap-2">
+                <input type="date" class="px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+                <span class="text-gray-400">to</span>
+                <input type="date" class="px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+            </div>
+            <button type="button" class="px-4 py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+                Export
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Customer Table -->
+<div class="overflow-hidden bg-white border border-gray-100 rounded-xl shadow-sm">
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th scope="col" class="px-6 py-3 text-xs font-semibold tracking-wider text-left text-gray-500 uppercase">UserID</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-semibold tracking-wider text-left text-gray-500 uppercase">Name</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-semibold tracking-wider text-left text-gray-500 uppercase">Username</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-semibold tracking-wider text-left text-gray-500 uppercase">Email</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-semibold tracking-wider text-left text-gray-500 uppercase">Total Orders</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-semibold tracking-wider text-left text-gray-500 uppercase">Total Purchase Amount (₱)</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-semibold tracking-wider text-left text-gray-500 uppercase">Account Status</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-semibold tracking-wider text-left text-gray-500 uppercase">Date Registered</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-semibold tracking-wider text-right text-gray-500 uppercase">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap"><a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">USR-001</a></td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">Juan Dela Cruz</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">juandelacruz</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">juan.delacruz@email.com</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">24</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱12,450.00</td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">Active</span></td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Jan 15, 2023</td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <div class="flex justify-end gap-1.5">
+                            <button onclick="openViewModal('Customer - Juan Dela Cruz', [{label:'UserID',value:'USR-001'},{label:'Name',value:'Juan Dela Cruz'},{label:'Username',value:'juandelacruz'},{label:'Email',value:'juan.delacruz@email.com'},{label:'Total Orders',value:'24'},{label:'Total Purchase Amount',value:'₱12,450.00'},{label:'Account Status',value:'Active'},{label:'Date Registered',value:'Jan 15, 2023'}])" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">View Details</button>
+                            <button onclick="openEditModal('Edit Customer - Juan Dela Cruz', [{label:'Name',value:'Juan Dela Cruz'},{label:'Username',value:'juandelacruz'},{label:'Email',value:'juan.delacruz@email.com',type:'email'},{label:'Status',value:'Active'}], this)" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to deactivate Juan Dela Cruz?', this)" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Deactivate</button>
+                            <button onclick="openDeleteModal('Are you sure you want to delete customer Juan Dela Cruz?', this)" class="px-2.5 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap"><a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">USR-002</a></td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">Maria Santos</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">mariasantos</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">maria.santos@email.com</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">8</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱3,720.00</td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">Active</span></td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Aug 22, 2024</td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <div class="flex justify-end gap-1.5">
+                            <button onclick="openViewModal('Customer - Maria Santos', [{label:'UserID',value:'USR-002'},{label:'Name',value:'Maria Santos'},{label:'Username',value:'mariasantos'},{label:'Email',value:'maria.santos@email.com'},{label:'Total Orders',value:'8'},{label:'Total Purchase Amount',value:'₱3,720.00'},{label:'Account Status',value:'Active'},{label:'Date Registered',value:'Aug 22, 2024'}])" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">View Details</button>
+                            <button onclick="openEditModal('Edit Customer - Maria Santos', [{label:'Name',value:'Maria Santos'},{label:'Username',value:'mariasantos'},{label:'Email',value:'maria.santos@email.com',type:'email'},{label:'Status',value:'Active'}], this)" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to deactivate Maria Santos?', this)" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Deactivate</button>
+                            <button onclick="openDeleteModal('Are you sure you want to delete customer Maria Santos?', this)" class="px-2.5 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap"><a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">USR-003</a></td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">Ana Reyes</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">anareyes</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">ana.reyes@email.com</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">45</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱28,900.00</td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">Active</span></td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Mar 10, 2022</td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <div class="flex justify-end gap-1.5">
+                            <button onclick="openViewModal('Customer - Ana Reyes', [{label:'UserID',value:'USR-003'},{label:'Name',value:'Ana Reyes'},{label:'Username',value:'anareyes'},{label:'Email',value:'ana.reyes@email.com'},{label:'Total Orders',value:'45'},{label:'Total Purchase Amount',value:'₱28,900.00'},{label:'Account Status',value:'Active'},{label:'Date Registered',value:'Mar 10, 2022'}])" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">View Details</button>
+                            <button onclick="openEditModal('Edit Customer - Ana Reyes', [{label:'Name',value:'Ana Reyes'},{label:'Username',value:'anareyes'},{label:'Email',value:'ana.reyes@email.com',type:'email'},{label:'Status',value:'Active'}], this)" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to deactivate Ana Reyes?', this)" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Deactivate</button>
+                            <button onclick="openDeleteModal('Are you sure you want to delete customer Ana Reyes?', this)" class="px-2.5 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap"><a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">USR-004</a></td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">Pedro Villanueva</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">pedrovillanueva</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">pedro.v@email.com</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">3</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱1,250.00</td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-red-100 text-red-800">Inactive</span></td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Nov 5, 2024</td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <div class="flex justify-end gap-1.5">
+                            <button onclick="openViewModal('Customer - Pedro Villanueva', [{label:'UserID',value:'USR-004'},{label:'Name',value:'Pedro Villanueva'},{label:'Username',value:'pedrovillanueva'},{label:'Email',value:'pedro.v@email.com'},{label:'Total Orders',value:'3'},{label:'Total Purchase Amount',value:'₱1,250.00'},{label:'Account Status',value:'Inactive'},{label:'Date Registered',value:'Nov 5, 2024'}])" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">View Details</button>
+                            <button onclick="openEditModal('Edit Customer - Pedro Villanueva', [{label:'Name',value:'Pedro Villanueva'},{label:'Username',value:'pedrovillanueva'},{label:'Email',value:'pedro.v@email.com',type:'email'},{label:'Status',value:'Inactive'}], this)" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to deactivate Pedro Villanueva?', this)" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Deactivate</button>
+                            <button onclick="openDeleteModal('Are you sure you want to delete customer Pedro Villanueva?', this)" class="px-2.5 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap"><a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">USR-005</a></td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">Carmen Garcia</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">carmengarcia</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">carmen.garcia@email.com</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">16</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱9,840.00</td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">Active</span></td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Jul 18, 2023</td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <div class="flex justify-end gap-1.5">
+                            <button onclick="openViewModal('Customer - Carmen Garcia', [{label:'UserID',value:'USR-005'},{label:'Name',value:'Carmen Garcia'},{label:'Username',value:'carmengarcia'},{label:'Email',value:'carmen.garcia@email.com'},{label:'Total Orders',value:'16'},{label:'Total Purchase Amount',value:'₱9,840.00'},{label:'Account Status',value:'Active'},{label:'Date Registered',value:'Jul 18, 2023'}])" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">View Details</button>
+                            <button onclick="openEditModal('Edit Customer - Carmen Garcia', [{label:'Name',value:'Carmen Garcia'},{label:'Username',value:'carmengarcia'},{label:'Email',value:'carmen.garcia@email.com',type:'email'},{label:'Status',value:'Active'}], this)" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to deactivate Carmen Garcia?', this)" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Deactivate</button>
+                            <button onclick="openDeleteModal('Are you sure you want to delete customer Carmen Garcia?', this)" class="px-2.5 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap"><a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">USR-006</a></td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">Rico Magno</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">ricomagno</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">rico.magno@email.com</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">0</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱0.00</td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-red-100 text-red-800">Inactive</span></td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Jan 28, 2025</td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <div class="flex justify-end gap-1.5">
+                            <button onclick="openViewModal('Customer - Rico Magno', [{label:'UserID',value:'USR-006'},{label:'Name',value:'Rico Magno'},{label:'Username',value:'ricomagno'},{label:'Email',value:'rico.magno@email.com'},{label:'Total Orders',value:'0'},{label:'Total Purchase Amount',value:'₱0.00'},{label:'Account Status',value:'Inactive'},{label:'Date Registered',value:'Jan 28, 2025'}])" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">View Details</button>
+                            <button onclick="openEditModal('Edit Customer - Rico Magno', [{label:'Name',value:'Rico Magno'},{label:'Username',value:'ricomagno'},{label:'Email',value:'rico.magno@email.com',type:'email'},{label:'Status',value:'Inactive'}], this)" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to deactivate Rico Magno?', this)" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Deactivate</button>
+                            <button onclick="openDeleteModal('Are you sure you want to delete customer Rico Magno?', this)" class="px-2.5 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap"><a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">USR-007</a></td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">Liza Fernandez</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">lizafernandez</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">liza.f@email.com</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">12</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱5,680.00</td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">Active</span></td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Sep 12, 2023</td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <div class="flex justify-end gap-1.5">
+                            <button onclick="openViewModal('Customer - Liza Fernandez', [{label:'UserID',value:'USR-007'},{label:'Name',value:'Liza Fernandez'},{label:'Username',value:'lizafernandez'},{label:'Email',value:'liza.f@email.com'},{label:'Total Orders',value:'12'},{label:'Total Purchase Amount',value:'₱5,680.00'},{label:'Account Status',value:'Active'},{label:'Date Registered',value:'Sep 12, 2023'}])" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">View Details</button>
+                            <button onclick="openEditModal('Edit Customer - Liza Fernandez', [{label:'Name',value:'Liza Fernandez'},{label:'Username',value:'lizafernandez'},{label:'Email',value:'liza.f@email.com',type:'email'},{label:'Status',value:'Active'}], this)" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to deactivate Liza Fernandez?', this)" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Deactivate</button>
+                            <button onclick="openDeleteModal('Are you sure you want to delete customer Liza Fernandez?', this)" class="px-2.5 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap"><a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">USR-008</a></td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">Miguel Torres</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">migueltorres</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">miguel.torres@email.com</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">5</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱2,150.00</td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">Active</span></td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Feb 3, 2025</td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <div class="flex justify-end gap-1.5">
+                            <button onclick="openViewModal('Customer - Miguel Torres', [{label:'UserID',value:'USR-008'},{label:'Name',value:'Miguel Torres'},{label:'Username',value:'migueltorres'},{label:'Email',value:'miguel.torres@email.com'},{label:'Total Orders',value:'5'},{label:'Total Purchase Amount',value:'₱2,150.00'},{label:'Account Status',value:'Active'},{label:'Date Registered',value:'Feb 3, 2025'}])" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">View Details</button>
+                            <button onclick="openEditModal('Edit Customer - Miguel Torres', [{label:'Name',value:'Miguel Torres'},{label:'Username',value:'migueltorres'},{label:'Email',value:'miguel.torres@email.com',type:'email'},{label:'Status',value:'Active'}], this)" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to deactivate Miguel Torres?', this)" class="px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Deactivate</button>
+                            <button onclick="openDeleteModal('Are you sure you want to delete customer Miguel Torres?', this)" class="px-2.5 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="flex items-center justify-between px-6 py-4 border-t border-gray-200">
+        <p class="text-sm text-gray-600">Showing 1 to 8 of 3,621 customers</p>
+        <div class="flex items-center gap-1">
+            <button type="button" class="px-3 py-2 text-sm font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed" disabled>Previous</button>
+            <button type="button" class="px-3 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">1</button>
+            <button type="button" class="px-3 py-2 text-sm font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">2</button>
+            <button type="button" class="px-3 py-2 text-sm font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">3</button>
+            <button type="button" class="px-3 py-2 text-sm font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">4</button>
+            <button type="button" class="px-3 py-2 text-sm font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">5</button>
+            <button type="button" class="px-3 py-2 text-sm font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Next</button>
+        </div>
+    </div>
+</div>

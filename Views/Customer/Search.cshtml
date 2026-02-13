@@ -1,0 +1,183 @@
+@{
+    ViewData["Title"] = "Search Results";
+    var query = ViewBag.Query as string ?? "";
+    var category = ViewBag.Category as string ?? "";
+}
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Back Button -->
+    <a href="javascript:history.back()" class="inline-flex items-center text-[13px] text-gray-600 hover:text-blue-600 mb-4 transition">
+        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+        Back
+    </a>
+    <!-- Search Header -->
+    <h1 class="text-xl font-bold text-gray-800 mb-6 text-[13px] md:text-base">
+        @if (!string.IsNullOrWhiteSpace(category))
+        {
+            <text>@category Books</text>
+        }
+        else if (!string.IsNullOrWhiteSpace(query))
+        {
+            <text>Search results for '@query'</text>
+        }
+        else
+        {
+            <text>All Books</text>
+        }
+    </h1>
+
+    <div class="flex flex-col md:flex-row gap-8">
+        <!-- Left Sidebar - Filters -->
+        <aside class="w-full md:w-64 flex-shrink-0 hidden md:block">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sticky top-20">
+                <form method="get" asp-controller="Customer" asp-action="Search">
+                    <input type="hidden" name="q" value="@query" />
+                    <div class="space-y-4">
+                        <div>
+                            <h3 class="font-semibold text-[13px] text-gray-800 mb-2">Price Range</h3>
+                            <div class="flex gap-2">
+                                <input type="number" name="minPrice" placeholder="Min" class="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+                                <input type="number" name="maxPrice" placeholder="Max" class="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-[13px] text-gray-800 mb-2">Category</h3>
+                            <div class="space-y-2">
+                                @{
+                                    var filterCats = new[] { "Fiction", "Non-Fiction", "Academic", "Business", "Self-Help" };
+                                }
+                                <label class="flex items-center gap-2 text-[13px] cursor-pointer">
+                                    <input type="radio" name="category" value="" class="border-gray-300 text-blue-600 focus:ring-blue-500 cat-radio" @(string.IsNullOrWhiteSpace(category) ? "checked" : "") />
+                                    <span>All</span>
+                                </label>
+                                @foreach (var cat in filterCats)
+                                {
+                                    <label class="flex items-center gap-2 text-[13px] cursor-pointer">
+                                        <input type="radio" name="category" value="@cat" class="border-gray-300 text-blue-600 focus:ring-blue-500 cat-radio" @(category == cat ? "checked" : "") />
+                                        <span>@cat</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-[13px] text-gray-800 mb-2">Rating</h3>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-2 text-[13px] cursor-pointer">
+                                    <input type="radio" name="rating" value="4" class="border-gray-300 text-blue-600 focus:ring-blue-500" />
+                                    <span>4+ stars</span>
+                                </label>
+                                <label class="flex items-center gap-2 text-[13px] cursor-pointer">
+                                    <input type="radio" name="rating" value="3" class="border-gray-300 text-blue-600 focus:ring-blue-500" />
+                                    <span>3+ stars</span>
+                                </label>
+                                <label class="flex items-center gap-2 text-[13px] cursor-pointer">
+                                    <input type="radio" name="rating" value="2" class="border-gray-300 text-blue-600 focus:ring-blue-500" />
+                                    <span>2+ stars</span>
+                                </label>
+                                <label class="flex items-center gap-2 text-[13px] cursor-pointer">
+                                    <input type="radio" name="rating" value="1" class="border-gray-300 text-blue-600 focus:ring-blue-500" checked />
+                                    <span>Any rating</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-[13px] text-gray-800 mb-2">Sort By</h3>
+                            <select name="sort" class="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="price_asc">Price Low to High</option>
+                                <option value="price_desc">Price High to Low</option>
+                                <option value="bestselling">Best Selling</option>
+                                <option value="newest">Newest</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-medium text-[13px] rounded-lg hover:bg-blue-700 transition">Apply Filters</button>
+                    </div>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Right - Books Grid -->
+        <div class="flex-1 min-w-0">
+            @{
+                var allBooks = new[]
+                {
+                    new { Title = "Noli Me Tangere", Author = "Jose Rizal", Price = 299, Category = "Fiction", Img = "https://picsum.photos/seed/noli/300/400" },
+                    new { Title = "El Filibusterismo", Author = "Jose Rizal", Price = 349, Category = "Fiction", Img = "https://picsum.photos/seed/elfili/300/400" },
+                    new { Title = "The Little Prince", Author = "Antoine de Saint-Exupery", Price = 450, Category = "Fiction", Img = "https://picsum.photos/seed/prince/300/400" },
+                    new { Title = "The Alchemist", Author = "Paulo Coelho", Price = 399, Category = "Fiction", Img = "https://picsum.photos/seed/alchemist/300/400" },
+                    new { Title = "Florante at Laura", Author = "Francisco Balagtas", Price = 199, Category = "Fiction", Img = "https://picsum.photos/seed/florante/300/400" },
+                    new { Title = "Atomic Habits", Author = "James Clear", Price = 650, Category = "Self-Help", Img = "https://picsum.photos/seed/atomic/300/400" },
+                    new { Title = "Rich Dad Poor Dad", Author = "Robert Kiyosaki", Price = 550, Category = "Business", Img = "https://picsum.photos/seed/richdad/300/400" },
+                    new { Title = "Think and Grow Rich", Author = "Napoleon Hill", Price = 599, Category = "Business", Img = "https://picsum.photos/seed/think/300/400" },
+                    new { Title = "Sapiens", Author = "Yuval Noah Harari", Price = 680, Category = "Non-Fiction", Img = "https://picsum.photos/seed/sapiens/300/400" },
+                    new { Title = "Introduction to Algorithms", Author = "Thomas Cormen", Price = 1200, Category = "Academic", Img = "https://picsum.photos/seed/algorithms/300/400" },
+                    new { Title = "The Art of War", Author = "Sun Tzu", Price = 250, Category = "Non-Fiction", Img = "https://picsum.photos/seed/artofwar/300/400" },
+                    new { Title = "How to Win Friends", Author = "Dale Carnegie", Price = 480, Category = "Self-Help", Img = "https://picsum.photos/seed/winfriends/300/400" },
+                };
+
+                var filtered = allBooks.AsEnumerable();
+                if (!string.IsNullOrWhiteSpace(category))
+                {
+                    filtered = filtered.Where(b => b.Category == category);
+                }
+                var searchBooks = filtered.ToArray();
+            }
+
+            <p class="text-[13px] text-gray-500 mb-4">@searchBooks.Length results found</p>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                @foreach (var book in searchBooks)
+                {
+                    <div class="book-card bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                        <div class="relative h-44 overflow-hidden">
+                            <img src="@book.Img" alt="@book.Title" class="w-full h-full object-cover" loading="lazy" />
+                        </div>
+                        <div class="p-3">
+                            <h3 class="font-semibold text-[13px] text-gray-800 truncate">@book.Title</h3>
+                            <p class="text-[12px] text-gray-500">@book.Author</p>
+                            <span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-medium text-blue-600 bg-blue-50 rounded-full">@book.Category</span>
+                            <div class="flex items-center gap-1 my-1">
+                                @for (int i = 0; i < 5; i++) { <svg class="w-3.5 h-3.5 text-amber-400 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg> }
+                            </div>
+                            <p class="text-[13px] font-bold text-blue-600 mb-2">₱@book.Price</p>
+                            <div class="flex gap-2">
+                                <a asp-controller="Cart" asp-action="AddToCart" asp-route-bookTitle="@book.Title" asp-route-price="@book.Price" asp-route-imageUrl="@book.Img" class="flex-1 py-2 text-center text-[12px] font-medium border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition">Add to Cart</a>
+                                <a asp-controller="Customer" asp-action="Checkout" class="flex-1 py-2 text-center text-[12px] font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Buy Now</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (searchBooks.Length == 0)
+            {
+                <div class="text-center py-16">
+                    <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <p class="text-gray-500 text-[13px]">No books found in this category.</p>
+                    <a asp-controller="Customer" asp-action="Search" class="inline-block mt-3 text-blue-600 hover:underline text-[13px] font-medium">Browse all books</a>
+                </div>
+            }
+
+            <!-- Pagination -->
+            @if (searchBooks.Length > 0)
+            {
+                <nav class="mt-8 flex justify-center">
+                    <ul class="flex items-center gap-2">
+                        <li><a href="#" class="px-3 py-2 text-[13px] text-gray-500 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">Previous</a></li>
+                        <li><a href="#" class="px-3 py-2 text-[13px] font-medium bg-blue-600 text-white rounded-lg">1</a></li>
+                        <li><a href="#" class="px-3 py-2 text-[13px] text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-blue-50">2</a></li>
+                        <li><a href="#" class="px-3 py-2 text-[13px] text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-blue-50">Next</a></li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.cat-radio').forEach(function(radio) {
+            radio.addEventListener('change', function() {
+                this.closest('form').submit();
+            });
+        });
+    </script>
+}

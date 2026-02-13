@@ -1,0 +1,91 @@
+@{ Layout = "~/Views/Shared/_CustomerLayout.cshtml"; }
+
+<div class="font-inter text-[13px]">
+    <h1 class="text-xl font-semibold text-gray-900 mb-6">My Orders</h1>
+
+    <!-- Tabs -->
+    <div class="flex gap-0 border-b border-gray-200 mb-6">
+        <button type="button" data-tab="all" class="tab-btn px-5 py-3 text-[13px] font-medium text-blue-600 border-b-2 border-blue-600 -mb-px whitespace-nowrap transition focus:outline-none">All</button>
+        <button type="button" data-tab="topay" class="tab-btn px-5 py-3 text-[13px] font-medium text-gray-500 hover:text-blue-600 border-b-2 border-transparent -mb-px whitespace-nowrap transition focus:outline-none">To Pay</button>
+        <button type="button" data-tab="processing" class="tab-btn px-5 py-3 text-[13px] font-medium text-gray-500 hover:text-blue-600 border-b-2 border-transparent -mb-px whitespace-nowrap transition focus:outline-none">Processing</button>
+        <button type="button" data-tab="completed" class="tab-btn px-5 py-3 text-[13px] font-medium text-gray-500 hover:text-blue-600 border-b-2 border-transparent -mb-px whitespace-nowrap transition focus:outline-none">Completed</button>
+        <button type="button" data-tab="cancelled" class="tab-btn px-5 py-3 text-[13px] font-medium text-gray-500 hover:text-blue-600 border-b-2 border-transparent -mb-px whitespace-nowrap transition focus:outline-none">Cancelled</button>
+    </div>
+
+    <!-- All Orders -->
+    <div id="tab-all" class="tab-content space-y-4">
+        @{
+            var allOrders = new[] {
+                new { Id = "ORD-2026-1843", Book = "Noli Me Tangere", Author = "Jose Rizal", Qty = 1, Price = 299, Status = "Completed", StatusColor = "green", Date = "Feb 14, 2026", Seed = "noli" },
+                new { Id = "ORD-2026-1842", Book = "Atomic Habits", Author = "James Clear", Qty = 2, Price = 650, Status = "Processing", StatusColor = "amber", Date = "Feb 14, 2026", Seed = "atomichabits" },
+                new { Id = "ORD-2026-1841", Book = "The Alchemist", Author = "Paulo Coelho", Qty = 1, Price = 399, Status = "To Pay", StatusColor = "blue", Date = "Feb 13, 2026", Seed = "alchemist" },
+                new { Id = "ORD-2026-1840", Book = "Rich Dad Poor Dad", Author = "Robert Kiyosaki", Qty = 1, Price = 550, Status = "Completed", StatusColor = "green", Date = "Feb 12, 2026", Seed = "richdad" },
+                new { Id = "ORD-2026-1839", Book = "El Filibusterismo", Author = "Jose Rizal", Qty = 1, Price = 349, Status = "Cancelled", StatusColor = "red", Date = "Feb 11, 2026", Seed = "elfili" },
+            };
+        }
+        @foreach (var o in allOrders)
+        {
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-4 flex justify-between items-start">
+                    <div>
+                        <span class="font-bold text-gray-900 text-[13px]">@o.Id</span>
+                        <span class="text-gray-400 ml-2 text-[12px]">@o.Date</span>
+                    </div>
+                    <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-@(o.StatusColor)-100 text-@(o.StatusColor)-700">@o.Status</span>
+                </div>
+                <div class="px-4 pb-3 flex gap-3">
+                    <img src="https://picsum.photos/seed/@(o.Seed)/60/80" alt="@o.Book" class="w-[52px] h-[68px] rounded-lg object-cover flex-shrink-0" />
+                    <div class="flex-1 min-w-0">
+                        <p class="font-medium text-gray-900 text-[13px]">@o.Book</p>
+                        <p class="text-[12px] text-gray-500">@o.Author</p>
+                        <p class="text-[12px] text-gray-400 mt-0.5">Qty: @o.Qty &times; ₱@o.Price.ToString("N0")</p>
+                    </div>
+                </div>
+                <div class="px-4 pb-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-50 pt-3">
+                    <span class="font-bold text-blue-600 text-[14px]">₱@((o.Price * o.Qty).ToString("N0"))</span>
+                    <div class="flex flex-wrap gap-2">
+                        <a asp-controller="Customer" asp-action="OrderDetails" asp-route-id="@o.Id" class="px-3 py-1.5 text-[12px] font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Track Order</a>
+                        <a href="/#featured" class="px-3 py-1.5 text-[12px] font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Buy Again</a>
+                        <button type="button" onclick="downloadInvoicePDF('INV-@(o.Id.Replace("ORD-",""))', '@o.Id', 'Customer', '@o.Date', '₱@((o.Price * o.Qty).ToString("N0"))', '@o.Status')" class="px-3 py-1.5 text-[12px] font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition">Download Invoice</button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div id="tab-topay" class="tab-content hidden">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center text-gray-400">No orders in this category.</div>
+    </div>
+    <div id="tab-processing" class="tab-content hidden">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center text-gray-400">No orders in this category.</div>
+    </div>
+    <div id="tab-completed" class="tab-content hidden">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center text-gray-400">No orders in this category.</div>
+    </div>
+    <div id="tab-cancelled" class="tab-content hidden">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center text-gray-400">No orders in this category.</div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var tabBtns = document.querySelectorAll('.tab-btn');
+    var tabContents = document.querySelectorAll('.tab-content');
+    tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var targetTab = this.getAttribute('data-tab');
+            tabBtns.forEach(function (b) {
+                b.classList.remove('text-blue-600', 'border-blue-600');
+                b.classList.add('text-gray-500', 'border-transparent');
+            });
+            this.classList.remove('text-gray-500', 'border-transparent');
+            this.classList.add('text-blue-600', 'border-blue-600');
+            tabContents.forEach(function (c) { c.classList.add('hidden'); });
+            var t = document.getElementById('tab-' + targetTab);
+            if (t) t.classList.remove('hidden');
+        });
+    });
+});
+</script>
+}

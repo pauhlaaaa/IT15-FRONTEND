@@ -1,0 +1,315 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "_AdminLayout";
+}
+
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800">Admin Dashboard</h1>
+    <p class="mt-1 text-gray-500">Overview of your bookstore operations</p>
+</div>
+
+<!-- Summary Cards -->
+<div class="grid grid-cols-1 gap-5 mb-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+    <div class="p-5 bg-white border border-gray-100 shadow-sm rounded-xl">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+            </div>
+            <span class="text-xs font-semibold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">+12%</span>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">3,621</p>
+        <p class="text-xs font-medium text-gray-500">Total Customers</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-100 shadow-sm rounded-xl">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-purple-50">
+                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                </svg>
+            </div>
+            <span class="text-xs font-semibold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">+8%</span>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">10,247</p>
+        <p class="text-xs font-medium text-gray-500">Total Books</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-100 shadow-sm rounded-xl">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-50">
+                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                </svg>
+            </div>
+            <span class="text-xs font-semibold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">+15%</span>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">1,842</p>
+        <p class="text-xs font-medium text-gray-500">Total Orders</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-100 shadow-sm rounded-xl">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-50">
+                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <span class="text-xs font-semibold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">+23%</span>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">₱248,574</p>
+        <p class="text-xs font-medium text-gray-500">Total Sales</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-100 shadow-sm rounded-xl">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-50">
+                <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <span class="text-xs font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">23 pending</span>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">23</p>
+        <p class="text-xs font-medium text-gray-500">Pending Payments</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-100 shadow-sm rounded-xl">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50">
+                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                </svg>
+            </div>
+            <span class="text-xs font-semibold text-red-700 bg-red-100 px-2 py-0.5 rounded-full">+7 new</span>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">12</p>
+        <p class="text-xs font-medium text-gray-500">Open Tickets</p>
+    </div>
+</div>
+
+<!-- Monthly Sales Graph + Ticket Status Chart -->
+<div class="grid grid-cols-1 gap-6 mb-8 lg:grid-cols-3">
+    <div class="lg:col-span-2 bg-white border border-gray-200 rounded-xl">
+        <div class="flex items-center justify-between p-6 border-b border-gray-100">
+            <h2 class="text-[16px] font-bold text-gray-900">Monthly Sales</h2>
+            <select id="chartPeriod" class="px-3 py-1.5 text-[12px] font-medium text-gray-600 bg-gray-50 border border-gray-200 rounded-lg">
+                <option>Last 12 Months</option>
+                <option>Last 6 Months</option>
+                <option>This Year</option>
+            </select>
+        </div>
+        <div class="p-6">
+            <canvas id="salesLineChart" height="240"></canvas>
+        </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-xl">
+        <div class="p-6 border-b border-gray-100">
+            <h2 class="text-[16px] font-bold text-gray-900">Ticket Status</h2>
+        </div>
+        <div class="p-6 space-y-5">
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[13px] font-medium text-gray-700">Open</span>
+                    <span class="text-[13px] font-bold text-blue-600">45</span>
+                </div>
+                <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-blue-500 rounded-full" style="width:42%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[13px] font-medium text-gray-700">In Progress</span>
+                    <span class="text-[13px] font-bold text-amber-600">28</span>
+                </div>
+                <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-amber-400 rounded-full" style="width:26%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[13px] font-medium text-gray-700">Resolved</span>
+                    <span class="text-[13px] font-bold text-green-600">156</span>
+                </div>
+                <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-green-500 rounded-full" style="width:67%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[13px] font-medium text-gray-700">Escalated</span>
+                    <span class="text-[13px] font-bold text-red-600">5</span>
+                </div>
+                <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-red-500 rounded-full" style="width:5%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    var ctx = document.getElementById('salesLineChart').getContext('2d');
+    var gradient = ctx.createLinearGradient(0, 0, 0, 240);
+    gradient.addColorStop(0, 'rgba(59,130,246,0.15)');
+    gradient.addColorStop(1, 'rgba(59,130,246,0.01)');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'],
+            datasets: [{
+                label: 'Revenue',
+                data: [142000, 158000, 172000, 165000, 185000, 178000, 210000, 195000, 225000, 268000, 232000, 248574],
+                borderColor: '#3b82f6',
+                backgroundColor: gradient,
+                pointBackgroundColor: '#3b82f6',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                borderWidth: 2.5,
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#1f2937',
+                    titleFont: { size: 12, family: 'Inter', weight: '600' },
+                    bodyFont: { size: 12, family: 'Inter' },
+                    padding: { top: 10, bottom: 10, left: 14, right: 14 },
+                    cornerRadius: 8,
+                    displayColors: false,
+                    callbacks: {
+                        label: function(c) { return '₱' + c.parsed.y.toLocaleString(); }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    border: { display: false },
+                    ticks: { font: { size: 11, family: 'Inter' }, color: '#9ca3af' }
+                },
+                y: {
+                    beginAtZero: true,
+                    border: { display: false },
+                    grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false },
+                    ticks: {
+                        font: { size: 11, family: 'Inter' }, color: '#9ca3af',
+                        callback: function(v) { return '₱' + (v/1000) + 'k'; },
+                        maxTicksLimit: 6
+                    }
+                }
+            }
+        }
+    });
+</script>
+}
+
+<!-- Recent Orders + Recent Tickets -->
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <!-- Recent Orders -->
+    <div class="lg:col-span-2 bg-white border border-gray-100 shadow-sm rounded-xl">
+        <div class="flex items-center justify-between p-6 border-b border-gray-100">
+            <h2 class="text-lg font-bold text-gray-800">Recent Orders</h2>
+            <a asp-action="Orders" class="text-sm font-medium text-blue-600 hover:text-blue-700">View All</a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="text-left bg-gray-50">
+                        <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Order ID</th>
+                        <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Customer</th>
+                        <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Date</th>
+                        <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Amount</th>
+                        <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-3.5 text-sm font-medium text-blue-600">#ORD-2026-1842</td>
+                        <td class="px-6 py-3.5 text-sm text-gray-700">Juan Dela Cruz</td>
+                        <td class="px-6 py-3.5 text-sm text-gray-500">Feb 12, 2026</td>
+                        <td class="px-6 py-3.5 text-sm font-semibold text-gray-900">₱1,249.00</td>
+                        <td class="px-6 py-3.5"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Paid</span></td>
+                    </tr>
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-3.5 text-sm font-medium text-blue-600">#ORD-2026-1841</td>
+                        <td class="px-6 py-3.5 text-sm text-gray-700">Maria Santos</td>
+                        <td class="px-6 py-3.5 text-sm text-gray-500">Feb 12, 2026</td>
+                        <td class="px-6 py-3.5 text-sm font-semibold text-gray-900">₱589.00</td>
+                        <td class="px-6 py-3.5"><span class="px-2.5 py-1 text-xs font-semibold text-amber-700 bg-amber-100 rounded-full">Pending</span></td>
+                    </tr>
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-3.5 text-sm font-medium text-blue-600">#ORD-2026-1840</td>
+                        <td class="px-6 py-3.5 text-sm text-gray-700">Pedro Reyes</td>
+                        <td class="px-6 py-3.5 text-sm text-gray-500">Feb 11, 2026</td>
+                        <td class="px-6 py-3.5 text-sm font-semibold text-gray-900">₱2,150.00</td>
+                        <td class="px-6 py-3.5"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Completed</span></td>
+                    </tr>
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-3.5 text-sm font-medium text-blue-600">#ORD-2026-1839</td>
+                        <td class="px-6 py-3.5 text-sm text-gray-700">Ana Garcia</td>
+                        <td class="px-6 py-3.5 text-sm text-gray-500">Feb 11, 2026</td>
+                        <td class="px-6 py-3.5 text-sm font-semibold text-gray-900">₱350.00</td>
+                        <td class="px-6 py-3.5"><span class="px-2.5 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">Failed</span></td>
+                    </tr>
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-3.5 text-sm font-medium text-blue-600">#ORD-2026-1838</td>
+                        <td class="px-6 py-3.5 text-sm text-gray-700">Jose Rizal Jr.</td>
+                        <td class="px-6 py-3.5 text-sm text-gray-500">Feb 10, 2026</td>
+                        <td class="px-6 py-3.5 text-sm font-semibold text-gray-900">₱899.00</td>
+                        <td class="px-6 py-3.5"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Completed</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Recent Tickets -->
+    <div class="bg-white border border-gray-100 shadow-sm rounded-xl">
+        <div class="flex items-center justify-between p-6 border-b border-gray-100">
+            <h2 class="text-lg font-bold text-gray-800">Recent Tickets</h2>
+            <a asp-action="Support" class="text-sm font-medium text-blue-600 hover:text-blue-700">View All</a>
+        </div>
+        <div class="divide-y divide-gray-100">
+            <div class="p-4 hover:bg-gray-50 transition">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-bold text-gray-700">TKT-0045</span>
+                    <span class="px-2 py-0.5 text-xs font-semibold text-blue-700 bg-blue-100 rounded-full">Open</span>
+                </div>
+                <p class="text-sm font-medium text-gray-800 truncate">Payment not reflected</p>
+                <p class="text-xs text-gray-400">Juan Dela Cruz &bull; 2 hours ago</p>
+            </div>
+            <div class="p-4 hover:bg-gray-50 transition">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-bold text-gray-700">TKT-0044</span>
+                    <span class="px-2 py-0.5 text-xs font-semibold text-amber-700 bg-amber-100 rounded-full">In Progress</span>
+                </div>
+                <p class="text-sm font-medium text-gray-800 truncate">Wrong book delivered</p>
+                <p class="text-xs text-gray-400">Maria Santos &bull; 5 hours ago</p>
+            </div>
+            <div class="p-4 hover:bg-gray-50 transition">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-bold text-gray-700">TKT-0043</span>
+                    <span class="px-2 py-0.5 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Resolved</span>
+                </div>
+                <p class="text-sm font-medium text-gray-800 truncate">Refund request for cancelled order</p>
+                <p class="text-xs text-gray-400">Pedro Reyes &bull; 1 day ago</p>
+            </div>
+            <div class="p-4 hover:bg-gray-50 transition">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-bold text-gray-700">TKT-0042</span>
+                    <span class="px-2 py-0.5 text-xs font-semibold text-blue-700 bg-blue-100 rounded-full">Open</span>
+                </div>
+                <p class="text-sm font-medium text-gray-800 truncate">Cannot download invoice PDF</p>
+                <p class="text-xs text-gray-400">Ana Garcia &bull; 1 day ago</p>
+            </div>
+        </div>
+    </div>
+</div>

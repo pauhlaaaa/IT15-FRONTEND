@@ -1,0 +1,382 @@
+@{
+    ViewData["Title"] = "Book Management";
+    Layout = "_SuperAdminLayout";
+}
+
+<!-- Page Header -->
+<div class="flex flex-col mb-8 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-800">Book Management</h1>
+        <p class="mt-1 text-gray-500">Manage bookstore inventory and catalog</p>
+    </div>
+    <button type="button" id="addBookBtn" class="inline-flex items-center px-4 py-2.5 mt-4 font-semibold text-white transition rounded-xl bg-blue-600 hover:bg-blue-700 sm:mt-0">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+        Add New Book
+    </button>
+</div>
+
+<!-- Filters Card -->
+<div class="p-5 mb-6 bg-white rounded-xl border border-gray-100 shadow-sm">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:flex-wrap">
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <input type="text" placeholder="Search books..." class="w-full py-2 pl-10 pr-4 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:w-64"/>
+            </div>
+            <select class="px-4 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option value="">All Categories</option>
+                <option value="Fiction">Fiction</option>
+                <option value="Non-Fiction">Non-Fiction</option>
+                <option value="Children">Children</option>
+                <option value="Academic">Academic</option>
+                <option value="Reference">Reference</option>
+            </select>
+            <select class="px-4 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option value="">All Authors</option>
+                <option value="rizal">José Rizal</option>
+                <option value="balagtas">Francisco Balagtas</option>
+                <option value="saint">Antoine de Saint-Exupéry</option>
+                <option value="lee">Harper Lee</option>
+                <option value="hill">Napoleon Hill</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- Table Card -->
+<div class="overflow-hidden bg-white rounded-xl border border-gray-100 shadow-sm">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b border-gray-100 bg-gray-50">
+                    <th class="px-6 py-4">Title</th>
+                    <th class="px-6 py-4">Author</th>
+                    <th class="px-6 py-4">ISBN</th>
+                    <th class="px-6 py-4">Category</th>
+                    <th class="px-6 py-4">Price (₱)</th>
+                    <th class="px-6 py-4">Stock</th>
+                    <th class="px-6 py-4">Status</th>
+                    <th class="px-6 py-4 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 text-xs">IMG</div>
+                            <div class="ml-3">
+                                <span class="font-medium text-gray-900">Noli Me Tangere</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-600">José Rizal</td>
+                    <td class="px-6 py-4 text-gray-500">978-971-23-1234-5</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-700">Fiction</span></td>
+                    <td class="px-6 py-4 font-medium text-gray-900">₱350.00</td>
+                    <td class="px-6 py-4 text-gray-600">124</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">In Stock</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openBookEditModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to delete &quot;Noli Me Tangere&quot;?', this)" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 text-xs">IMG</div>
+                            <div class="ml-3">
+                                <span class="font-medium text-gray-900">El Filibusterismo</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-600">José Rizal</td>
+                    <td class="px-6 py-4 text-gray-500">978-971-23-1235-2</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-700">Fiction</span></td>
+                    <td class="px-6 py-4 font-medium text-gray-900">₱380.00</td>
+                    <td class="px-6 py-4 text-gray-600">89</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">In Stock</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openBookEditModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to delete &quot;El Filibusterismo&quot;?', this)" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 text-xs">IMG</div>
+                            <div class="ml-3">
+                                <span class="font-medium text-gray-900">Florante at Laura</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-600">Francisco Balagtas</td>
+                    <td class="px-6 py-4 text-gray-500">978-971-23-2001-0</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-700">Fiction</span></td>
+                    <td class="px-6 py-4 font-medium text-gray-900">₱295.00</td>
+                    <td class="px-6 py-4 text-gray-600">156</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">In Stock</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openBookEditModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to delete &quot;Florante at Laura&quot;?', this)" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 text-xs">IMG</div>
+                            <div class="ml-3">
+                                <span class="font-medium text-gray-900">The Little Prince</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-600">Antoine de Saint-Exupéry</td>
+                    <td class="px-6 py-4 text-gray-500">978-0-15-601219-5</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Children</span></td>
+                    <td class="px-6 py-4 font-medium text-gray-900">₱295.00</td>
+                    <td class="px-6 py-4 text-gray-600">203</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">In Stock</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openBookEditModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to delete &quot;The Little Prince&quot;?', this)" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 text-xs">IMG</div>
+                            <div class="ml-3">
+                                <span class="font-medium text-gray-900">General Chemistry for Engineers</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-600">Brown, LeMay, Bursten</td>
+                    <td class="px-6 py-4 text-gray-500">978-971-23-4567-8</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-700">Academic</span></td>
+                    <td class="px-6 py-4 font-medium text-gray-900">₱1,250.00</td>
+                    <td class="px-6 py-4 text-gray-600">45</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-700">Low Stock</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openBookEditModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to delete this book?', this)" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 text-xs">IMG</div>
+                            <div class="ml-3">
+                                <span class="font-medium text-gray-900">Filipino-English Dictionary</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-600">UP Diksiyonaryong Filipino</td>
+                    <td class="px-6 py-4 text-gray-500">978-971-23-5678-9</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 text-gray-700">Reference</span></td>
+                    <td class="px-6 py-4 font-medium text-gray-900">₱890.00</td>
+                    <td class="px-6 py-4 text-gray-600">0</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-red-100 text-red-700">Out of Stock</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openBookEditModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to delete this book?', this)" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
+        <p class="text-sm text-gray-500">Showing <span class="font-medium text-gray-700">1</span> to <span class="font-medium text-gray-700">6</span> of <span class="font-medium text-gray-700">47</span> results</p>
+        <nav class="flex space-x-2">
+            <a href="#" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition">Previous</a>
+            <a href="#" class="inline-flex items-center px-3 py-2 text-sm font-medium text-white rounded-lg bg-blue-600">1</a>
+            <a href="#" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition">2</a>
+            <a href="#" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition">Next</a>
+        </nav>
+    </div>
+</div>
+
+<!-- Add/Edit Book Modal -->
+<div id="bookModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="fixed inset-0 transition-opacity bg-black bg-opacity-50" id="bookModalBackdrop"></div>
+    <div class="flex min-h-screen items-center justify-center p-4">
+        <div class="relative w-full max-w-lg overflow-hidden rounded-xl bg-white shadow-xl">
+            <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+                <h3 id="bookModalTitle" class="text-lg font-bold text-gray-800">Add New Book</h3>
+                <button type="button" id="closeBookModalBtn" class="p-2 text-gray-500 transition rounded-lg hover:bg-gray-100 hover:text-gray-700">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="bookForm" class="p-6">
+                <div class="space-y-4">
+                    <div>
+                        <label for="bookTitle" class="block mb-1 text-sm font-medium text-gray-700">Title</label>
+                        <input type="text" id="bookTitle" name="bookTitle" required maxlength="200" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Enter book title" />
+                    </div>
+                    <div>
+                        <label for="bookAuthor" class="block mb-1 text-sm font-medium text-gray-700">Author</label>
+                        <input type="text" id="bookAuthor" name="bookAuthor" required maxlength="100" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Author name" />
+                    </div>
+                    <div>
+                        <label for="bookIsbn" class="block mb-1 text-sm font-medium text-gray-700">ISBN</label>
+                        <input type="text" id="bookIsbn" name="bookIsbn" maxlength="20" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="978-0-00-000000-0" />
+                    </div>
+                    <div>
+                        <label for="bookDescription" class="block mb-1 text-sm font-medium text-gray-700">Description</label>
+                        <textarea id="bookDescription" name="bookDescription" rows="3" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Book description"></textarea>
+                    </div>
+                    <div>
+                        <label for="bookPrice" class="block mb-1 text-sm font-medium text-gray-700">Price (₱)</label>
+                        <input type="number" id="bookPrice" name="bookPrice" required min="0" step="0.01" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="0.00" />
+                    </div>
+                    <div>
+                        <label for="bookCategory" class="block mb-1 text-sm font-medium text-gray-700">Category</label>
+                        <select id="bookCategory" name="bookCategory" required class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">Select category...</option>
+                            <option value="Fiction">Fiction</option>
+                            <option value="Non-Fiction">Non-Fiction</option>
+                            <option value="Children">Children</option>
+                            <option value="Academic">Academic</option>
+                            <option value="Reference">Reference</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="bookStock" class="block mb-1 text-sm font-medium text-gray-700">Stock</label>
+                        <input type="number" id="bookStock" name="bookStock" required min="0" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="0" />
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-sm font-medium text-gray-700">Book Image</label>
+                        <div id="imageDropZone" class="relative flex flex-col items-center justify-center w-full p-6 border-2 border-dashed border-gray-200 rounded-lg cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition" onclick="document.getElementById('bookImageFile').click()">
+                            <div id="imagePreviewContainer" class="hidden mb-3">
+                                <img id="imagePreview" src="" alt="Preview" class="object-cover w-20 h-20 border border-gray-200 rounded-lg" />
+                            </div>
+                            <svg id="uploadIcon" class="w-10 h-10 mb-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                            </svg>
+                            <p class="text-sm text-gray-500"><span class="font-semibold text-blue-600">Click to upload</span> or drag and drop</p>
+                            <p class="mt-1 text-xs text-gray-400">PNG, JPG, GIF up to 5MB</p>
+                            <input type="file" id="bookImageFile" accept="image/*" class="hidden" />
+                        </div>
+                        <div class="flex items-center my-2">
+                            <div class="flex-1 border-t border-gray-200"></div>
+                            <span class="px-3 text-xs text-gray-400">or paste URL</span>
+                            <div class="flex-1 border-t border-gray-200"></div>
+                        </div>
+                        <input type="url" id="bookImageUrl" name="bookImageUrl" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="https://example.com/image.jpg" />
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <button type="submit" class="w-full px-4 py-2 font-semibold text-white transition rounded-lg bg-blue-600 hover:bg-blue-700">Save Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function openBookEditModal() {
+    document.getElementById('bookModalTitle').textContent = 'Edit Book';
+    document.getElementById('bookModal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+document.addEventListener('DOMContentLoaded', function() {
+    var modal = document.getElementById('bookModal');
+    var addBtn = document.getElementById('addBookBtn');
+    var closeBtn = document.getElementById('closeBookModalBtn');
+    var backdrop = document.getElementById('bookModalBackdrop');
+    var form = document.getElementById('bookForm');
+
+    function openModal() {
+        document.getElementById('bookModalTitle').textContent = 'Add New Book';
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+
+    addBtn.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    backdrop.addEventListener('click', closeModal);
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        closeModal();
+        form.reset();
+        var previewContainer = document.getElementById('imagePreviewContainer');
+        var uploadIcon = document.getElementById('uploadIcon');
+        if (previewContainer) previewContainer.classList.add('hidden');
+        if (uploadIcon) uploadIcon.classList.remove('hidden');
+        if (typeof showActionToast === 'function') showActionToast('Book added successfully!', 'success');
+    });
+
+    var dropZone = document.getElementById('imageDropZone');
+    var fileInput = document.getElementById('bookImageFile');
+    var imagePreview = document.getElementById('imagePreview');
+    var previewContainer = document.getElementById('imagePreviewContainer');
+    var uploadIcon = document.getElementById('uploadIcon');
+
+    if (dropZone) {
+        ['dragenter', 'dragover'].forEach(function(evt) {
+            dropZone.addEventListener(evt, function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.add('border-blue-500', 'bg-blue-50');
+            });
+        });
+        ['dragleave', 'drop'].forEach(function(evt) {
+            dropZone.addEventListener(evt, function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.remove('border-blue-500', 'bg-blue-50');
+            });
+        });
+        dropZone.addEventListener('drop', function(e) {
+            var files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type.startsWith('image/')) {
+                var reader = new FileReader();
+                reader.onload = function(ev) {
+                    imagePreview.src = ev.target.result;
+                    previewContainer.classList.remove('hidden');
+                    uploadIcon.classList.add('hidden');
+                };
+                reader.readAsDataURL(files[0]);
+            }
+        });
+    }
+    if (fileInput) {
+        fileInput.addEventListener('change', function() {
+            if (fileInput.files.length > 0) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    previewContainer.classList.remove('hidden');
+                    uploadIcon.classList.add('hidden');
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            }
+        });
+    }
+});
+</script>
+}

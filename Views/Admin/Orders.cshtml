@@ -1,0 +1,376 @@
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Orders Management";
+}
+
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800">Orders Management</h1>
+    <p class="mt-1 text-gray-500">Track and manage all customer orders</p>
+</div>
+
+<!-- Stats Row (5 cards) -->
+<div class="grid grid-cols-1 gap-5 mb-8 sm:grid-cols-2 lg:grid-cols-5">
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                </svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">1,842</p>
+        <p class="text-xs font-medium text-gray-500">Total Orders</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">156</p>
+        <p class="text-xs font-medium text-gray-500">Processing</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-50">
+                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">1,523</p>
+        <p class="text-xs font-medium text-gray-500">Completed</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50">
+                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">163</p>
+        <p class="text-xs font-medium text-gray-500">Cancelled</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-50">
+                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">₱248,574</p>
+        <p class="text-xs font-medium text-gray-500">Revenue</p>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="p-4 mb-6 bg-white border border-gray-100 rounded-xl shadow-sm">
+    <div class="flex flex-wrap items-center gap-4">
+        <div class="flex-1 min-w-[200px]">
+            <input type="search" placeholder="Search orders..." class="w-full px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+        </div>
+        <select class="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" aria-label="Order Status">
+            <option>All</option>
+            <option>Processing</option>
+            <option>Completed</option>
+            <option>Cancelled</option>
+            <option>Pending</option>
+        </select>
+        <select class="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" aria-label="Payment Status">
+            <option>All</option>
+            <option>Paid</option>
+            <option>Pending</option>
+            <option>Failed</option>
+        </select>
+        <div class="flex items-center gap-2">
+            <input type="date" class="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+            <span class="text-gray-400">to</span>
+            <input type="date" class="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+        </div>
+        <button type="button" onclick="alert('Export triggered')" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+            </svg>
+            Export
+        </button>
+    </div>
+</div>
+
+<!-- Orders Table -->
+<div class="overflow-hidden bg-white border border-gray-100 rounded-xl shadow-sm">
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Order ID</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Customer Name</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Order Date</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Total Amount</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Payment Status</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Order Status</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Invoice Generated</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-right text-gray-500 uppercase">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">#ORD-2026-1842</a>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">Juan Dela Cruz</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Feb 14, 2026</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱1,249.00</td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Paid</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Completed</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center text-green-600"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg> Yes</span>
+                    </td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <div class="relative inline-block text-left order-actions-dropdown">
+                            <button type="button" onclick="event.stopPropagation(); toggleOrderActions(this)" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                                Actions
+                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div class="absolute right-0 z-10 mt-1 w-48 py-1 bg-white border border-gray-200 rounded-lg shadow-lg hidden order-actions-menu" onclick="event.stopPropagation()">
+                                <button onclick="openViewModal('Order #ORD-2026-1842', [{label:'Order ID',value:'#ORD-2026-1842'},{label:'Customer',value:'Juan Dela Cruz'},{label:'Order Date',value:'Feb 14, 2026'},{label:'Total Amount',value:'₱1,249.00'},{label:'Payment Status',value:'Paid'},{label:'Order Status',value:'Completed'},{label:'Invoice',value:'Yes'}])" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">View Details</button>
+                                <button onclick="alert('Change Status triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Change Status</button>
+                                <button onclick="alert('Cancel Order triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Cancel Order</button>
+                                <button onclick="alert('Generate Invoice triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Generate Invoice</button>
+                                <button onclick="alert('Export triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Export</button>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">#ORD-2026-1841</a>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">Maria Santos</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Feb 13, 2026</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱589.00</td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-amber-700 bg-amber-100 rounded-full">Pending</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-100 rounded-full">Processing</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center text-gray-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg> No</span>
+                    </td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <div class="relative inline-block text-left">
+                            <button type="button" onclick="event.stopPropagation(); toggleOrderActions(this)" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                                Actions
+                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div class="absolute right-0 z-10 mt-1 w-48 py-1 bg-white border border-gray-200 rounded-lg shadow-lg hidden order-actions-menu" onclick="event.stopPropagation()">
+                                <button onclick="openViewModal('Order #ORD-2026-1841', [{label:'Order ID',value:'#ORD-2026-1841'},{label:'Customer',value:'Maria Santos'},{label:'Order Date',value:'Feb 13, 2026'},{label:'Total Amount',value:'₱589.00'},{label:'Payment Status',value:'Pending'},{label:'Order Status',value:'Processing'},{label:'Invoice',value:'No'}])" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">View Details</button>
+                                <button onclick="alert('Change Status triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Change Status</button>
+                                <button onclick="alert('Cancel Order triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Cancel Order</button>
+                                <button onclick="alert('Generate Invoice triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Generate Invoice</button>
+                                <button onclick="alert('Export triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Export</button>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">#ORD-2026-1840</a>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">Pedro Reyes</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Feb 12, 2026</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱2,150.00</td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Paid</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Completed</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center text-green-600"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg> Yes</span>
+                    </td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <div class="relative inline-block text-left">
+                            <button type="button" onclick="event.stopPropagation(); toggleOrderActions(this)" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                                Actions
+                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div class="absolute right-0 z-10 mt-1 w-48 py-1 bg-white border border-gray-200 rounded-lg shadow-lg hidden order-actions-menu" onclick="event.stopPropagation()">
+                                <button onclick="openViewModal('Order #ORD-2026-1840', [{label:'Order ID',value:'#ORD-2026-1840'},{label:'Customer',value:'Pedro Reyes'},{label:'Order Date',value:'Feb 12, 2026'},{label:'Total Amount',value:'₱2,150.00'},{label:'Payment Status',value:'Paid'},{label:'Order Status',value:'Completed'},{label:'Invoice',value:'Yes'}])" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">View Details</button>
+                                <button onclick="alert('Change Status triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Change Status</button>
+                                <button onclick="alert('Cancel Order triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Cancel Order</button>
+                                <button onclick="alert('Generate Invoice triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Generate Invoice</button>
+                                <button onclick="alert('Export triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Export</button>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">#ORD-2026-1839</a>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">Ana Garcia</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Feb 12, 2026</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱350.00</td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">Failed</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">Cancelled</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center text-gray-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg> No</span>
+                    </td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <div class="relative inline-block text-left">
+                            <button type="button" onclick="event.stopPropagation(); toggleOrderActions(this)" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                                Actions
+                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div class="absolute right-0 z-10 mt-1 w-48 py-1 bg-white border border-gray-200 rounded-lg shadow-lg hidden order-actions-menu" onclick="event.stopPropagation()">
+                                <button onclick="openViewModal('Order #ORD-2026-1839', [{label:'Order ID',value:'#ORD-2026-1839'},{label:'Customer',value:'Ana Garcia'},{label:'Order Date',value:'Feb 12, 2026'},{label:'Total Amount',value:'₱350.00'},{label:'Payment Status',value:'Failed'},{label:'Order Status',value:'Cancelled'},{label:'Invoice',value:'No'}])" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">View Details</button>
+                                <button onclick="alert('Change Status triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Change Status</button>
+                                <button onclick="alert('Cancel Order triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Cancel Order</button>
+                                <button onclick="alert('Generate Invoice triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Generate Invoice</button>
+                                <button onclick="alert('Export triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Export</button>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">#ORD-2026-1838</a>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">Jose Rizal Jr.</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Feb 11, 2026</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱899.00</td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Paid</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Completed</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center text-green-600"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg> Yes</span>
+                    </td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <div class="relative inline-block text-left">
+                            <button type="button" onclick="event.stopPropagation(); toggleOrderActions(this)" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                                Actions
+                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div class="absolute right-0 z-10 mt-1 w-48 py-1 bg-white border border-gray-200 rounded-lg shadow-lg hidden order-actions-menu" onclick="event.stopPropagation()">
+                                <button onclick="openViewModal('Order #ORD-2026-1838', [{label:'Order ID',value:'#ORD-2026-1838'},{label:'Customer',value:'Jose Rizal Jr.'},{label:'Order Date',value:'Feb 11, 2026'},{label:'Total Amount',value:'₱899.00'},{label:'Payment Status',value:'Paid'},{label:'Order Status',value:'Completed'},{label:'Invoice',value:'Yes'}])" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">View Details</button>
+                                <button onclick="alert('Change Status triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Change Status</button>
+                                <button onclick="alert('Cancel Order triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Cancel Order</button>
+                                <button onclick="alert('Generate Invoice triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Generate Invoice</button>
+                                <button onclick="alert('Export triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Export</button>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">#ORD-2026-1837</a>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">Carmen Villanueva</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Feb 11, 2026</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱1,520.00</td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-amber-700 bg-amber-100 rounded-full">Pending</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-100 rounded-full">Processing</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center text-gray-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg> No</span>
+                    </td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <div class="relative inline-block text-left">
+                            <button type="button" onclick="event.stopPropagation(); toggleOrderActions(this)" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                                Actions
+                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div class="absolute right-0 z-10 mt-1 w-48 py-1 bg-white border border-gray-200 rounded-lg shadow-lg hidden order-actions-menu" onclick="event.stopPropagation()">
+                                <button onclick="openViewModal('Order #ORD-2026-1837', [{label:'Order ID',value:'#ORD-2026-1837'},{label:'Customer',value:'Carmen Villanueva'},{label:'Order Date',value:'Feb 11, 2026'},{label:'Total Amount',value:'₱1,520.00'},{label:'Payment Status',value:'Pending'},{label:'Order Status',value:'Processing'},{label:'Invoice',value:'No'}])" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">View Details</button>
+                                <button onclick="alert('Change Status triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Change Status</button>
+                                <button onclick="alert('Cancel Order triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Cancel Order</button>
+                                <button onclick="alert('Generate Invoice triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Generate Invoice</button>
+                                <button onclick="alert('Export triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Export</button>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">#ORD-2026-1836</a>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">Rico Magno</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Feb 10, 2026</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱2,890.00</td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Paid</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Completed</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center text-green-600"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg> Yes</span>
+                    </td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <div class="relative inline-block text-left">
+                            <button type="button" onclick="event.stopPropagation(); toggleOrderActions(this)" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                                Actions
+                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div class="absolute right-0 z-10 mt-1 w-48 py-1 bg-white border border-gray-200 rounded-lg shadow-lg hidden order-actions-menu" onclick="event.stopPropagation()">
+                                <button onclick="openViewModal('Order #ORD-2026-1836', [{label:'Order ID',value:'#ORD-2026-1836'},{label:'Customer',value:'Rico Magno'},{label:'Order Date',value:'Feb 10, 2026'},{label:'Total Amount',value:'₱2,890.00'},{label:'Payment Status',value:'Paid'},{label:'Order Status',value:'Completed'},{label:'Invoice',value:'Yes'}])" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">View Details</button>
+                                <button onclick="alert('Change Status triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Change Status</button>
+                                <button onclick="alert('Cancel Order triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Cancel Order</button>
+                                <button onclick="alert('Generate Invoice triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Generate Invoice</button>
+                                <button onclick="alert('Export triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Export</button>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">#ORD-2026-1835</a>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">Liza Fernandez</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Feb 10, 2026</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱675.00</td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">Failed</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">Cancelled</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center text-gray-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg> No</span>
+                    </td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <div class="relative inline-block text-left">
+                            <button type="button" onclick="event.stopPropagation(); toggleOrderActions(this)" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                                Actions
+                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div class="absolute right-0 z-10 mt-1 w-48 py-1 bg-white border border-gray-200 rounded-lg shadow-lg hidden order-actions-menu" onclick="event.stopPropagation()">
+                                <button onclick="openViewModal('Order #ORD-2026-1835', [{label:'Order ID',value:'#ORD-2026-1835'},{label:'Customer',value:'Liza Fernandez'},{label:'Order Date',value:'Feb 10, 2026'},{label:'Total Amount',value:'₱675.00'},{label:'Payment Status',value:'Failed'},{label:'Order Status',value:'Cancelled'},{label:'Invoice',value:'No'}])" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">View Details</button>
+                                <button onclick="alert('Change Status triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Change Status</button>
+                                <button onclick="alert('Cancel Order triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Cancel Order</button>
+                                <button onclick="alert('Generate Invoice triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Generate Invoice</button>
+                                <button onclick="alert('Export triggered')" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Export</button>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+<div class="flex items-center justify-between mt-6">
+    <p class="text-sm text-gray-500">Showing 1 to 8 of 1,842 orders</p>
+    <div class="flex items-center gap-2">
+        <button type="button" disabled class="px-3 py-1.5 text-sm font-medium text-gray-400 bg-gray-100 rounded-lg cursor-not-allowed">Previous</button>
+        <button type="button" class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg">1</button>
+        <button type="button" class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">2</button>
+        <button type="button" class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">3</button>
+        <span class="px-2 text-gray-400">...</span>
+        <button type="button" class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">231</button>
+        <button type="button" class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">Next</button>
+    </div>
+</div>
+
+<script>
+    function toggleOrderActions(btn) {
+        var menu = btn.nextElementSibling;
+        document.querySelectorAll('.order-actions-menu').forEach(function(m) {
+            if (m !== menu) m.classList.add('hidden');
+        });
+        menu.classList.toggle('hidden');
+    }
+    document.addEventListener('click', function() {
+        document.querySelectorAll('.order-actions-menu').forEach(function(m) {
+            m.classList.add('hidden');
+        });
+    });
+</script>

@@ -1,0 +1,180 @@
+@using BookEase.Models
+@{
+    ViewData["Title"] = "Shopping Cart";
+    var cartItems = ViewBag.CartItems as List<CartItem> ?? new List<CartItem>();
+    var itemCount = cartItems.Sum(i => i.Quantity);
+    var subtotal = cartItems.Sum(i => i.Price * i.Quantity);
+    var shippingFee = 50.00m;
+    var taxRate = 0.12m;
+    var taxAmount = subtotal * taxRate;
+    var totalAmount = subtotal + shippingFee + taxAmount;
+}
+
+<div class="min-h-screen bg-gray-50 font-inter text-[13px]">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Back Button -->
+        <a href="javascript:history.back()" class="inline-flex items-center text-[13px] text-gray-600 hover:text-blue-600 mb-4 transition">
+            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            Back
+        </a>
+        <!-- Page header -->
+        <h1 class="text-2xl font-bold text-gray-900 mb-2">Shopping Cart</h1>
+        <p class="text-gray-600 mb-8">@(itemCount) item@(itemCount == 1 ? "" : "s") in your cart</p>
+
+        @if (ViewBag.CartItems != null && cartItems.Any())
+        {
+            <div class="flex flex-col gap-8 lg:flex-row">
+                <!-- Cart items -->
+                <div class="flex-1">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                        <div class="divide-y divide-gray-200">
+                            @foreach (var item in cartItems)
+                            {
+                                var subtotalItem = item.Price * item.Quantity;
+                                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 sm:p-6">
+                                    <!-- Image -->
+                                    <div class="w-20 h-20 flex-shrink-0 bg-gray-100 rounded-lg overflow-hidden">
+                                        @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                        {
+                                            <img src="@item.ImageUrl" alt="@item.Title" class="w-full h-full object-cover">
+                                        }
+                                        else
+                                        {
+                                            <div class="w-full h-full flex items-center justify-center">
+                                                <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                                                </svg>
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <!-- Details -->
+                                    <div class="flex-1 min-w-0">
+                                        <h3 class="font-semibold text-gray-900 truncate">@item.Title</h3>
+                                        <p class="text-sm text-gray-500 mt-0.5">Unit Price: ₱@item.Price.ToString("N2")</p>
+                                    </div>
+
+                                    <!-- Quantity controls -->
+                                    <div class="flex items-center gap-0 rounded-lg border border-gray-300 overflow-hidden">
+                                        <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" class="inline">
+                                            <input type="hidden" name="itemId" value="@item.Id" />
+                                            <input type="hidden" name="quantity" value="@(Math.Max(1, item.Quantity - 1))" />
+                                            <button type="submit" class="px-3 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 font-medium transition @(item.Quantity <= 1 ? "opacity-50 cursor-not-allowed" : "")" @(item.Quantity <= 1 ? "disabled" : "")>−</button>
+                                        </form>
+                                        <span class="px-4 py-2 text-sm font-medium min-w-[2.5rem] text-center border-x border-gray-300 bg-white">@item.Quantity</span>
+                                        <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" class="inline">
+                                            <input type="hidden" name="itemId" value="@item.Id" />
+                                            <input type="hidden" name="quantity" value="@(Math.Min(99, item.Quantity + 1))" />
+                                            <button type="submit" class="px-3 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 font-medium transition">+</button>
+                                        </form>
+                                    </div>
+
+                                    <!-- Subtotal -->
+                                    <div class="font-bold text-gray-900 min-w-[6rem] text-right">₱@subtotalItem.ToString("N2")</div>
+
+                                    <!-- Remove -->
+                                    <form asp-controller="Cart" asp-action="RemoveFromCart" method="post" class="inline">
+                                        <input type="hidden" name="itemId" value="@item.Id" />
+                                        <button type="submit" class="p-2 text-red-500 hover:bg-red-50 rounded-lg transition" title="Remove">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary sidebar -->
+                <div class="lg:w-96 flex-shrink-0">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 sticky top-20">
+                        <h2 class="text-lg font-bold text-gray-900 mb-4">Order Summary</h2>
+                        <div class="space-y-3 mb-6">
+                            <div class="flex justify-between text-[13px]">
+                                <span class="text-gray-600">Subtotal</span>
+                                <span>₱@subtotal.ToString("N2")</span>
+                            </div>
+                            <div class="flex justify-between text-[13px]">
+                                <span class="text-gray-600">Shipping Fee</span>
+                                <span>₱@shippingFee.ToString("N2")</span>
+                            </div>
+                            <div class="flex justify-between text-[13px]">
+                                <span class="text-gray-600">Tax (12%)</span>
+                                <span>₱@taxAmount.ToString("N2")</span>
+                            </div>
+                        </div>
+                        <hr class="border-gray-200 mb-6" />
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="text-lg font-bold text-gray-900">Total Amount</span>
+                            <span class="text-2xl font-bold text-blue-600">₱@totalAmount.ToString("N2")</span>
+                        </div>
+                        <a asp-controller="Customer" asp-action="Checkout" class="block w-full py-3.5 text-center font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition mb-4">
+                            Proceed to Checkout
+                        </a>
+                        <a href="/#featured" class="block text-center text-[13px] text-blue-600 hover:underline font-medium">
+                            Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <!-- Empty cart - show featured books -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center mb-8">
+                <div class="flex justify-center mb-6">
+                    <div class="w-24 h-24 bg-blue-50 rounded-full flex items-center justify-center">
+                        <svg class="w-12 h-12 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <h2 class="text-xl font-bold text-gray-900 mb-2">Your cart is empty</h2>
+                <p class="text-gray-500 mb-0">Browse our featured books below and add something to your cart!</p>
+            </div>
+
+            <!-- Featured Books Section -->
+            <div class="mb-6">
+                <div class="flex items-center justify-between mb-5">
+                    <h2 class="text-lg font-bold text-gray-900">Featured Books</h2>
+                    <a asp-controller="Customer" asp-action="Search" class="text-[13px] text-blue-600 hover:underline font-medium">See All &rsaquo;</a>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                    @{
+                        var featuredBooks = new[]
+                        {
+                            new { Title = "Noli Me Tangere", Author = "Jose Rizal", Price = 299, Img = "https://picsum.photos/seed/noli/300/400" },
+                            new { Title = "El Filibusterismo", Author = "Jose Rizal", Price = 349, Img = "https://picsum.photos/seed/elfili/300/400" },
+                            new { Title = "The Little Prince", Author = "Antoine de Saint-Exupery", Price = 450, Img = "https://picsum.photos/seed/prince/300/400" },
+                            new { Title = "Florante at Laura", Author = "Francisco Balagtas", Price = 199, Img = "https://picsum.photos/seed/florante/300/400" },
+                            new { Title = "Think and Grow Rich", Author = "Napoleon Hill", Price = 599, Img = "https://picsum.photos/seed/think/300/400" },
+                            new { Title = "Atomic Habits", Author = "James Clear", Price = 650, Img = "https://picsum.photos/seed/atomic/300/400" },
+                            new { Title = "Rich Dad Poor Dad", Author = "Robert Kiyosaki", Price = 550, Img = "https://picsum.photos/seed/richdad/300/400" },
+                            new { Title = "The Alchemist", Author = "Paulo Coelho", Price = 399, Img = "https://picsum.photos/seed/alchemist/300/400" },
+                        };
+                    }
+                    @foreach (var book in featuredBooks)
+                    {
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition">
+                            <div class="relative h-48 overflow-hidden">
+                                <img src="@book.Img" alt="@book.Title" class="w-full h-full object-cover" loading="lazy" />
+                            </div>
+                            <div class="p-3">
+                                <h3 class="font-semibold text-[13px] text-gray-900 truncate">@book.Title</h3>
+                                <p class="text-[12px] text-gray-500 truncate">@book.Author</p>
+                                <div class="flex items-center gap-0.5 my-1">
+                                    @for (int i = 0; i < 5; i++) { <svg class="w-3.5 h-3.5 text-amber-400 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg> }
+                                </div>
+                                <p class="text-[14px] font-bold text-blue-600 mb-2">₱@book.Price</p>
+                                <div class="flex gap-2">
+                                    <a asp-controller="Cart" asp-action="AddToCart" asp-route-bookTitle="@book.Title" asp-route-price="@book.Price" asp-route-imageUrl="@book.Img" class="flex-1 py-2 text-center text-[11px] font-medium border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition">Add to Cart</a>
+                                    <a asp-controller="Customer" asp-action="Checkout" class="flex-1 py-2 text-center text-[11px] font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Buy Now</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

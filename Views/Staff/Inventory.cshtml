@@ -1,0 +1,222 @@
+@{
+    ViewData["Title"] = "Inventory Management";
+    Layout = "_StaffLayout";
+}
+
+<button onclick="history.back()" class="inline-flex items-center mb-4 text-sm font-medium text-gray-500 hover:text-blue-600 transition"><svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>Back</button>
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800">Inventory Management</h1>
+    <p class="mt-1 text-gray-500">Monitor stock levels and update quantities</p>
+</div>
+
+<!-- Summary Cards -->
+<div class="grid grid-cols-1 gap-4 mb-8 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="p-5 bg-white border border-gray-200 rounded-lg shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-medium text-gray-500">Total Books</span>
+            <div class="p-2 rounded-lg bg-book-blue/10">
+                <svg class="w-5 h-5 text-book-blue" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/>
+                </svg>
+            </div>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800">324</h3>
+    </div>
+    <div class="p-5 bg-white border border-gray-200 rounded-lg shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-medium text-gray-500">In Stock</span>
+            <div class="p-2 rounded-lg bg-green-100">
+                <svg class="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                </svg>
+            </div>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800">289</h3>
+    </div>
+    <div class="p-5 bg-white border border-gray-200 rounded-lg shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-medium text-gray-500">Low Stock</span>
+            <div class="p-2 rounded-lg bg-red-100">
+                <svg class="w-5 h-5 text-red-600" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+                </svg>
+            </div>
+        </div>
+        <h3 class="text-2xl font-bold text-red-600">28</h3>
+    </div>
+    <div class="p-5 bg-white border border-gray-200 rounded-lg shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-medium text-gray-500">Out of Stock</span>
+            <div class="p-2 rounded-lg bg-red-100">
+                <svg class="w-5 h-5 text-red-600" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+            </div>
+        </div>
+        <h3 class="text-2xl font-bold text-red-600">7</h3>
+    </div>
+</div>
+
+<!-- Search & Filter -->
+<div class="p-4 mb-6 bg-white border border-gray-200 rounded-lg shadow-sm">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-center">
+        <div class="relative flex-1">
+            <svg class="absolute left-3 top-1/2 w-5 h-5 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input type="text" placeholder="Search by book title or author..." class="w-full py-2 pl-10 pr-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-book-blue focus:border-transparent">
+        </div>
+        <select class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-book-blue focus:border-transparent">
+            <option value="">All Categories</option>
+            <option value="fiction">Fiction</option>
+            <option value="non-fiction">Non-Fiction</option>
+            <option value="mystery">Mystery</option>
+            <option value="technology">Technology</option>
+            <option value="romance">Romance</option>
+            <option value="children">Children</option>
+        </select>
+        <button class="px-4 py-2 text-sm font-semibold text-white rounded-lg bg-book-blue hover:bg-blue-700 transition">Search</button>
+    </div>
+</div>
+
+<!-- Inventory Table -->
+<div class="overflow-hidden bg-white border border-gray-200 rounded-lg shadow-sm">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="text-xs font-semibold tracking-wide text-left text-gray-500 uppercase bg-gray-50 border-b border-gray-200">
+                    <th class="px-4 py-3">Book Title</th>
+                    <th class="px-4 py-3">Author</th>
+                    <th class="px-4 py-3">Category</th>
+                    <th class="px-4 py-3">Price</th>
+                    <th class="px-4 py-3">Stock Qty</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Last Updated</th>
+                    <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-4 py-3 text-sm font-medium text-gray-800">The Great Gatsby</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">F. Scott Fitzgerald</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">Classic</td>
+                    <td class="px-4 py-3 text-sm font-semibold text-gray-800">₱599.00</td>
+                    <td class="px-4 py-3 text-sm font-semibold text-red-600">3</td>
+                    <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">Low Stock</span></td>
+                    <td class="px-4 py-3 text-sm text-gray-500">Feb 11, 2026</td>
+                    <td class="px-4 py-3 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openEditModal('Update Stock', [{label:'Book Title',value:'The Great Gatsby'},{label:'Current Stock',value:'3',type:'number'},{label:'Price',value:'599.00',type:'number'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 bg-white rounded-lg hover:bg-blue-50 transition">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to remove The Great Gatsby from inventory?')" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-4 py-3 text-sm font-medium text-gray-800">To Kill a Mockingbird</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">Harper Lee</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">Classic</td>
+                    <td class="px-4 py-3 text-sm font-semibold text-gray-800">₱549.00</td>
+                    <td class="px-4 py-3 text-sm font-semibold text-red-600">5</td>
+                    <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">Low Stock</span></td>
+                    <td class="px-4 py-3 text-sm text-gray-500">Feb 10, 2026</td>
+                    <td class="px-4 py-3 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openEditModal('Update Stock', [{label:'Book Title',value:'To Kill a Mockingbird'},{label:'Current Stock',value:'5',type:'number'},{label:'Price',value:'549.00',type:'number'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 bg-white rounded-lg hover:bg-blue-50 transition">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to remove To Kill a Mockingbird from inventory?')" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-4 py-3 text-sm font-medium text-gray-800">1984</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">George Orwell</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">Science Fiction</td>
+                    <td class="px-4 py-3 text-sm font-semibold text-gray-800">₱499.00</td>
+                    <td class="px-4 py-3 text-sm font-semibold text-yellow-600">8</td>
+                    <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">Warning</span></td>
+                    <td class="px-4 py-3 text-sm text-gray-500">Feb 10, 2026</td>
+                    <td class="px-4 py-3 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openEditModal('Update Stock', [{label:'Book Title',value:'1984'},{label:'Current Stock',value:'8',type:'number'},{label:'Price',value:'499.00',type:'number'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 bg-white rounded-lg hover:bg-blue-50 transition">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to remove 1984 from inventory?')" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-4 py-3 text-sm font-medium text-gray-800">Pride and Prejudice</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">Jane Austen</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">Romance</td>
+                    <td class="px-4 py-3 text-sm font-semibold text-gray-800">₱479.00</td>
+                    <td class="px-4 py-3 text-sm font-semibold text-green-600">42</td>
+                    <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">In Stock</span></td>
+                    <td class="px-4 py-3 text-sm text-gray-500">Feb 9, 2026</td>
+                    <td class="px-4 py-3 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openEditModal('Update Stock', [{label:'Book Title',value:'Pride and Prejudice'},{label:'Current Stock',value:'42',type:'number'},{label:'Price',value:'479.00',type:'number'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 bg-white rounded-lg hover:bg-blue-50 transition">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to remove Pride and Prejudice from inventory?')" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-4 py-3 text-sm font-medium text-gray-800">Harry Potter and the Sorcerer's Stone</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">J.K. Rowling</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">Fantasy</td>
+                    <td class="px-4 py-3 text-sm font-semibold text-gray-800">₱650.00</td>
+                    <td class="px-4 py-3 text-sm font-semibold text-red-600">2</td>
+                    <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">Low Stock</span></td>
+                    <td class="px-4 py-3 text-sm text-gray-500">Feb 11, 2026</td>
+                    <td class="px-4 py-3 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openEditModal('Update Stock', [{label:'Book Title',value:'Harry Potter and the Sorcerer\'s Stone'},{label:'Current Stock',value:'2',type:'number'},{label:'Price',value:'650.00',type:'number'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 bg-white rounded-lg hover:bg-blue-50 transition">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to remove Harry Potter and the Sorcerer\'s Stone from inventory?')" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-4 py-3 text-sm font-medium text-gray-800">The Art of Code</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">Sam Williams</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">Technology</td>
+                    <td class="px-4 py-3 text-sm font-semibold text-gray-800">₱899.99</td>
+                    <td class="px-4 py-3 text-sm font-semibold text-red-600">0</td>
+                    <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">Out of Stock</span></td>
+                    <td class="px-4 py-3 text-sm text-gray-500">Feb 10, 2026</td>
+                    <td class="px-4 py-3 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openEditModal('Update Stock', [{label:'Book Title',value:'The Art of Code'},{label:'Current Stock',value:'0',type:'number'},{label:'Price',value:'899.99',type:'number'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 bg-white rounded-lg hover:bg-blue-50 transition">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to remove The Art of Code from inventory?')" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-4 py-3 text-sm font-medium text-gray-800">Parallel Worlds</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">Michio Kaku</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">Science</td>
+                    <td class="px-4 py-3 text-sm font-semibold text-gray-800">₱799.00</td>
+                    <td class="px-4 py-3 text-sm font-semibold text-yellow-600">7</td>
+                    <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">Warning</span></td>
+                    <td class="px-4 py-3 text-sm text-gray-500">Feb 9, 2026</td>
+                    <td class="px-4 py-3 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openEditModal('Update Stock', [{label:'Book Title',value:'Parallel Worlds'},{label:'Current Stock',value:'7',type:'number'},{label:'Price',value:'799.00',type:'number'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 bg-white rounded-lg hover:bg-blue-50 transition">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to remove Parallel Worlds from inventory?')" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-4 py-3 text-sm font-medium text-gray-800">Shoreline Letters</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">Emily Chen</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">Romance</td>
+                    <td class="px-4 py-3 text-sm font-semibold text-gray-800">₱699.00</td>
+                    <td class="px-4 py-3 text-sm font-semibold text-green-600">28</td>
+                    <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">In Stock</span></td>
+                    <td class="px-4 py-3 text-sm text-gray-500">Feb 8, 2026</td>
+                    <td class="px-4 py-3 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openEditModal('Update Stock', [{label:'Book Title',value:'Shoreline Letters'},{label:'Current Stock',value:'28',type:'number'},{label:'Price',value:'699.00',type:'number'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 bg-white rounded-lg hover:bg-blue-50 transition">Edit</button>
+                            <button onclick="openDeleteModal('Are you sure you want to remove Shoreline Letters from inventory?')" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

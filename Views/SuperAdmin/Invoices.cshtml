@@ -1,0 +1,260 @@
+@{
+    ViewData["Title"] = "Invoice Management";
+    Layout = "_SuperAdminLayout";
+}
+
+<!-- Page Header -->
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800">Invoice Management</h1>
+    <p class="mt-1 text-gray-500">View and manage all invoices</p>
+</div>
+
+<!-- Filters Card -->
+<div class="p-5 mb-6 bg-white rounded-xl border border-gray-100 shadow-sm">
+    <div class="flex flex-wrap gap-2">
+        <button class="px-4 py-2 text-sm font-semibold text-white rounded-lg bg-blue-600">All</button>
+        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Paid</button>
+        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Unpaid</button>
+        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Overdue</button>
+    </div>
+</div>
+
+<!-- Table Card -->
+<div class="overflow-hidden bg-white rounded-xl border border-gray-100 shadow-sm">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b border-gray-100 bg-gray-50">
+                    <th class="px-6 py-4">Invoice ID</th>
+                    <th class="px-6 py-4">Order ID</th>
+                    <th class="px-6 py-4">Customer</th>
+                    <th class="px-6 py-4">Invoice Date</th>
+                    <th class="px-6 py-4">Amount (₱)</th>
+                    <th class="px-6 py-4">Payment Status</th>
+                    <th class="px-6 py-4 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-blue-600">INV-2026-0024</td>
+                    <td class="px-6 py-4 text-gray-600">ORD-3892</td>
+                    <td class="px-6 py-4 text-gray-800">Maria Cruz</td>
+                    <td class="px-6 py-4 text-gray-600">Feb 12, 2026</td>
+                    <td class="px-6 py-4 font-semibold text-gray-900">₱1,249.00</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Paid</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openInvoicePreviewModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View</button>
+                            <button onclick="downloadInvoicePDF('INV-2026-0024', 'ORD-3892', 'Maria Cruz', 'Feb 12, 2026', '₱1,249.00', 'Paid')" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                Download PDF
+                            </button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition">Regenerate</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-blue-600">INV-2026-0023</td>
+                    <td class="px-6 py-4 text-gray-600">ORD-3891</td>
+                    <td class="px-6 py-4 text-gray-800">Juan Dela Cruz</td>
+                    <td class="px-6 py-4 text-gray-600">Feb 12, 2026</td>
+                    <td class="px-6 py-4 font-semibold text-gray-900">₱350.00</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-700">Unpaid</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openInvoicePreviewModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View</button>
+                            <button onclick="downloadInvoicePDF('INV-2026-0023', 'ORD-3891', 'Juan Dela Cruz', 'Feb 12, 2026', '₱350.00', 'Unpaid')" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                Download PDF
+                            </button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition">Regenerate</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-blue-600">INV-2026-0022</td>
+                    <td class="px-6 py-4 text-gray-600">ORD-3890</td>
+                    <td class="px-6 py-4 text-gray-800">Ana Reyes</td>
+                    <td class="px-6 py-4 text-gray-600">Feb 11, 2026</td>
+                    <td class="px-6 py-4 font-semibold text-gray-900">₱2,890.00</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Paid</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openInvoicePreviewModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View</button>
+                            <button onclick="downloadInvoicePDF('INV-2026-0022', 'ORD-3890', 'Ana Reyes', 'Feb 11, 2026', '₱2,890.00', 'Paid')" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                Download PDF
+                            </button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition">Regenerate</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-blue-600">INV-2026-0021</td>
+                    <td class="px-6 py-4 text-gray-600">ORD-3889</td>
+                    <td class="px-6 py-4 text-gray-800">Pedro Santos</td>
+                    <td class="px-6 py-4 text-gray-600">Feb 5, 2026</td>
+                    <td class="px-6 py-4 font-semibold text-gray-900">₱780.00</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-red-100 text-red-700">Overdue</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openInvoicePreviewModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View</button>
+                            <button onclick="downloadInvoicePDF('INV-2026-0021', 'ORD-3889', 'Pedro Santos', 'Feb 5, 2026', '₱780.00', 'Overdue')" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                Download PDF
+                            </button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition">Regenerate</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-blue-600">INV-2026-0020</td>
+                    <td class="px-6 py-4 text-gray-600">ORD-3888</td>
+                    <td class="px-6 py-4 text-gray-800">Carmen Villanueva</td>
+                    <td class="px-6 py-4 text-gray-600">Feb 2, 2026</td>
+                    <td class="px-6 py-4 font-semibold text-gray-900">₱1,520.00</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Paid</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openInvoicePreviewModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View</button>
+                            <button onclick="downloadInvoicePDF('INV-2026-0020', 'ORD-3888', 'Carmen Villanueva', 'Feb 2, 2026', '₱1,520.00', 'Paid')" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                Download PDF
+                            </button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition">Regenerate</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Invoice Preview Modal -->
+<div id="invoicePreviewModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="fixed inset-0 transition-opacity bg-black bg-opacity-50" id="invoicePreviewBackdrop"></div>
+    <div class="flex min-h-screen items-center justify-center p-4">
+        <div class="relative w-full max-w-2xl overflow-hidden rounded-xl bg-white shadow-xl">
+            <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+                <h3 class="text-lg font-bold text-gray-800">Invoice Preview - INV-2026-0024</h3>
+                <button type="button" id="closeInvoicePreviewBtn" class="p-2 text-gray-500 transition rounded-lg hover:bg-gray-100 hover:text-gray-700">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-6">
+                <!-- Invoice Header -->
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h2 class="text-2xl font-bold text-blue-600">BookEase</h2>
+                        <p class="mt-1 text-sm text-gray-500">123 Book Street, Manila, Philippines</p>
+                        <p class="text-sm text-gray-500">support@@bookease.ph</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-lg font-bold text-gray-800">INVOICE</p>
+                        <p class="mt-1 text-sm text-gray-600">INV-2026-0024</p>
+                        <p class="mt-1 text-sm text-gray-600">Date: Feb 12, 2026</p>
+                    </div>
+                </div>
+                <!-- Bill To -->
+                <div>
+                    <h4 class="mb-2 text-sm font-semibold text-gray-800">Bill To</h4>
+                    <div class="p-4 rounded-lg bg-gray-50">
+                        <p class="font-medium text-gray-800">Maria Cruz</p>
+                        <p class="mt-1 text-sm text-gray-600">maria.cruz@@email.com</p>
+                        <p class="text-sm text-gray-600">123 Rizal Street, Makati City</p>
+                    </div>
+                </div>
+                <!-- Items -->
+                <div>
+                    <h4 class="mb-2 text-sm font-semibold text-gray-800">Items</h4>
+                    <div class="border border-gray-100 rounded-lg overflow-hidden">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
+                                    <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">Qty</th>
+                                    <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-50">
+                                <tr>
+                                    <td class="px-4 py-3 text-gray-800">Noli Me Tangere</td>
+                                    <td class="px-4 py-3 text-right text-gray-600">1</td>
+                                    <td class="px-4 py-3 text-right font-medium text-gray-900">₱350.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 text-gray-800">The Little Prince</td>
+                                    <td class="px-4 py-3 text-right text-gray-600">2</td>
+                                    <td class="px-4 py-3 text-right font-medium text-gray-900">₱590.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 text-gray-800">Florante at Laura</td>
+                                    <td class="px-4 py-3 text-right text-gray-600">1</td>
+                                    <td class="px-4 py-3 text-right font-medium text-gray-900">₱295.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 text-gray-800">Shipping</td>
+                                    <td class="px-4 py-3 text-right text-gray-600">1</td>
+                                    <td class="px-4 py-3 text-right font-medium text-gray-900">₱50.00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Total -->
+                <div class="flex justify-end">
+                    <div class="w-48 p-4 rounded-lg bg-blue-50">
+                        <div class="flex justify-between">
+                            <span class="font-semibold text-gray-800">Total</span>
+                            <span class="font-bold text-blue-600">₱1,285.00</span>
+                        </div>
+                        <p class="mt-2 text-xs text-green-600 font-medium">Status: Paid</p>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
+                <button type="button" id="invoicePreviewCloseBtn" class="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition">Close</button>
+                <button type="button" onclick="downloadInvoicePDF('INV-2026-0024', 'ORD-3892', 'Maria Cruz', 'Feb 12, 2026', '₱1,285.00', 'Paid')" class="inline-flex items-center px-4 py-2 text-sm font-semibold text-white rounded-lg bg-blue-600 hover:bg-blue-700 transition">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Download PDF
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function openInvoicePreviewModal() {
+    document.getElementById('invoicePreviewModal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+document.addEventListener('DOMContentLoaded', function() {
+    var modal = document.getElementById('invoicePreviewModal');
+    var closeBtn = document.getElementById('closeInvoicePreviewBtn');
+    var closeBtn2 = document.getElementById('invoicePreviewCloseBtn');
+    var backdrop = document.getElementById('invoicePreviewBackdrop');
+
+    function closeModal() {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+
+    closeBtn.addEventListener('click', closeModal);
+    closeBtn2.addEventListener('click', closeModal);
+    backdrop.addEventListener('click', closeModal);
+});
+</script>
+}

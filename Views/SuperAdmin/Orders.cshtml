@@ -1,0 +1,274 @@
+@{
+    ViewData["Title"] = "Orders Management";
+    Layout = "_SuperAdminLayout";
+}
+
+<!-- Page Header -->
+<div class="flex flex-col mb-8 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-800">Orders Management</h1>
+        <p class="mt-1 text-gray-500">View and manage all customer orders</p>
+    </div>
+    <button type="button" class="inline-flex items-center px-4 py-2.5 mt-4 font-semibold text-gray-700 transition rounded-xl border border-gray-300 bg-white hover:bg-gray-50 sm:mt-0">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        </svg>
+        Export
+    </button>
+</div>
+
+<!-- Filters Card -->
+<div class="p-5 mb-6 bg-white rounded-xl border border-gray-100 shadow-sm">
+    <!-- Filter Tabs -->
+    <div class="flex flex-wrap gap-2 mb-4">
+        <button class="px-4 py-2 text-sm font-semibold text-white rounded-lg bg-blue-600">All</button>
+        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Pending</button>
+        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Processing</button>
+        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Shipped</button>
+        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Completed</button>
+        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Cancelled</button>
+    </div>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div class="relative flex-1">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+            </div>
+            <input type="text" placeholder="Search orders..." class="w-full py-2 pl-10 pr-4 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"/>
+        </div>
+        <div class="flex gap-2">
+            <input type="date" class="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+            <span class="flex items-center text-gray-400">to</span>
+            <input type="date" class="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+        </div>
+    </div>
+</div>
+
+<!-- Table Card -->
+<div class="overflow-hidden bg-white rounded-xl border border-gray-100 shadow-sm">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b border-gray-100 bg-gray-50">
+                    <th class="px-6 py-4">Order ID</th>
+                    <th class="px-6 py-4">Customer Name</th>
+                    <th class="px-6 py-4">Order Date</th>
+                    <th class="px-6 py-4">Total Amount (₱)</th>
+                    <th class="px-6 py-4">Payment Status</th>
+                    <th class="px-6 py-4">Order Status</th>
+                    <th class="px-6 py-4 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-blue-600">ORD-3892</td>
+                    <td class="px-6 py-4 text-gray-800">Maria Cruz</td>
+                    <td class="px-6 py-4 text-gray-600">Feb 12, 2026</td>
+                    <td class="px-6 py-4 font-semibold text-gray-900">₱1,245.00</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Paid</span></td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Completed</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openOrderDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition" disabled>Cancel</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-blue-600">ORD-3891</td>
+                    <td class="px-6 py-4 text-gray-800">Juan Dela Cruz</td>
+                    <td class="px-6 py-4 text-gray-600">Feb 12, 2026</td>
+                    <td class="px-6 py-4 font-semibold text-gray-900">₱350.00</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-700">Pending</span></td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-700">Processing</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openOrderDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Cancel</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-blue-600">ORD-3890</td>
+                    <td class="px-6 py-4 text-gray-800">Ana Reyes</td>
+                    <td class="px-6 py-4 text-gray-600">Feb 11, 2026</td>
+                    <td class="px-6 py-4 font-semibold text-gray-900">₱2,890.00</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Paid</span></td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-700">Shipped</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openOrderDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition" disabled>Cancel</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-blue-600">ORD-3889</td>
+                    <td class="px-6 py-4 text-gray-800">Pedro Santos</td>
+                    <td class="px-6 py-4 text-gray-600">Feb 11, 2026</td>
+                    <td class="px-6 py-4 font-semibold text-gray-900">₱780.00</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-red-100 text-red-700">Failed</span></td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-700">Pending</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openOrderDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Cancel</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-blue-600">ORD-3888</td>
+                    <td class="px-6 py-4 text-gray-800">Carmen Villanueva</td>
+                    <td class="px-6 py-4 text-gray-600">Feb 10, 2026</td>
+                    <td class="px-6 py-4 font-semibold text-gray-900">₱1,520.00</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Paid</span></td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-red-100 text-red-700">Cancelled</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openOrderDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-gray-400 bg-gray-50 rounded-lg cursor-not-allowed" disabled>Cancel</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-blue-600">ORD-3887</td>
+                    <td class="px-6 py-4 text-gray-800">Rico Magno</td>
+                    <td class="px-6 py-4 text-gray-600">Feb 10, 2026</td>
+                    <td class="px-6 py-4 font-semibold text-gray-900">₱650.00</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Paid</span></td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-700">Processing</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button onclick="openOrderDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Cancel</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
+        <p class="text-sm text-gray-500">Showing <span class="font-medium text-gray-700">1</span> to <span class="font-medium text-gray-700">6</span> of <span class="font-medium text-gray-700">156</span> results</p>
+        <nav class="flex space-x-2">
+            <a href="#" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition">Previous</a>
+            <a href="#" class="inline-flex items-center px-3 py-2 text-sm font-medium text-white rounded-lg bg-blue-600">1</a>
+            <a href="#" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition">2</a>
+            <a href="#" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition">Next</a>
+        </nav>
+    </div>
+</div>
+
+<!-- Order Detail Modal -->
+<div id="orderDetailModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="fixed inset-0 transition-opacity bg-black bg-opacity-50" id="orderDetailBackdrop"></div>
+    <div class="flex min-h-screen items-center justify-center p-4">
+        <div class="relative w-full max-w-2xl overflow-hidden rounded-xl bg-white shadow-xl">
+            <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+                <h3 class="text-lg font-bold text-gray-800">Order Details - ORD-3892</h3>
+                <button type="button" id="closeOrderDetailBtn" class="p-2 text-gray-500 transition rounded-lg hover:bg-gray-100 hover:text-gray-700">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
+                <!-- Customer Info -->
+                <div>
+                    <h4 class="mb-2 text-sm font-semibold text-gray-800">Customer Information</h4>
+                    <div class="p-4 rounded-lg bg-gray-50">
+                        <p class="text-sm text-gray-700"><span class="font-medium">Name:</span> Maria Cruz</p>
+                        <p class="mt-1 text-sm text-gray-700"><span class="font-medium">Email:</span> maria.cruz@@email.com</p>
+                        <p class="mt-1 text-sm text-gray-700"><span class="font-medium">Phone:</span> +63 912 345 6789</p>
+                    </div>
+                </div>
+                <!-- Order Items -->
+                <div>
+                    <h4 class="mb-2 text-sm font-semibold text-gray-800">Order Items</h4>
+                    <div class="border border-gray-100 rounded-lg divide-y divide-gray-50">
+                        <div class="flex justify-between px-4 py-3">
+                            <span class="text-sm text-gray-800">Noli Me Tangere x 1</span>
+                            <span class="text-sm font-medium text-gray-900">₱350.00</span>
+                        </div>
+                        <div class="flex justify-between px-4 py-3">
+                            <span class="text-sm text-gray-800">The Little Prince x 2</span>
+                            <span class="text-sm font-medium text-gray-900">₱590.00</span>
+                        </div>
+                        <div class="flex justify-between px-4 py-3">
+                            <span class="text-sm text-gray-800">Florante at Laura x 1</span>
+                            <span class="text-sm font-medium text-gray-900">₱295.00</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between px-4 py-3 mt-2 border-t border-gray-200">
+                        <span class="font-semibold text-gray-800">Subtotal</span>
+                        <span class="font-semibold text-gray-900">₱1,235.00</span>
+                    </div>
+                    <div class="flex justify-between px-4 py-1">
+                        <span class="text-sm text-gray-600">Shipping</span>
+                        <span class="text-sm text-gray-600">₱50.00</span>
+                    </div>
+                    <div class="flex justify-between px-4 py-2">
+                        <span class="font-bold text-gray-800">Total</span>
+                        <span class="font-bold text-gray-900">₱1,285.00</span>
+                    </div>
+                </div>
+                <!-- Payment Info -->
+                <div>
+                    <h4 class="mb-2 text-sm font-semibold text-gray-800">Payment Information</h4>
+                    <div class="p-4 rounded-lg bg-gray-50">
+                        <p class="text-sm text-gray-700"><span class="font-medium">Method:</span> GCash</p>
+                        <p class="mt-1 text-sm text-gray-700"><span class="font-medium">Status:</span> <span class="text-green-600">Paid</span></p>
+                        <p class="mt-1 text-sm text-gray-700"><span class="font-medium">Transaction ID:</span> TXN-9045</p>
+                    </div>
+                </div>
+                <!-- Shipping Info -->
+                <div>
+                    <h4 class="mb-2 text-sm font-semibold text-gray-800">Shipping Address</h4>
+                    <div class="p-4 rounded-lg bg-gray-50">
+                        <p class="text-sm text-gray-700">123 Rizal Street, Barangay Makati</p>
+                        <p class="mt-1 text-sm text-gray-700">Makati City, Metro Manila 1200</p>
+                    </div>
+                </div>
+                <!-- Status Change -->
+                <div>
+                    <label class="block mb-2 text-sm font-semibold text-gray-800">Update Order Status</label>
+                    <select class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option>Pending</option>
+                        <option selected>Processing</option>
+                        <option>Shipped</option>
+                        <option>Completed</option>
+                        <option>Cancelled</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
+                <button type="button" id="orderDetailCloseBtn" class="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition">Close</button>
+                <button type="button" class="px-4 py-2 text-sm font-semibold text-white rounded-lg bg-blue-600 hover:bg-blue-700 transition">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function openOrderDetailModal() {
+    document.getElementById('orderDetailModal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+document.addEventListener('DOMContentLoaded', function() {
+    var modal = document.getElementById('orderDetailModal');
+    var closeBtn = document.getElementById('closeOrderDetailBtn');
+    var closeBtn2 = document.getElementById('orderDetailCloseBtn');
+    var backdrop = document.getElementById('orderDetailBackdrop');
+
+    function closeModal() {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+
+    closeBtn.addEventListener('click', closeModal);
+    closeBtn2.addEventListener('click', closeModal);
+    backdrop.addEventListener('click', closeModal);
+});
+</script>
+}

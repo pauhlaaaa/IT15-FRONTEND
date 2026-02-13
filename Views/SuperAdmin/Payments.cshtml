@@ -1,0 +1,219 @@
+@{
+    ViewData["Title"] = "Payments Management";
+    Layout = "_SuperAdminLayout";
+}
+
+<!-- Page Header -->
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800">Payments Management</h1>
+    <p class="mt-1 text-gray-500">Monitor and verify payment transactions</p>
+</div>
+
+<!-- Filters Card -->
+<div class="p-5 mb-6 bg-white rounded-xl border border-gray-100 shadow-sm">
+    <div class="flex flex-wrap gap-2">
+        <button class="px-4 py-2 text-sm font-semibold text-white rounded-lg bg-blue-600">All</button>
+        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Verified</button>
+        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Pending</button>
+        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Failed</button>
+        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Refunded</button>
+    </div>
+</div>
+
+<!-- Table Card -->
+<div class="overflow-hidden bg-white rounded-xl border border-gray-100 shadow-sm">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b border-gray-100 bg-gray-50">
+                    <th class="px-6 py-4">Payment ID</th>
+                    <th class="px-6 py-4">Order ID</th>
+                    <th class="px-6 py-4">Customer</th>
+                    <th class="px-6 py-4">Amount (₱)</th>
+                    <th class="px-6 py-4">Payment Method</th>
+                    <th class="px-6 py-4">Payment Status</th>
+                    <th class="px-6 py-4">Date Paid</th>
+                    <th class="px-6 py-4 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-blue-600">PAY-1087</td>
+                    <td class="px-6 py-4 text-gray-600">ORD-3892</td>
+                    <td class="px-6 py-4 text-gray-800">Maria Cruz</td>
+                    <td class="px-6 py-4 font-semibold text-gray-900">₱1,245.00</td>
+                    <td class="px-6 py-4 text-gray-600">GCash</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Verified</span></td>
+                    <td class="px-6 py-4 text-gray-600">Feb 12, 2026 2:15 PM</td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button class="px-3 py-1.5 text-xs font-medium text-gray-500 bg-gray-100 rounded-lg cursor-not-allowed" disabled>Verify</button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition">Refund</button>
+                            <button onclick="openPaymentDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-blue-600">PAY-1086</td>
+                    <td class="px-6 py-4 text-gray-600">ORD-3891</td>
+                    <td class="px-6 py-4 text-gray-800">Juan Dela Cruz</td>
+                    <td class="px-6 py-4 font-semibold text-gray-900">₱350.00</td>
+                    <td class="px-6 py-4 text-gray-600">Cash on Delivery</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-700">Pending</span></td>
+                    <td class="px-6 py-4 text-gray-500">—</td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Verify</button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-gray-400 rounded-lg cursor-not-allowed" disabled>Refund</button>
+                            <button onclick="openPaymentDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-blue-600">PAY-1085</td>
+                    <td class="px-6 py-4 text-gray-600">ORD-3890</td>
+                    <td class="px-6 py-4 text-gray-800">Ana Reyes</td>
+                    <td class="px-6 py-4 font-semibold text-gray-900">₱2,890.00</td>
+                    <td class="px-6 py-4 text-gray-600">Maya</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Verified</span></td>
+                    <td class="px-6 py-4 text-gray-600">Feb 11, 2026 4:32 PM</td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button class="px-3 py-1.5 text-xs font-medium text-gray-500 bg-gray-100 rounded-lg cursor-not-allowed" disabled>Verify</button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition">Refund</button>
+                            <button onclick="openPaymentDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-blue-600">PAY-1084</td>
+                    <td class="px-6 py-4 text-gray-600">ORD-3889</td>
+                    <td class="px-6 py-4 text-gray-800">Pedro Santos</td>
+                    <td class="px-6 py-4 font-semibold text-gray-900">₱780.00</td>
+                    <td class="px-6 py-4 text-gray-600">GCash</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-red-100 text-red-700">Failed</span></td>
+                    <td class="px-6 py-4 text-gray-500">—</td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Verify</button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-gray-400 rounded-lg cursor-not-allowed" disabled>Refund</button>
+                            <button onclick="openPaymentDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-blue-600">PAY-1083</td>
+                    <td class="px-6 py-4 text-gray-600">ORD-3888</td>
+                    <td class="px-6 py-4 text-gray-800">Carmen Villanueva</td>
+                    <td class="px-6 py-4 font-semibold text-gray-900">₱1,520.00</td>
+                    <td class="px-6 py-4 text-gray-600">Credit Card</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-purple-100 text-purple-700">Refunded</span></td>
+                    <td class="px-6 py-4 text-gray-600">Feb 10, 2026 11:20 AM</td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button class="px-3 py-1.5 text-xs font-medium text-gray-500 bg-gray-100 rounded-lg cursor-not-allowed" disabled>Verify</button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-gray-400 rounded-lg cursor-not-allowed" disabled>Refund</button>
+                            <button onclick="openPaymentDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-blue-600">PAY-1082</td>
+                    <td class="px-6 py-4 text-gray-600">ORD-3887</td>
+                    <td class="px-6 py-4 text-gray-800">Rico Magno</td>
+                    <td class="px-6 py-4 font-semibold text-gray-900">₱650.00</td>
+                    <td class="px-6 py-4 text-gray-600">GrabPay</td>
+                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Verified</span></td>
+                    <td class="px-6 py-4 text-gray-600">Feb 10, 2026 9:45 AM</td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <button class="px-3 py-1.5 text-xs font-medium text-gray-500 bg-gray-100 rounded-lg cursor-not-allowed" disabled>Verify</button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition">Refund</button>
+                            <button onclick="openPaymentDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Payment Detail Modal -->
+<div id="paymentDetailModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="fixed inset-0 transition-opacity bg-black bg-opacity-50" id="paymentDetailBackdrop"></div>
+    <div class="flex min-h-screen items-center justify-center p-4">
+        <div class="relative w-full max-w-lg overflow-hidden rounded-xl bg-white shadow-xl">
+            <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+                <h3 class="text-lg font-bold text-gray-800">Payment Details - PAY-1087</h3>
+                <button type="button" id="closePaymentDetailBtn" class="p-2 text-gray-500 transition rounded-lg hover:bg-gray-100 hover:text-gray-700">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-6">
+                <div>
+                    <h4 class="mb-2 text-sm font-semibold text-gray-800">PayMongo Transaction Reference</h4>
+                    <div class="p-4 rounded-lg bg-gray-50">
+                        <p class="text-sm font-mono text-gray-800">pay_bx8k2m3n4p5q6r7s8t9u0v1w2</p>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="mb-2 text-sm font-semibold text-gray-800">Payment Breakdown</h4>
+                    <div class="border border-gray-100 rounded-lg divide-y divide-gray-50">
+                        <div class="flex justify-between px-4 py-3">
+                            <span class="text-sm text-gray-600">Order Subtotal</span>
+                            <span class="text-sm font-medium text-gray-900">₱1,195.00</span>
+                        </div>
+                        <div class="flex justify-between px-4 py-3">
+                            <span class="text-sm text-gray-600">Shipping Fee</span>
+                            <span class="text-sm font-medium text-gray-900">₱50.00</span>
+                        </div>
+                        <div class="flex justify-between px-4 py-3">
+                            <span class="text-sm text-gray-600">Tax</span>
+                            <span class="text-sm font-medium text-gray-900">₱0.00</span>
+                        </div>
+                        <div class="flex justify-between px-4 py-3 border-t border-gray-200">
+                            <span class="font-semibold text-gray-800">Total Paid</span>
+                            <span class="font-bold text-green-600">₱1,245.00</span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="mb-2 text-sm font-semibold text-gray-800">Transaction Info</h4>
+                    <div class="p-4 rounded-lg bg-gray-50 space-y-2">
+                        <p class="text-sm text-gray-700"><span class="font-medium">Payment Method:</span> GCash</p>
+                        <p class="text-sm text-gray-700"><span class="font-medium">Status:</span> Verified</p>
+                        <p class="text-sm text-gray-700"><span class="font-medium">Date Paid:</span> Feb 12, 2026 2:15 PM</p>
+                        <p class="text-sm text-gray-700"><span class="font-medium">Customer:</span> Maria Cruz</p>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end px-6 py-4 border-t border-gray-100">
+                <button type="button" id="paymentDetailCloseBtn" class="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function openPaymentDetailModal() {
+    document.getElementById('paymentDetailModal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+document.addEventListener('DOMContentLoaded', function() {
+    var modal = document.getElementById('paymentDetailModal');
+    var closeBtn = document.getElementById('closePaymentDetailBtn');
+    var closeBtn2 = document.getElementById('paymentDetailCloseBtn');
+    var backdrop = document.getElementById('paymentDetailBackdrop');
+
+    function closeModal() {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+
+    closeBtn.addEventListener('click', closeModal);
+    closeBtn2.addEventListener('click', closeModal);
+    backdrop.addEventListener('click', closeModal);
+});
+</script>
+}

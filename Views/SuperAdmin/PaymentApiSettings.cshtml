@@ -1,0 +1,98 @@
+@{
+    ViewData["Title"] = "Payment API Settings";
+    Layout = "_SuperAdminLayout";
+}
+
+<div class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-900">Payment API Settings</h1>
+        <p class="mt-1 text-sm text-gray-500">Configure PayMongo payment gateway</p>
+    </div>
+
+    <div class="p-4 rounded-lg bg-blue-50 border border-blue-100">
+        <p class="text-sm text-blue-800">These settings connect BookEase to PayMongo for processing payments.</p>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <form class="space-y-6" method="post" asp-controller="SuperAdmin" asp-action="PaymentApiSettings">
+            <div>
+                <label for="publicKey" class="block text-sm font-medium text-gray-700">Public Key</label>
+                <div class="relative mt-1">
+                    <input type="password" id="publicKey" name="publicKey" value="pk_test_****..."
+                        class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 sm:text-sm pr-10" />
+                    <button type="button" onclick="toggleVisibility('publicKey', this)" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600">
+                        <svg id="publicKey-eye" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        <svg id="publicKey-eye-slash" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <label for="secretKey" class="block text-sm font-medium text-gray-700">Secret Key</label>
+                <div class="relative mt-1">
+                    <input type="password" id="secretKey" name="secretKey" value="sk_test_****..."
+                        class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 sm:text-sm pr-10" />
+                    <button type="button" onclick="toggleVisibility('secretKey', this)" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600">
+                        <svg id="secretKey-eye" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        <svg id="secretKey-eye-slash" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <label for="webhookUrl" class="block text-sm font-medium text-gray-700">Webhook URL</label>
+                <input type="text" id="webhookUrl" name="webhookUrl" value="https://bookease.com/api/webhooks/paymongo"
+                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 sm:text-sm" />
+            </div>
+
+            <div class="flex items-center justify-between">
+                <div>
+                    <label for="enableGateway" class="block text-sm font-medium text-gray-700">Enable Payment Gateway</label>
+                    <p class="text-xs text-gray-500">Allow customers to pay via PayMongo</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="enableGateway" name="enableGateway" checked class="sr-only peer" value="true" />
+                    <div class="w-11 h-6 bg-gray-200 peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                </label>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-4 border-t border-gray-100">
+                <button type="button" id="testConnectionBtn" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                    Test Connection
+                </button>
+                <span id="connectionStatus" class="text-sm hidden"></span>
+                <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    Save Settings
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function toggleVisibility(id, btn) {
+        var input = document.getElementById(id);
+        var eye = document.getElementById(id + '-eye');
+        var eyeSlash = document.getElementById(id + '-eye-slash');
+        if (input.type === 'password') {
+            input.type = 'text';
+            eye.classList.add('hidden');
+            eyeSlash.classList.remove('hidden');
+        } else {
+            input.type = 'password';
+            eye.classList.remove('hidden');
+            eyeSlash.classList.add('hidden');
+        }
+    }
+    document.getElementById('testConnectionBtn').addEventListener('click', function() {
+        var status = document.getElementById('connectionStatus');
+        status.classList.remove('hidden', 'text-green-600', 'text-red-600');
+        status.textContent = 'Testing...';
+        setTimeout(function() {
+            status.textContent = 'Connection successful';
+            status.classList.add('text-green-600');
+        }, 1000);
+    });
+</script>
+}

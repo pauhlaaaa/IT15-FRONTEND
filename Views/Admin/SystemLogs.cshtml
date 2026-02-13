@@ -1,0 +1,67 @@
+@{ ViewData["Title"] = "System Logs"; Layout = "_AdminLayout"; }
+
+<button onclick="history.back()" class="inline-flex items-center mb-4 text-sm font-medium text-gray-500 hover:text-blue-600 transition">
+    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+    </svg>
+    Back
+</button>
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800">System Logs</h1>
+    <p class="mt-1 text-gray-500">Monitor system activity, user actions, and error logs.</p>
+</div>
+
+<!-- Filter -->
+<div class="flex items-center justify-between mb-6">
+    <div class="flex space-x-2">
+        <button class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg">All Logs</button>
+        <button class="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">Auth</button>
+        <button class="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">Orders</button>
+        <button class="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">Payments</button>
+        <button class="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">Errors</button>
+    </div>
+    <button class="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">
+        Export Logs
+    </button>
+</div>
+
+<div class="bg-white border border-gray-100 shadow-sm rounded-xl">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="text-left bg-gray-50">
+                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">Timestamp</th>
+                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">Level</th>
+                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">Category</th>
+                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">User</th>
+                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">Action</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @foreach (var log in new[] {
+                    ("Feb 12, 12:45 PM", "Info", "Auth", "juan@email.com", "User logged in successfully"),
+                    ("Feb 12, 12:43 PM", "Info", "Order", "maria@email.com", "New order #ORD-1841 created"),
+                    ("Feb 12, 12:40 PM", "Warning", "Payment", "System", "Payment TXN-9042 failed - insufficient funds"),
+                    ("Feb 12, 12:38 PM", "Info", "Auth", "admin@bookease.com", "Admin session started"),
+                    ("Feb 12, 12:35 PM", "Error", "System", "System", "Database connection timeout (recovered)"),
+                    ("Feb 12, 12:30 PM", "Info", "Order", "pedro@email.com", "Order #ORD-1840 status updated to Completed"),
+                    ("Feb 12, 12:25 PM", "Info", "Payment", "System", "Payment TXN-9043 verified via PayMongo webhook"),
+                    ("Feb 12, 12:20 PM", "Info", "Auth", "pedro@email.com", "User logged out"),
+                    ("Feb 12, 12:15 PM", "Warning", "Auth", "unknown@test.com", "Failed login attempt (3rd attempt)"),
+                    ("Feb 12, 12:10 PM", "Info", "Catalog", "admin@bookease.com", "Book 'The Art of Programming' updated")
+                })
+                {
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="px-6 py-3.5 text-sm text-gray-500 font-mono">@log.Item1</td>
+                        <td class="px-6 py-3.5">
+                            <span class="px-2.5 py-1 text-xs font-semibold @(log.Item2 == "Error" ? "text-red-700 bg-red-100" : log.Item2 == "Warning" ? "text-amber-700 bg-amber-100" : "text-blue-700 bg-blue-100") rounded-full">@log.Item2</span>
+                        </td>
+                        <td class="px-6 py-3.5 text-sm text-gray-500">@log.Item3</td>
+                        <td class="px-6 py-3.5 text-sm text-gray-700">@log.Item4</td>
+                        <td class="px-6 py-3.5 text-sm text-gray-700">@log.Item5</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,182 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "My Orders - BookEase";
+    ViewData["ActivePage"] = "Orders";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    @await Html.PartialAsync("_CustomerHead")
+</head>
+<body class="bg-light-bg font-poppins">
+<div class="min-h-screen bg-light-bg">
+    <div class="flex">
+        @await Html.PartialAsync("_CustomerSidebar")
+
+        <!-- Main Content -->
+        <div class="flex-1 p-8">
+            <div class="max-w-6xl mx-auto">
+                <!-- Page Header -->
+                <button onclick="history.back()" class="inline-flex items-center mb-4 text-sm font-medium text-gray-500 hover:text-blue-600 transition">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                    Back
+                </button>
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-800">My Orders</h1>
+                        <p class="mt-1 text-gray-500">View and track all your orders.</p>
+                    </div>
+                    <a href="/Book/Catalog" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Browse Books
+                    </a>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="flex mb-6 space-x-2">
+                    <button class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg">All Orders</button>
+                    <button class="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">Pending</button>
+                    <button class="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">Paid</button>
+                    <button class="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">Completed</button>
+                    <button class="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">Cancelled</button>
+                </div>
+
+                <!-- Orders Table -->
+                <div class="bg-white border border-gray-100 shadow-sm rounded-xl">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="text-left bg-gray-50">
+                                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">Order #</th>
+                                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">Items</th>
+                                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">Date</th>
+                                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">Amount</th>
+                                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">Payment</th>
+                                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">Status</th>
+                                    <th class="px-6 py-4 text-xs font-semibold tracking-wider text-gray-500 uppercase">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="px-6 py-4 text-sm font-medium text-blue-600">#ORD-2026-0024</td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center space-x-3">
+                                            <img src="https://images.pexels.com/photos/46274/pexels-photo-46274.jpeg?auto=compress&cs=tinysrgb&w=50" class="w-10 h-12 object-cover rounded" />
+                                            <div>
+                                                <p class="text-sm font-medium text-gray-900">Mystery of the Lost Island</p>
+                                                <p class="text-xs text-gray-500">+ 1 more item</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Feb 10, 2026</td>
+                                    <td class="px-6 py-4 text-sm font-semibold text-gray-900">₱1,249.00</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">GCash</td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Completed</span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <button onclick="openViewModal('Order #ORD-2026-0024', [{label:'Order',value:'#ORD-2026-0024'},{label:'Item',value:'Mystery of the Lost Island + 1 more'},{label:'Date',value:'Feb 10, 2026'},{label:'Amount',value:'₱1,249.00'},{label:'Payment',value:'GCash'},{label:'Status',value:'Completed'}])" class="px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 transition">View</button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="px-6 py-4 text-sm font-medium text-blue-600">#ORD-2026-0023</td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center space-x-3">
+                                            <img src="https://images.pexels.com/photos/590493/pexels-photo-590493.jpeg?auto=compress&cs=tinysrgb&w=50" class="w-10 h-12 object-cover rounded" />
+                                            <div>
+                                                <p class="text-sm font-medium text-gray-900">Cooking Made Easy</p>
+                                                <p class="text-xs text-gray-500">1 item</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Feb 8, 2026</td>
+                                    <td class="px-6 py-4 text-sm font-semibold text-gray-900">₱589.00</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Card</td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-100 rounded-full">Paid</span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <button onclick="openViewModal('Order #ORD-2026-0023', [{label:'Order',value:'#ORD-2026-0023'},{label:'Item',value:'Cooking Made Easy'},{label:'Date',value:'Feb 8, 2026'},{label:'Amount',value:'₱589.00'},{label:'Payment',value:'Card'},{label:'Status',value:'Paid'}])" class="px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 transition">View</button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="px-6 py-4 text-sm font-medium text-blue-600">#ORD-2026-0022</td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center space-x-3">
+                                            <img src="https://images.pexels.com/photos/1907785/pexels-photo-1907785.jpeg?auto=compress&cs=tinysrgb&w=50" class="w-10 h-12 object-cover rounded" />
+                                            <div>
+                                                <p class="text-sm font-medium text-gray-900">The Art of Programming</p>
+                                                <p class="text-xs text-gray-500">2 items</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Feb 5, 2026</td>
+                                    <td class="px-6 py-4 text-sm font-semibold text-gray-900">₱350.00</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Maya</td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2.5 py-1 text-xs font-semibold text-amber-700 bg-amber-100 rounded-full">Pending</span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <a href="/Cart/Checkout" class="text-sm font-medium text-amber-600 hover:text-amber-700">Pay Now</a>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="px-6 py-4 text-sm font-medium text-blue-600">#ORD-2026-0021</td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center space-x-3">
+                                            <img src="https://images.pexels.com/photos/256431/pexels-photo-256431.jpeg?auto=compress&cs=tinysrgb&w=50" class="w-10 h-12 object-cover rounded" />
+                                            <div>
+                                                <p class="text-sm font-medium text-gray-900">History of the World</p>
+                                                <p class="text-xs text-gray-500">+ 2 more items</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Jan 28, 2026</td>
+                                    <td class="px-6 py-4 text-sm font-semibold text-gray-900">₱899.00</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">GCash</td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Completed</span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <button onclick="openViewModal('Order #ORD-2026-0021', [{label:'Order',value:'#ORD-2026-0021'},{label:'Item',value:'History of the World + 2 more'},{label:'Date',value:'Jan 28, 2026'},{label:'Amount',value:'₱899.00'},{label:'Payment',value:'GCash'},{label:'Status',value:'Completed'}])" class="px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 transition">View</button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="px-6 py-4 text-sm font-medium text-blue-600">#ORD-2026-0020</td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center space-x-3">
+                                            <img src="https://images.pexels.com/photos/159711/books-bookstore-book-reading-159711.jpeg?auto=compress&cs=tinysrgb&w=50" class="w-10 h-12 object-cover rounded" />
+                                            <div>
+                                                <p class="text-sm font-medium text-gray-900">Creative Writing 101</p>
+                                                <p class="text-xs text-gray-500">1 item</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Jan 15, 2026</td>
+                                    <td class="px-6 py-4 text-sm font-semibold text-gray-900">₱425.00</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">GrabPay</td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2.5 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">Cancelled</span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="text-sm text-gray-400">—</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+@await Html.PartialAsync("_ActionModals")
+@await Html.PartialAsync("_SidebarCollapse")
+</body>
+</html>

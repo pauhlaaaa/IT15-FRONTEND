@@ -1,0 +1,270 @@
+@{
+    ViewData["Title"] = "Role Management";
+    Layout = "_SuperAdminLayout";
+}
+
+<!-- Page Header -->
+<div class="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-800">Role Management</h1>
+        <p class="mt-1 text-gray-500">Manage roles and permissions</p>
+    </div>
+    <button type="button" id="addRoleBtn" class="inline-flex items-center px-4 py-2 font-semibold text-white transition rounded-lg bg-blue-600 hover:bg-blue-700 shrink-0">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+        Add New Role
+    </button>
+</div>
+
+<!-- Roles Table -->
+<div class="overflow-hidden mb-8 bg-white border border-gray-100 rounded-xl shadow-sm">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="text-left text-gray-600 bg-gray-50">
+                    <th class="px-6 py-4 text-sm font-semibold">Role ID</th>
+                    <th class="px-6 py-4 text-sm font-semibold">Role Name</th>
+                    <th class="px-6 py-4 text-sm font-semibold">Users Count</th>
+                    <th class="px-6 py-4 text-sm font-semibold">Permissions Summary</th>
+                    <th class="px-6 py-4 text-sm font-semibold">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                <tr class="transition hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm font-mono text-gray-700">1</td>
+                    <td class="px-6 py-4 text-sm font-medium text-gray-800">Super Admin</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">1</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">Full access to all modules</td>
+                    <td class="px-6 py-4">
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="openPermissionsModal('Super Admin')" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Edit</button>
+                            <button type="button" class="px-3 py-1.5 text-xs font-medium text-gray-400 border border-gray-300 rounded-lg cursor-not-allowed" disabled>Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="transition hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm font-mono text-gray-700">2</td>
+                    <td class="px-6 py-4 text-sm font-medium text-gray-800">Admin</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">3</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">Books, Payments, Reports, Users</td>
+                    <td class="px-6 py-4">
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="openPermissionsModal('Admin')" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Edit</button>
+                            <button type="button" onclick="openDeleteModal('Are you sure you want to delete the Admin role?', this)" class="px-3 py-1.5 text-xs font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="transition hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm font-mono text-gray-700">3</td>
+                    <td class="px-6 py-4 text-sm font-medium text-gray-800">Staff</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">4</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">Books, Support, Reports (view)</td>
+                    <td class="px-6 py-4">
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="openPermissionsModal('Staff')" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Edit</button>
+                            <button type="button" onclick="openDeleteModal('Are you sure you want to delete the Staff role?', this)" class="px-3 py-1.5 text-xs font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="transition hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm font-mono text-gray-700">4</td>
+                    <td class="px-6 py-4 text-sm font-medium text-gray-800">Customer</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">1,240</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">Browse, Order, View own data</td>
+                    <td class="px-6 py-4">
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="openPermissionsModal('Customer')" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Edit</button>
+                            <button type="button" class="px-3 py-1.5 text-xs font-medium text-gray-400 border border-gray-300 rounded-lg cursor-not-allowed" disabled>Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Permissions Matrix -->
+<div class="overflow-hidden bg-white border border-gray-100 rounded-xl shadow-sm">
+    <h3 class="px-6 py-4 text-lg font-semibold text-gray-800 border-b border-gray-100">Permissions Matrix</h3>
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="text-left text-gray-600 bg-gray-50">
+                    <th class="px-6 py-4 text-sm font-semibold">Module</th>
+                    <th class="px-6 py-4 text-sm font-semibold text-center">Super Admin</th>
+                    <th class="px-6 py-4 text-sm font-semibold text-center">Admin</th>
+                    <th class="px-6 py-4 text-sm font-semibold text-center">Staff</th>
+                    <th class="px-6 py-4 text-sm font-semibold text-center">Customer</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                <tr class="transition hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm font-medium text-gray-800">Manage Books</td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-green-600 bg-green-100 rounded-full">✓</span></td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-green-600 bg-green-100 rounded-full">✓</span></td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-green-600 bg-green-100 rounded-full">✓</span></td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-red-600 bg-red-100 rounded-full">✗</span></td>
+                </tr>
+                <tr class="transition hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm font-medium text-gray-800">Verify Payments</td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-green-600 bg-green-100 rounded-full">✓</span></td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-green-600 bg-green-100 rounded-full">✓</span></td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-red-600 bg-red-100 rounded-full">✗</span></td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-red-600 bg-red-100 rounded-full">✗</span></td>
+                </tr>
+                <tr class="transition hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm font-medium text-gray-800">Manage API Settings</td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-green-600 bg-green-100 rounded-full">✓</span></td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-red-600 bg-red-100 rounded-full">✗</span></td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-red-600 bg-red-100 rounded-full">✗</span></td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-red-600 bg-red-100 rounded-full">✗</span></td>
+                </tr>
+                <tr class="transition hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm font-medium text-gray-800">View Reports</td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-green-600 bg-green-100 rounded-full">✓</span></td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-green-600 bg-green-100 rounded-full">✓</span></td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-green-600 bg-green-100 rounded-full">✓</span></td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-red-600 bg-red-100 rounded-full">✗</span></td>
+                </tr>
+                <tr class="transition hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm font-medium text-gray-800">Manage Users</td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-green-600 bg-green-100 rounded-full">✓</span></td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-green-600 bg-green-100 rounded-full">✓</span></td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-red-600 bg-red-100 rounded-full">✗</span></td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-red-600 bg-red-100 rounded-full">✗</span></td>
+                </tr>
+                <tr class="transition hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm font-medium text-gray-800">System Config</td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-green-600 bg-green-100 rounded-full">✓</span></td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-red-600 bg-red-100 rounded-full">✗</span></td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-red-600 bg-red-100 rounded-full">✗</span></td>
+                    <td class="px-6 py-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 text-red-600 bg-red-100 rounded-full">✗</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Edit Permissions Modal -->
+<div id="permissionsModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20">
+        <div id="permissionsModalBackdrop" class="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75"></div>
+        <div class="relative w-full max-w-2xl p-6 overflow-hidden text-left align-middle transition-all transform bg-white rounded-xl shadow-xl">
+            <h3 id="permissionsModalTitle" class="mb-6 text-lg font-bold text-gray-800">Edit Permissions: Admin</h3>
+            <form id="permissionsForm">
+                <div class="space-y-4 max-h-96 overflow-y-auto">
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                        <label class="text-sm font-medium text-gray-700">Manage Books</label>
+                        <input type="checkbox" checked class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                    </div>
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                        <label class="text-sm font-medium text-gray-700">Verify Payments</label>
+                        <input type="checkbox" checked class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                    </div>
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                        <label class="text-sm font-medium text-gray-700">Manage API Settings</label>
+                        <input type="checkbox" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                    </div>
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                        <label class="text-sm font-medium text-gray-700">View Reports</label>
+                        <input type="checkbox" checked class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                    </div>
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                        <label class="text-sm font-medium text-gray-700">Manage Users</label>
+                        <input type="checkbox" checked class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                    </div>
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                        <label class="text-sm font-medium text-gray-700">System Config</label>
+                        <input type="checkbox" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-3 mt-6">
+                    <button type="button" id="permissionsModalCancelBtn" class="px-4 py-2 text-sm font-medium text-gray-700 transition border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                    <button type="submit" class="px-4 py-2 text-sm font-semibold text-white transition rounded-lg bg-blue-600 hover:bg-blue-700">Save Permissions</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add New Role Modal -->
+<div id="addRoleModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20">
+        <div id="addRoleModalBackdrop" class="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75"></div>
+        <div class="relative w-full max-w-md p-6 overflow-hidden text-left align-middle transition-all transform bg-white rounded-xl shadow-xl">
+            <h3 class="mb-6 text-lg font-bold text-gray-800">Add New Role</h3>
+            <form id="addRoleForm">
+                <div class="space-y-4">
+                    <div>
+                        <label for="roleName" class="block mb-1.5 text-sm font-medium text-gray-700">Role Name</label>
+                        <input type="text" id="roleName" name="roleName" required class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="e.g. Moderator" />
+                    </div>
+                </div>
+                <div class="flex justify-end gap-3 mt-6">
+                    <button type="button" id="addRoleModalCancelBtn" class="px-4 py-2 text-sm font-medium text-gray-700 transition border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                    <button type="submit" class="px-4 py-2 text-sm font-semibold text-white transition rounded-lg bg-blue-600 hover:bg-blue-700">Add Role</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var permissionsModal = document.getElementById('permissionsModal');
+        var permissionsBackdrop = document.getElementById('permissionsModalBackdrop');
+        var permissionsCancelBtn = document.getElementById('permissionsModalCancelBtn');
+        var permissionsForm = document.getElementById('permissionsForm');
+
+        var addRoleModal = document.getElementById('addRoleModal');
+        var addRoleBtn = document.getElementById('addRoleBtn');
+        var addRoleBackdrop = document.getElementById('addRoleModalBackdrop');
+        var addRoleCancelBtn = document.getElementById('addRoleModalCancelBtn');
+        var addRoleForm = document.getElementById('addRoleForm');
+
+        function closePermissionsModal() {
+            permissionsModal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function closeAddRoleModal() {
+            addRoleModal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        permissionsCancelBtn.addEventListener('click', closePermissionsModal);
+        permissionsBackdrop.addEventListener('click', closePermissionsModal);
+        permissionsForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            closePermissionsModal();
+            if (typeof showActionToast === 'function') showActionToast('Permissions updated successfully!', 'success');
+        });
+
+        addRoleBtn.addEventListener('click', function() {
+            addRoleModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        });
+        addRoleCancelBtn.addEventListener('click', closeAddRoleModal);
+        addRoleBackdrop.addEventListener('click', closeAddRoleModal);
+        addRoleForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            closeAddRoleModal();
+            addRoleForm.reset();
+            if (typeof showActionToast === 'function') showActionToast('New role added successfully!', 'success');
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                if (!permissionsModal.classList.contains('hidden')) closePermissionsModal();
+                if (!addRoleModal.classList.contains('hidden')) closeAddRoleModal();
+            }
+        });
+    });
+
+    function openPermissionsModal(roleName) {
+        document.getElementById('permissionsModalTitle').textContent = 'Edit Permissions: ' + roleName;
+        document.getElementById('permissionsModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+</script>
+}

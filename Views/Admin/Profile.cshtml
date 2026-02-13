@@ -1,0 +1,98 @@
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Profile Settings";
+    var adminName = ViewBag.AdminName as string ?? "Admin User";
+    var adminEmail = ViewBag.AdminEmail as string ?? "admin@bookease.com";
+    var adminPhone = ViewBag.AdminPhone as string ?? "";
+    var initials = adminName.Length >= 2 ? adminName.Substring(0, 2).ToUpperInvariant() : "AD";
+    var msg = ViewBag.ProfileMsg as string;
+}
+
+@if (!string.IsNullOrEmpty(msg))
+{
+    <div id="profile-toast" class="fixed top-4 right-5 z-[9999] bg-green-500 text-white px-5 py-3 rounded-lg shadow-lg text-[13px] font-medium flex items-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        @msg
+    </div>
+}
+
+<div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-900">Profile Settings</h1>
+    <p class="mt-1 text-[13px] text-gray-500">Manage your admin account</p>
+</div>
+
+<div class="grid grid-cols-1 gap-6 mb-6 lg:grid-cols-2">
+    <!-- Personal Information -->
+    <div class="p-6 bg-white border border-gray-200 rounded-xl">
+        <h2 class="mb-6 text-[16px] font-semibold text-gray-900">Personal Information</h2>
+        <div class="flex flex-col items-center">
+            <div class="flex items-center justify-center w-20 h-20 mb-5 text-2xl font-bold text-white bg-blue-600 rounded-full">@initials</div>
+            <form asp-controller="Admin" asp-action="UpdateProfile" method="post" class="w-full space-y-4">
+                <div>
+                    <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Full Name</label>
+                    <input type="text" name="fullName" value="@adminName" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                </div>
+                <div>
+                    <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Email</label>
+                    <input type="email" value="@adminEmail" readonly class="w-full px-4 py-2.5 text-[13px] bg-gray-50 border border-gray-200 rounded-lg text-gray-500 cursor-not-allowed" />
+                </div>
+                <div>
+                    <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Phone</label>
+                    <input type="tel" name="phone" value="@adminPhone" placeholder="Enter phone number" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                </div>
+                <button type="submit" class="px-6 py-2.5 text-[13px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Password -->
+    <div class="p-6 bg-white border border-gray-200 rounded-xl">
+        <h2 class="mb-6 text-[16px] font-semibold text-gray-900">Change Password</h2>
+        <form asp-controller="Admin" asp-action="UpdatePassword" method="post" class="space-y-4">
+            <div>
+                <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Current Password</label>
+                <input type="password" name="currentPassword" placeholder="Enter current password" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+            </div>
+            <div>
+                <label class="block mb-1.5 text-[12px] font-medium text-gray-600">New Password</label>
+                <input type="password" name="newPassword" placeholder="Enter new password" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+            </div>
+            <div>
+                <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Confirm New Password</label>
+                <input type="password" name="confirmPassword" placeholder="Confirm new password" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+            </div>
+            <p class="text-[11px] text-gray-400">12-16 characters, uppercase, lowercase, number, and symbol</p>
+            <button type="submit" class="px-6 py-2.5 text-[13px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Update Password</button>
+        </form>
+    </div>
+</div>
+
+<!-- Account Information -->
+<div class="p-6 bg-white border border-gray-200 rounded-xl">
+    <h2 class="mb-5 text-[16px] font-semibold text-gray-900">Account Information</h2>
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div>
+            <p class="text-[12px] text-gray-400 mb-1">Role</p>
+            <span class="px-2.5 py-1 text-[11px] font-semibold text-blue-700 bg-blue-100 rounded-full">Admin</span>
+        </div>
+        <div>
+            <p class="text-[12px] text-gray-400 mb-1">Account Created</p>
+            <p class="text-[13px] font-medium text-gray-900">January 15, 2025</p>
+        </div>
+        <div>
+            <p class="text-[12px] text-gray-400 mb-1">Last Login</p>
+            <p class="text-[13px] font-medium text-gray-900">February 13, 2026</p>
+        </div>
+        <div>
+            <p class="text-[12px] text-gray-400 mb-1">Status</p>
+            <span class="px-2.5 py-1 text-[11px] font-semibold text-green-700 bg-green-100 rounded-full">Active</span>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+var toast = document.getElementById('profile-toast');
+if (toast) { setTimeout(function() { toast.style.opacity='0'; toast.style.transition='opacity 0.5s'; setTimeout(function(){toast.remove()},500); },3000); }
+</script>
+}

@@ -1,0 +1,151 @@
+@{
+    ViewData["Title"] = "Profile Settings";
+    Layout = "_SuperAdminLayout";
+    var firstName = ViewBag.SAFirstName as string ?? "Super";
+    var lastName = ViewBag.SALastName as string ?? "Admin";
+    var userEmail = ViewBag.SAEmail as string ?? "superadmin@@bookease.com";
+    var initials = (firstName.Length > 0 && lastName.Length > 0) ? (firstName[0].ToString() + lastName[0].ToString()).ToUpperInvariant() : "SA";
+    var msg = ViewBag.ProfileMsg as string;
+}
+
+@if (!string.IsNullOrEmpty(msg))
+{
+    <div id="profile-toast" class="fixed top-4 right-5 z-[9999] bg-green-500 text-white px-5 py-3 rounded-lg shadow-lg text-[13px] font-medium flex items-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        @msg
+    </div>
+}
+
+<div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-900">Profile Settings</h1>
+    <p class="mt-1 text-[13px] text-gray-500">Manage your account</p>
+</div>
+
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <!-- Profile Information -->
+    <div class="p-6 bg-white border border-gray-200 rounded-xl">
+        <h2 class="text-[16px] font-semibold text-gray-900 mb-6">Profile Information</h2>
+        <div class="flex flex-col items-center mb-6 sm:flex-row sm:items-start sm:space-x-6">
+            <div class="flex items-center justify-center flex-shrink-0 w-20 h-20 rounded-full bg-blue-600 text-white text-2xl font-bold">@initials</div>
+            <form asp-controller="SuperAdmin" asp-action="UpdateProfile" method="post" class="flex-1 mt-4 space-y-4 sm:mt-0 sm:min-w-0 w-full">
+                <div>
+                    <label class="block text-[12px] font-medium text-gray-600 mb-1">First Name</label>
+                    <input type="text" name="firstName" value="@firstName" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-[12px] font-medium text-gray-600 mb-1">Last Name</label>
+                    <input type="text" name="lastName" value="@lastName" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-[12px] font-medium text-gray-600 mb-1">Email</label>
+                    <input type="email" value="@userEmail" readonly class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg bg-gray-50 text-gray-500 cursor-not-allowed" />
+                </div>
+                <div>
+                    <label class="block text-[12px] font-medium text-gray-600 mb-1">Role</label>
+                    <span class="inline-flex px-3 py-1 text-[12px] font-semibold rounded-full bg-gray-800 text-white">SuperAdmin</span>
+                </div>
+                <button type="submit" class="w-full px-4 py-2.5 text-[13px] font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition">
+                    Update Profile
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Password -->
+    <div class="p-6 bg-white border border-gray-200 rounded-xl">
+        <h2 class="text-[16px] font-semibold text-gray-900 mb-6">Change Password</h2>
+        <form asp-controller="SuperAdmin" asp-action="UpdatePassword" method="post" class="space-y-4">
+            <div>
+                <label class="block text-[12px] font-medium text-gray-600 mb-1">Current Password</label>
+                <input type="password" name="currentPassword" placeholder="Enter current password" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+            </div>
+            <div>
+                <label class="block text-[12px] font-medium text-gray-600 mb-1">New Password</label>
+                <input type="password" name="newPassword" id="newPassword" placeholder="Enter new password" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+                <div class="flex gap-1 mt-2">
+                    <span class="flex-1 h-1 rounded-full bg-gray-200" id="strength1"></span>
+                    <span class="flex-1 h-1 rounded-full bg-gray-200" id="strength2"></span>
+                    <span class="flex-1 h-1 rounded-full bg-gray-200" id="strength3"></span>
+                    <span class="flex-1 h-1 rounded-full bg-gray-200" id="strength4"></span>
+                    <span class="flex-1 h-1 rounded-full bg-gray-200" id="strength5"></span>
+                </div>
+                <p class="mt-1 text-[11px] text-gray-400" id="strengthLabel">12-16 characters, mixed case, numbers and symbols</p>
+            </div>
+            <div>
+                <label class="block text-[12px] font-medium text-gray-600 mb-1">Confirm New Password</label>
+                <input type="password" name="confirmPassword" placeholder="Confirm new password" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+            </div>
+            <button type="submit" class="w-full px-4 py-2.5 text-[13px] font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition">
+                Change Password
+            </button>
+        </form>
+    </div>
+
+    <!-- Security -->
+    <div class="p-6 bg-white border border-gray-200 rounded-xl lg:col-span-2">
+        <h2 class="text-[16px] font-semibold text-gray-900 mb-6">Security</h2>
+        <div class="space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-[13px] font-medium text-gray-900">Two-Factor Authentication</p>
+                    <p class="text-[12px] text-gray-500">Add an extra layer of security to your account</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" class="sr-only peer" />
+                    <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                    <span class="ml-3 text-[13px] font-medium text-gray-700">Enable</span>
+                </label>
+            </div>
+            <div class="pt-4 border-t border-gray-100">
+                <p class="text-[12px] font-medium text-gray-600">Last login</p>
+                <p class="mt-1 text-[13px] text-gray-500">Feb 13, 2026 at 8:45 AM from 192.168.1.1</p>
+            </div>
+            <div>
+                <p class="text-[12px] font-medium text-gray-600">Active sessions</p>
+                <div class="mt-2 space-y-2">
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div>
+                            <p class="text-[13px] font-medium text-gray-900">Current session</p>
+                            <p class="text-[11px] text-gray-400">Windows &middot; Chrome &middot; 192.168.1.1</p>
+                        </div>
+                        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-green-100 text-green-700">Active</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div>
+                            <p class="text-[13px] font-medium text-gray-900">Mobile device</p>
+                            <p class="text-[11px] text-gray-400">iOS &middot; Safari &middot; 203.177.45.22</p>
+                        </div>
+                        <button type="button" class="text-[12px] text-red-600 hover:text-red-700 font-semibold">Revoke</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Toast auto-dismiss
+    var toast = document.getElementById('profile-toast');
+    if (toast) { setTimeout(function() { toast.style.opacity='0'; toast.style.transition='opacity 0.5s'; setTimeout(function(){toast.remove()},500); },3000); }
+
+    // Password strength meter
+    document.getElementById('newPassword')?.addEventListener('input', function() {
+        var p = this.value;
+        var s = 0;
+        if (p.length >= 8) s++;
+        if (p.match(/[a-z]/) && p.match(/[A-Z]/)) s++;
+        if (p.match(/\d/)) s++;
+        if (p.match(/[^a-zA-Z0-9]/)) s++;
+        if (p.length >= 12) s++;
+        var bars = ['strength1','strength2','strength3','strength4','strength5'];
+        var colors = ['bg-red-400','bg-amber-400','bg-yellow-400','bg-lime-400','bg-green-500'];
+        var labels = ['Weak','Fair','Good','Strong','Very Strong'];
+        bars.forEach(function(id, i) {
+            var el = document.getElementById(id);
+            el.className = 'flex-1 h-1 rounded-full ' + (i < s ? colors[s-1] : 'bg-gray-200');
+        });
+        document.getElementById('strengthLabel').textContent = s ? labels[s-1] : '12-16 characters, mixed case, numbers and symbols';
+    });
+</script>
+}

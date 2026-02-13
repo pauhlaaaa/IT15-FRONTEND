@@ -1,0 +1,292 @@
+@{
+    ViewData["Title"] = "Support Tickets";
+    Layout = "_StaffLayout";
+}
+
+<!-- Page Header -->
+<div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-900">Support Tickets</h1>
+    <p class="mt-1 text-[13px] text-gray-500">Manage and respond to customer support requests</p>
+</div>
+
+<!-- Stats Row -->
+<div class="grid grid-cols-2 gap-4 mb-6 lg:grid-cols-5">
+    <div class="p-5 bg-white border border-gray-200 rounded-xl">
+        <p class="text-2xl font-bold text-gray-900">87</p>
+        <p class="text-[12px] font-medium text-gray-500">Total Tickets</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-200 rounded-xl">
+        <p class="text-2xl font-bold text-blue-600">12</p>
+        <p class="text-[12px] font-medium text-gray-500">Open</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-200 rounded-xl">
+        <p class="text-2xl font-bold text-amber-600">8</p>
+        <p class="text-[12px] font-medium text-gray-500">In Progress</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-200 rounded-xl">
+        <p class="text-2xl font-bold text-green-600">67</p>
+        <p class="text-[12px] font-medium text-gray-500">Resolved</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-200 rounded-xl">
+        <p class="text-2xl font-bold text-red-600">3</p>
+        <p class="text-[12px] font-medium text-gray-500">Escalated</p>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="p-4 mb-6 bg-white border border-gray-200 rounded-xl">
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div class="relative flex-1">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+            <input type="text" placeholder="Search by Ticket ID or Customer Name..." class="w-full pl-10 pr-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <select class="lg:w-36 px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">All Status</option>
+            <option>Open</option>
+            <option>In Progress</option>
+            <option>Resolved</option>
+        </select>
+        <select class="lg:w-36 px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">All Priority</option>
+            <option>Low</option>
+            <option>Medium</option>
+            <option>High</option>
+        </select>
+    </div>
+</div>
+
+<!-- Tickets Table -->
+<div class="overflow-hidden bg-white border border-gray-200 rounded-xl">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="text-left bg-gray-50">
+                    <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Ticket ID</th>
+                    <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Customer</th>
+                    <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Order</th>
+                    <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Subject</th>
+                    <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Priority</th>
+                    <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Status</th>
+                    <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Date</th>
+                    <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @{
+                    var tickets = new[] {
+                        ("TKT-0087", "Maria Santos", "ORD-2026-1842", "Payment declined on Order #2040", "High", "bg-amber-100 text-amber-700", "Open", "bg-blue-100 text-blue-700", "Feb 14, 2026"),
+                        ("TKT-0086", "Juan Dela Cruz", "ORD-2026-1841", "Book delivery delayed", "Medium", "bg-blue-100 text-blue-700", "In Progress", "bg-amber-100 text-amber-700", "Feb 13, 2026"),
+                        ("TKT-0085", "Ana Reyes", "ORD-2026-1840", "Wrong book received", "High", "bg-amber-100 text-amber-700", "Open", "bg-blue-100 text-blue-700", "Feb 13, 2026"),
+                        ("TKT-0084", "Pedro Garcia", "N/A", "Refund request for cancelled order", "Medium", "bg-blue-100 text-blue-700", "In Progress", "bg-amber-100 text-amber-700", "Feb 12, 2026"),
+                        ("TKT-0083", "Corazon Aquino", "N/A", "Payment refund request", "Low", "bg-gray-200 text-gray-700", "Resolved", "bg-green-100 text-green-700", "Feb 12, 2026"),
+                        ("TKT-0082", "Eduardo Villanueva", "ORD-2026-1839", "Damaged book received", "High", "bg-amber-100 text-amber-700", "Resolved", "bg-green-100 text-green-700", "Feb 11, 2026"),
+                        ("TKT-0081", "Lourdes Mendoza", "ORD-2026-1838", "Account login problem", "Low", "bg-gray-200 text-gray-700", "Resolved", "bg-green-100 text-green-700", "Feb 10, 2026"),
+                        ("TKT-0080", "Ramon Torres", "N/A", "Shipping delay inquiry", "Medium", "bg-blue-100 text-blue-700", "In Progress", "bg-amber-100 text-amber-700", "Feb 9, 2026"),
+                    };
+                    foreach (var t in tickets)
+                    {
+                        <tr class="transition hover:bg-gray-50">
+                            <td class="px-6 py-4"><a href="#" class="text-[13px] font-medium text-blue-600 hover:underline">@t.Item1</a></td>
+                            <td class="px-6 py-4 text-[13px] text-gray-900">@t.Item2</td>
+                            <td class="px-6 py-4 text-[13px] @(t.Item3 == "N/A" ? "italic text-gray-400" : "text-gray-500")">@t.Item3</td>
+                            <td class="px-6 py-4 text-[13px] text-gray-600 max-w-[180px] truncate">@t.Item4</td>
+                            <td class="px-6 py-4"><span class="px-2 py-0.5 text-[11px] font-semibold @t.Item6 rounded-full">@t.Item5</span></td>
+                            <td class="px-6 py-4"><span class="px-2 py-0.5 text-[11px] font-semibold @t.Item8 rounded-full">@t.Item7</span></td>
+                            <td class="px-6 py-4 text-[13px] text-gray-500">@t.Item9</td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center justify-center gap-1">
+                                    <button type="button" onclick="openViewModal('Ticket @t.Item1', [{label:'Customer',value:'@t.Item2'},{label:'Order',value:'@t.Item3'},{label:'Subject',value:'@t.Item4'},{label:'Priority',value:'@t.Item5'},{label:'Status',value:'@t.Item7'},{label:'Date',value:'@t.Item9'}])" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="View Ticket">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                    </button>
+                                    <button type="button" onclick="openRespondModal('@t.Item1', '@t.Item2')" class="p-1.5 text-green-600 hover:bg-green-50 rounded-lg transition" title="Respond">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                                    </button>
+                                    <button type="button" onclick="openStatusModal('@t.Item1', '@t.Item7')" class="p-1.5 text-purple-600 hover:bg-purple-50 rounded-lg transition" title="Update Status">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                    </button>
+                                    <button type="button" onclick="staffEscalate('@t.Item1')" class="p-1.5 text-amber-500 hover:bg-amber-50 rounded-lg transition" title="Escalate to Admin">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                                    </button>
+                                    <button type="button" onclick="staffCloseTicket('@t.Item1')" class="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition" title="Close Ticket">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+    <!-- Pagination -->
+    <div class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
+        <p class="text-[13px] text-gray-500">Showing 1-8 of 87 tickets</p>
+        <div class="flex gap-1">
+            <button disabled class="px-3 py-1.5 text-[13px] font-medium text-gray-400 bg-gray-100 rounded-lg cursor-not-allowed">Previous</button>
+            <button class="px-3 py-1.5 text-[13px] font-medium text-white bg-blue-600 rounded-lg">1</button>
+            <button class="px-3 py-1.5 text-[13px] font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">2</button>
+            <button class="px-3 py-1.5 text-[13px] font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">3</button>
+            <button class="px-3 py-1.5 text-[13px] font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">Next</button>
+        </div>
+    </div>
+</div>
+
+<!-- Respond Modal -->
+<div id="respondModal" class="fixed inset-0 z-50 hidden flex items-center justify-center">
+    <div class="fixed inset-0 bg-black/50" onclick="closeStaffModal('respondModal')"></div>
+    <div class="relative w-full max-w-lg p-6 mx-4 bg-white rounded-xl shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+            <h3 id="respondTitle" class="text-[16px] font-bold text-gray-900">Respond to Ticket</h3>
+            <button onclick="closeStaffModal('respondModal')" class="p-1 text-gray-400 hover:text-gray-600 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <p id="respondCustomer" class="text-[13px] text-gray-500 mb-4"></p>
+        <!-- Previous Messages (Example) -->
+        <div class="mb-4 p-3 bg-gray-50 rounded-lg max-h-40 overflow-y-auto space-y-3" id="respondHistory">
+            <div class="flex gap-2">
+                <div class="flex-shrink-0 w-7 h-7 rounded-full bg-blue-100 flex items-center justify-center">
+                    <span class="text-[10px] font-bold text-blue-700">C</span>
+                </div>
+                <div>
+                    <p class="text-[12px] font-medium text-gray-700">Customer</p>
+                    <p class="text-[12px] text-gray-600">I have an issue with my order. Can you help?</p>
+                    <p class="text-[10px] text-gray-400 mt-0.5">2 hours ago</p>
+                </div>
+            </div>
+        </div>
+        <!-- Reply Box -->
+        <div class="mb-4">
+            <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Your Response</label>
+            <textarea id="respondMessage" rows="4" class="w-full px-4 py-3 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none" placeholder="Type your response to the customer..."></textarea>
+        </div>
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <button type="button" class="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition" title="Attach file">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                </button>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="closeStaffModal('respondModal')" class="px-4 py-2.5 text-[13px] font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</button>
+                <button onclick="sendStaffResponse()" class="px-4 py-2.5 text-[13px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+                    <span class="flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                        Send Response
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Update Status Modal -->
+<div id="statusModal" class="fixed inset-0 z-50 hidden flex items-center justify-center">
+    <div class="fixed inset-0 bg-black/50" onclick="closeStaffModal('statusModal')"></div>
+    <div class="relative w-full max-w-sm p-6 mx-4 bg-white rounded-xl shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+            <h3 id="statusTitle" class="text-[16px] font-bold text-gray-900">Update Status</h3>
+            <button onclick="closeStaffModal('statusModal')" class="p-1 text-gray-400 hover:text-gray-600 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <div class="space-y-2 mb-5">
+            <label class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+                <input type="radio" name="ticketStatus" value="Open" class="w-4 h-4 text-blue-600">
+                <span class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                    <span class="text-[13px] font-medium text-gray-700">Open</span>
+                </span>
+            </label>
+            <label class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50">
+                <input type="radio" name="ticketStatus" value="In Progress" class="w-4 h-4 text-amber-600">
+                <span class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <span class="text-[13px] font-medium text-gray-700">In Progress</span>
+                </span>
+            </label>
+            <label class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition has-[:checked]:border-green-500 has-[:checked]:bg-green-50">
+                <input type="radio" name="ticketStatus" value="Resolved" class="w-4 h-4 text-green-600">
+                <span class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                    <span class="text-[13px] font-medium text-gray-700">Resolved</span>
+                </span>
+            </label>
+            <label class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition has-[:checked]:border-gray-500 has-[:checked]:bg-gray-100">
+                <input type="radio" name="ticketStatus" value="Closed" class="w-4 h-4 text-gray-600">
+                <span class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-gray-500"></span>
+                    <span class="text-[13px] font-medium text-gray-700">Closed</span>
+                </span>
+            </label>
+        </div>
+        <div class="flex justify-end gap-3">
+            <button onclick="closeStaffModal('statusModal')" class="px-4 py-2.5 text-[13px] font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</button>
+            <button onclick="saveTicketStatus()" class="px-4 py-2.5 text-[13px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Save</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    var _currentTicketId = '';
+
+    function openRespondModal(ticketId, customer) {
+        _currentTicketId = ticketId;
+        document.getElementById('respondTitle').textContent = 'Respond - ' + ticketId;
+        document.getElementById('respondCustomer').textContent = 'Customer: ' + customer;
+        document.getElementById('respondMessage').value = '';
+        document.getElementById('respondModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        setTimeout(function() { document.getElementById('respondMessage').focus(); }, 100);
+    }
+
+    function openStatusModal(ticketId, currentStatus) {
+        _currentTicketId = ticketId;
+        document.getElementById('statusTitle').textContent = 'Update Status - ' + ticketId;
+        var radios = document.querySelectorAll('input[name="ticketStatus"]');
+        radios.forEach(function(r) { r.checked = r.value === currentStatus; });
+        document.getElementById('statusModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeStaffModal(id) {
+        document.getElementById(id).classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+
+    function sendStaffResponse() {
+        var msg = document.getElementById('respondMessage').value.trim();
+        if (!msg) { document.getElementById('respondMessage').focus(); return; }
+        closeStaffModal('respondModal');
+        if (typeof showActionToast === 'function') showActionToast('Response sent for ' + _currentTicketId + '!', 'success');
+    }
+
+    function saveTicketStatus() {
+        var selected = document.querySelector('input[name="ticketStatus"]:checked');
+        if (!selected) return;
+        closeStaffModal('statusModal');
+        if (typeof showActionToast === 'function') showActionToast(_currentTicketId + ' status updated to ' + selected.value + '!', 'success');
+    }
+
+    function staffEscalate(ticketId) {
+        if (typeof showActionToast === 'function') showActionToast(ticketId + ' escalated to Admin!', 'success');
+    }
+
+    function staffCloseTicket(ticketId) {
+        if (confirm('Close ticket ' + ticketId + '?')) {
+            if (typeof showActionToast === 'function') showActionToast(ticketId + ' closed successfully!', 'success');
+        }
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            ['respondModal', 'statusModal'].forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el && !el.classList.contains('hidden')) closeStaffModal(id);
+            });
+        }
+    });
+</script>
+}

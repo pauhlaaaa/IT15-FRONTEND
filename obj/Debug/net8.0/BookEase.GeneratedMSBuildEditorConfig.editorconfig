@@ -9,349 +9,349 @@ build_property.EnforceExtendedAnalyzerRules =
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = BookEase
 build_property.RootNamespace = BookEase
-build_property.ProjectDir = c:\Users\user\source\repos\BookEase\BookEase\
+build_property.ProjectDir = C:\Users\user\source\repos\BookEase\BookEase\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.RazorLangVersion = 8.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = c:\Users\user\source\repos\BookEase\BookEase
+build_property.MSBuildProjectDirectory = C:\Users\user\source\repos\BookEase\BookEase
 build_property._RazorSourceGeneratorDebug = 
 build_property.EffectiveAnalysisLevelStyle = 8.0
 build_property.EnableCodeStyleSeverity = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Account/Dashboard.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Account/Dashboard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxEYXNoYm9hcmQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Account/Invoices.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Account/Invoices.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxJbnZvaWNlcy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Account/Login.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Account/Login.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxMb2dpbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Account/Orders.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Account/Orders.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxPcmRlcnMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Account/Profile.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Account/Profile.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxQcm9maWxlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Account/Support.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Account/Support.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxTdXBwb3J0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Books.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Books.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQm9va3MuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Create.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Customers.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Customers.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQ3VzdG9tZXJzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Dashboard.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Dashboard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRGFzaGJvYXJkLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Details.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRGV0YWlscy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Edit.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRWRpdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Index.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Inventory.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Inventory.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cSW52ZW50b3J5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Invoices.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Invoices.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cSW52b2ljZXMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Orders.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Orders.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cT3JkZXJzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Payments.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Payments.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cUGF5bWVudHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Profile.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Profile.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cUHJvZmlsZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Reports.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Reports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cUmVwb3J0cy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Support.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Support.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cU3VwcG9ydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Admin/SystemLogs.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Admin/SystemLogs.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cU3lzdGVtTG9ncy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Users.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Admin/Users.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cVXNlcnMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Book/Catalog.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Book/Catalog.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va1xDYXRhbG9nLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Cart/CheckoutSuccess.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Cart/CheckoutSuccess.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FydFxDaGVja291dFN1Y2Nlc3MuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Cart/Index.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Cart/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FydFxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Customer/Account.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Customer/Account.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJcQWNjb3VudC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Customer/Addresses.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Customer/Addresses.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJcQWRkcmVzc2VzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Customer/BookDetails.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Customer/BookDetails.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJcQm9va0RldGFpbHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Customer/ChangePassword.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Customer/ChangePassword.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJcQ2hhbmdlUGFzc3dvcmQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Customer/Checkout.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Customer/Checkout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJcQ2hlY2tvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Customer/Invoices.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Customer/Invoices.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJcSW52b2ljZXMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Customer/OrderConfirmation.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Customer/OrderConfirmation.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJcT3JkZXJDb25maXJtYXRpb24uY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Customer/OrderDetails.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Customer/OrderDetails.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJcT3JkZXJEZXRhaWxzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Customer/Orders.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Customer/Orders.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJcT3JkZXJzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Customer/PaymentHistory.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Customer/PaymentHistory.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJcUGF5bWVudEhpc3RvcnkuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Customer/PurchaseReports.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Customer/PurchaseReports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJcUHVyY2hhc2VSZXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Customer/Search.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Customer/Search.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJcU2VhcmNoLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Customer/SubmitTicket.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Customer/SubmitTicket.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJcU3VibWl0VGlja2V0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Customer/Support.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Customer/Support.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJcU3VwcG9ydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Customer/TicketChat.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Customer/TicketChat.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJcVGlja2V0Q2hhdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Home/Index.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Home/Privacy.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Home/Privacy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Shared/Components/CartSummary/Default.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Shared/Components/CartSummary/Default.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXENvbXBvbmVudHNcQ2FydFN1bW1hcnlcRGVmYXVsdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Shared/Error.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_ActionModals.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_ActionModals.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9BY3Rpb25Nb2RhbHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_AdminLayout.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_AdminLayout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9BZG1pbkxheW91dC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_CustomerHead.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_CustomerHead.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9DdXN0b21lckhlYWQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_CustomerLayout.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_CustomerLayout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9DdXN0b21lckxheW91dC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_CustomerSidebar.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_CustomerSidebar.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9DdXN0b21lclNpZGViYXIuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_SidebarCollapse.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_SidebarCollapse.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9TaWRlYmFyQ29sbGFwc2UuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_StaffLayout.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_StaffLayout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9TdGFmZkxheW91dC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_SuperAdminLayout.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_SuperAdminLayout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9TdXBlckFkbWluTGF5b3V0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_ValidationScriptsPartial.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Books.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Books.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcQm9va3MuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Books/Edit.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Books/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcQm9va3NcRWRpdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Books/Index.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Books/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcQm9va3NcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Customers.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Customers.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcQ3VzdG9tZXJzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Dashboard.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Dashboard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcRGFzaGJvYXJkLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Inventory.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Inventory.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcSW52ZW50b3J5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Invoices.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Invoices.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcSW52b2ljZXMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Orders.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Orders.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcT3JkZXJzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Profile.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Profile.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcUHJvZmlsZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Reports.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Staff/Reports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcUmVwb3J0cy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Staff/SupportTickets.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Staff/SupportTickets.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcU3VwcG9ydFRpY2tldHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/AdminAccounts.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/AdminAccounts.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxBZG1pbkFjY291bnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/AuditLogs.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/AuditLogs.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxBdWRpdExvZ3MuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/Books.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/Books.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxCb29rcy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/BooksApiSettings.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/BooksApiSettings.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxCb29rc0FwaVNldHRpbmdzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/CustomerAccounts.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/CustomerAccounts.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxDdXN0b21lckFjY291bnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/Dashboard.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/Dashboard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxEYXNoYm9hcmQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/GeneralSettings.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/GeneralSettings.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxHZW5lcmFsU2V0dGluZ3MuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/Invoices.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/Invoices.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxJbnZvaWNlcy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/Orders.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/Orders.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxPcmRlcnMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/PaymentApiSettings.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/PaymentApiSettings.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxQYXltZW50QXBpU2V0dGluZ3MuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/Payments.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/Payments.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxQYXltZW50cy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/Profile.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/Profile.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxQcm9maWxlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/Reports.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/Reports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxSZXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/RoleManagement.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/RoleManagement.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxSb2xlTWFuYWdlbWVudC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/SmtpSettings.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/SmtpSettings.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxTbXRwU2V0dGluZ3MuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/StaffAccounts.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/StaffAccounts.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxTdGFmZkFjY291bnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/SupportTickets.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/SuperAdmin/SupportTickets.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxTdXBwb3J0VGlja2V0cy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/_ViewImports.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/_ViewImports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/_ViewStart.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_Layout.cshtml]
+[C:/Users/user/source/repos/BookEase/BookEase/Views/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = b-un4t82pvwk

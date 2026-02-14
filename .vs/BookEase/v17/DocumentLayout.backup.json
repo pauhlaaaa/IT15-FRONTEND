@@ -28,7 +28,7 @@
               "RelativeDocumentMoniker": "Views\\Account\\Dashboard.cshtml",
               "ToolTip": "C:\\Users\\user\\source\\repos\\BookEase\\BookEase\\Views\\Account\\Dashboard.cshtml",
               "RelativeToolTip": "Views\\Account\\Dashboard.cshtml",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAGAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAAgAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
               "WhenOpened": "2026-02-13T13:34:10.658Z",
               "EditorCaption": ""
@@ -43,8 +43,7 @@
               "RelativeToolTip": "Data\\ApplicationDbContext.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAEAAAAWAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-13T13:32:35.226Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-02-13T13:32:35.226Z"
             }
           ]
         }

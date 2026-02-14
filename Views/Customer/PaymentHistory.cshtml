@@ -1,77 +1,95 @@
-@{ Layout = "~/Views/Shared/_CustomerLayout.cshtml"; }
 @{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
     ViewData["Title"] = "Payment History";
     ViewData["ActiveMenu"] = "payments";
 }
 
-<div class="font-inter text-[13px]">
-    <h1 class="text-2xl font-semibold text-gray-800 mb-6">Payment History</h1>
+<div class="font-['Inter',sans-serif]">
+    <h1 class="mb-6 text-2xl font-semibold text-gray-800">Payment History</h1>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-            <div class="flex justify-between items-start mb-3">
-                <span class="text-gray-500">PAY-2026-001</span>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="p-5 bg-white border border-gray-200 shadow-sm rounded-xl">
+            <div class="flex items-start justify-between mb-3">
+                <span class="font-mono text-sm text-gray-500">PAY-2026-001</span>
                 <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">Paid</span>
             </div>
-            <p class="text-gray-600 mb-1">Order: ORD-2026-001</p>
-            <p class="text-gray-600 mb-2">PayMongo</p>
-            <p class="text-blue-600 font-bold text-base mb-1">₱1,250.00</p>
-            <p class="text-gray-500 text-xs">Feb 10, 2026</p>
+            <p class="mb-1 text-gray-600">Order: ORD-2026-001</p>
+            <p class="text-gray-600 mb-2 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                PayMongo
+            </p>
+            <p class="mb-1 text-base font-bold text-orange-600">₱1,250.00</p>
+            <p class="text-xs text-gray-500">Feb 10, 2026</p>
         </div>
 
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-            <div class="flex justify-between items-start mb-3">
-                <span class="text-gray-500">PAY-2026-002</span>
+        <div class="p-5 bg-white border border-gray-200 shadow-sm rounded-xl">
+            <div class="flex items-start justify-between mb-3">
+                <span class="font-mono text-sm text-gray-500">PAY-2026-002</span>
                 <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-700">Pending</span>
             </div>
-            <p class="text-gray-600 mb-1">Order: ORD-2026-002</p>
-            <p class="text-gray-600 mb-2">PayMongo</p>
-            <p class="text-blue-600 font-bold text-base mb-1">₱890.00</p>
-            <p class="text-gray-500 text-xs">Feb 11, 2026</p>
+            <p class="mb-1 text-gray-600">Order: ORD-2026-002</p>
+            <p class="text-gray-600 mb-2 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                PayMongo
+            </p>
+            <p class="mb-1 text-base font-bold text-orange-600">₱890.00</p>
+            <p class="text-xs text-gray-500">Feb 11, 2026</p>
         </div>
 
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-            <div class="flex justify-between items-start mb-3">
-                <span class="text-gray-500">PAY-2026-003</span>
+        <div class="p-5 bg-white border border-gray-200 shadow-sm rounded-xl">
+            <div class="flex items-start justify-between mb-3">
+                <span class="font-mono text-sm text-gray-500">PAY-2026-003</span>
                 <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">Paid</span>
             </div>
-            <p class="text-gray-600 mb-1">Order: ORD-2026-003</p>
-            <p class="text-gray-600 mb-2">PayMongo</p>
-            <p class="text-blue-600 font-bold text-base mb-1">₱2,450.00</p>
-            <p class="text-gray-500 text-xs">Feb 12, 2026</p>
+            <p class="mb-1 text-gray-600">Order: ORD-2026-003</p>
+            <p class="text-gray-600 mb-2 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                PayMongo
+            </p>
+            <p class="mb-1 text-base font-bold text-orange-600">₱2,450.00</p>
+            <p class="text-xs text-gray-500">Feb 12, 2026</p>
         </div>
 
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-            <div class="flex justify-between items-start mb-3">
-                <span class="text-gray-500">PAY-2026-004</span>
+        <div class="p-5 bg-white border border-gray-200 shadow-sm rounded-xl">
+            <div class="flex items-start justify-between mb-3">
+                <span class="font-mono text-sm text-gray-500">PAY-2026-004</span>
                 <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700">Failed</span>
             </div>
-            <p class="text-gray-600 mb-1">Order: ORD-2026-004</p>
-            <p class="text-gray-600 mb-2">PayMongo</p>
-            <p class="text-blue-600 font-bold text-base mb-1">₱1,100.00</p>
-            <p class="text-gray-500 text-xs">Feb 12, 2026</p>
+            <p class="mb-1 text-gray-600">Order: ORD-2026-004</p>
+            <p class="text-gray-600 mb-2 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                PayMongo
+            </p>
+            <p class="mb-1 text-base font-bold text-orange-600">₱1,100.00</p>
+            <p class="text-xs text-gray-500">Feb 12, 2026</p>
         </div>
 
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-            <div class="flex justify-between items-start mb-3">
-                <span class="text-gray-500">PAY-2026-005</span>
+        <div class="p-5 bg-white border border-gray-200 shadow-sm rounded-xl">
+            <div class="flex items-start justify-between mb-3">
+                <span class="font-mono text-sm text-gray-500">PAY-2026-005</span>
                 <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">Paid</span>
             </div>
-            <p class="text-gray-600 mb-1">Order: ORD-2026-005</p>
-            <p class="text-gray-600 mb-2">PayMongo</p>
-            <p class="text-blue-600 font-bold text-base mb-1">₱675.00</p>
-            <p class="text-gray-500 text-xs">Feb 13, 2026</p>
+            <p class="mb-1 text-gray-600">Order: ORD-2026-005</p>
+            <p class="text-gray-600 mb-2 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                PayMongo
+            </p>
+            <p class="mb-1 text-base font-bold text-orange-600">₱675.00</p>
+            <p class="text-xs text-gray-500">Feb 13, 2026</p>
         </div>
 
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-            <div class="flex justify-between items-start mb-3">
-                <span class="text-gray-500">PAY-2026-006</span>
+        <div class="p-5 bg-white border border-gray-200 shadow-sm rounded-xl">
+            <div class="flex items-start justify-between mb-3">
+                <span class="font-mono text-sm text-gray-500">PAY-2026-006</span>
                 <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">Paid</span>
             </div>
-            <p class="text-gray-600 mb-1">Order: ORD-2026-006</p>
-            <p class="text-gray-600 mb-2">PayMongo</p>
-            <p class="text-blue-600 font-bold text-base mb-1">₱1,890.00</p>
-            <p class="text-gray-500 text-xs">Feb 14, 2026</p>
+            <p class="mb-1 text-gray-600">Order: ORD-2026-006</p>
+            <p class="text-gray-600 mb-2 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                PayMongo
+            </p>
+            <p class="mb-1 text-base font-bold text-orange-600">₱1,890.00</p>
+            <p class="text-xs text-gray-500">Feb 14, 2026</p>
         </div>
     </div>
 </div>

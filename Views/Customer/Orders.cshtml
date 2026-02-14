@@ -1,70 +1,93 @@
-@{ Layout = "~/Views/Shared/_CustomerLayout.cshtml"; }
+@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewData["Title"] = "My Orders";
+    ViewData["ActiveMenu"] = "orders";
+}
 
-<div class="font-inter text-[13px]">
-    <h1 class="text-xl font-semibold text-gray-900 mb-6">My Orders</h1>
+<div class="font-inter text-[13px] min-h-screen" style="background-color: #f9fafb;">
+    <div class="mb-6">
+        <h1 class="text-[22px] font-bold text-gray-900">My Orders</h1>
+        <p class="text-[13px] text-gray-500 mt-0.5">Manage and track your orders</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="mb-5">
+        <div class="relative max-w-sm">
+            <svg class="absolute w-4 h-4 text-gray-400 -translate-y-1/2 left-3 top-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input type="text" id="orderSearch" placeholder="Search by Order ID or Book Title..." class="w-full pl-10 pr-4 py-2.5 text-[13px] bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
+        </div>
+    </div>
 
     <!-- Tabs -->
-    <div class="flex gap-0 border-b border-gray-200 mb-6">
-        <button type="button" data-tab="all" class="tab-btn px-5 py-3 text-[13px] font-medium text-blue-600 border-b-2 border-blue-600 -mb-px whitespace-nowrap transition focus:outline-none">All</button>
-        <button type="button" data-tab="topay" class="tab-btn px-5 py-3 text-[13px] font-medium text-gray-500 hover:text-blue-600 border-b-2 border-transparent -mb-px whitespace-nowrap transition focus:outline-none">To Pay</button>
-        <button type="button" data-tab="processing" class="tab-btn px-5 py-3 text-[13px] font-medium text-gray-500 hover:text-blue-600 border-b-2 border-transparent -mb-px whitespace-nowrap transition focus:outline-none">Processing</button>
-        <button type="button" data-tab="completed" class="tab-btn px-5 py-3 text-[13px] font-medium text-gray-500 hover:text-blue-600 border-b-2 border-transparent -mb-px whitespace-nowrap transition focus:outline-none">Completed</button>
-        <button type="button" data-tab="cancelled" class="tab-btn px-5 py-3 text-[13px] font-medium text-gray-500 hover:text-blue-600 border-b-2 border-transparent -mb-px whitespace-nowrap transition focus:outline-none">Cancelled</button>
+    <div class="flex gap-0 mb-5 overflow-hidden bg-white border border-gray-100 rounded-t-xl">
+        <button type="button" data-tab="all" class="tab-btn px-6 py-3 text-[13px] whitespace-nowrap transition focus:outline-none bg-[rgb(254,243,199)] text-gray-900 font-semibold border-b-2 border-blue-600">
+            All
+        </button>
+        <button type="button" data-tab="topay" class="tab-btn px-6 py-3 text-[13px] font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap transition focus:outline-none border-b-2 border-transparent">
+            To Pay
+        </button>
+        <button type="button" data-tab="processing" class="tab-btn px-6 py-3 text-[13px] font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap transition focus:outline-none border-b-2 border-transparent">
+            Processing
+        </button>
+        <button type="button" data-tab="completed" class="tab-btn px-6 py-3 text-[13px] font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap transition focus:outline-none border-b-2 border-transparent">
+            Completed
+        </button>
+        <button type="button" data-tab="cancelled" class="tab-btn px-6 py-3 text-[13px] font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap transition focus:outline-none border-b-2 border-transparent">
+            Cancelled
+        </button>
     </div>
 
     <!-- All Orders -->
-    <div id="tab-all" class="tab-content space-y-4">
+    <div id="tab-all" class="space-y-4 tab-content">
         @{
             var allOrders = new[] {
-                new { Id = "ORD-2026-1843", Book = "Noli Me Tangere", Author = "Jose Rizal", Qty = 1, Price = 299, Status = "Completed", StatusColor = "green", Date = "Feb 14, 2026", Seed = "noli" },
-                new { Id = "ORD-2026-1842", Book = "Atomic Habits", Author = "James Clear", Qty = 2, Price = 650, Status = "Processing", StatusColor = "amber", Date = "Feb 14, 2026", Seed = "atomichabits" },
-                new { Id = "ORD-2026-1841", Book = "The Alchemist", Author = "Paulo Coelho", Qty = 1, Price = 399, Status = "To Pay", StatusColor = "blue", Date = "Feb 13, 2026", Seed = "alchemist" },
-                new { Id = "ORD-2026-1840", Book = "Rich Dad Poor Dad", Author = "Robert Kiyosaki", Qty = 1, Price = 550, Status = "Completed", StatusColor = "green", Date = "Feb 12, 2026", Seed = "richdad" },
-                new { Id = "ORD-2026-1839", Book = "El Filibusterismo", Author = "Jose Rizal", Qty = 1, Price = 349, Status = "Cancelled", StatusColor = "red", Date = "Feb 11, 2026", Seed = "elfili" },
+                new { Id = "ORD-2026-1843", Book = "Noli Me Tangere", Author = "Jose Rizal", Qty = 1, Price = 299, Status = "Completed", Tab = "completed", Date = "Feb 14, 2026", Seed = "noli" },
+                new { Id = "ORD-2026-1842", Book = "Atomic Habits", Author = "James Clear", Qty = 2, Price = 650, Status = "Processing", Tab = "processing", Date = "Feb 14, 2026", Seed = "atomichabits" },
+                new { Id = "ORD-2026-1841", Book = "The Alchemist", Author = "Paulo Coelho", Qty = 1, Price = 399, Status = "To Pay", Tab = "topay", Date = "Feb 13, 2026", Seed = "alchemist" },
+                new { Id = "ORD-2026-1840", Book = "Rich Dad Poor Dad", Author = "Robert Kiyosaki", Qty = 1, Price = 550, Status = "Completed", Tab = "completed", Date = "Feb 12, 2026", Seed = "richdad" },
+                new { Id = "ORD-2026-1839", Book = "El Filibusterismo", Author = "Jose Rizal", Qty = 1, Price = 349, Status = "Cancelled", Tab = "cancelled", Date = "Feb 11, 2026", Seed = "elfili" },
+                new { Id = "ORD-2026-1838", Book = "The Little Prince", Author = "Antoine de Saint-Exupery", Qty = 1, Price = 450, Status = "To Pay", Tab = "topay", Date = "Feb 10, 2026", Seed = "prince" },
             };
         }
         @foreach (var o in allOrders)
         {
-            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                <div class="p-4 flex justify-between items-start">
-                    <div>
+            var badgeClass = o.Status == "Completed" ? "bg-green-100 text-green-700" : o.Status == "Processing" ? "bg-blue-100 text-blue-700" : o.Status == "To Pay" ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700";
+            <div class="overflow-hidden bg-white border border-gray-100 shadow-sm order-card rounded-xl" data-status="@o.Tab">
+                <!-- Order Header -->
+                <div class="flex items-center justify-between px-5 py-3 border-b border-gray-100 bg-gray-50/50">
+                    <div class="flex items-center gap-3">
                         <span class="font-bold text-gray-900 text-[13px]">@o.Id</span>
-                        <span class="text-gray-400 ml-2 text-[12px]">@o.Date</span>
+                        <span class="text-gray-400 text-[12px]">@o.Date</span>
                     </div>
-                    <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-@(o.StatusColor)-100 text-@(o.StatusColor)-700">@o.Status</span>
+                    <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full @badgeClass">@o.Status</span>
                 </div>
-                <div class="px-4 pb-3 flex gap-3">
-                    <img src="https://picsum.photos/seed/@(o.Seed)/60/80" alt="@o.Book" class="w-[52px] h-[68px] rounded-lg object-cover flex-shrink-0" />
+                <!-- Order Body -->
+                <div class="flex gap-4 px-5 py-4">
+                    <img src="https://picsum.photos/seed/@(o.Seed)/80/100" alt="@o.Book" class="w-[56px] h-[72px] rounded-lg object-cover flex-shrink-0 shadow-sm" />
                     <div class="flex-1 min-w-0">
-                        <p class="font-medium text-gray-900 text-[13px]">@o.Book</p>
+                        <p class="font-semibold text-gray-900 text-[14px]">@o.Book</p>
                         <p class="text-[12px] text-gray-500">@o.Author</p>
-                        <p class="text-[12px] text-gray-400 mt-0.5">Qty: @o.Qty &times; ₱@o.Price.ToString("N0")</p>
+                        <p class="text-[12px] text-gray-400 mt-1">Qty: @o.Qty &times; ₱@o.Price.ToString("N0")</p>
                     </div>
                 </div>
-                <div class="px-4 pb-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-50 pt-3">
-                    <span class="font-bold text-blue-600 text-[14px]">₱@((o.Price * o.Qty).ToString("N0"))</span>
+                <!-- Order Footer -->
+                <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-t border-gray-100">
+                    <span class="font-bold text-[15px] text-blue-600">₱@((o.Price * o.Qty).ToString("N0"))</span>
                     <div class="flex flex-wrap gap-2">
-                        <a asp-controller="Customer" asp-action="OrderDetails" asp-route-id="@o.Id" class="px-3 py-1.5 text-[12px] font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Track Order</a>
-                        <a href="/#featured" class="px-3 py-1.5 text-[12px] font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Buy Again</a>
-                        <button type="button" onclick="downloadInvoicePDF('INV-@(o.Id.Replace("ORD-",""))', '@o.Id', 'Customer', '@o.Date', '₱@((o.Price * o.Qty).ToString("N0"))', '@o.Status')" class="px-3 py-1.5 text-[12px] font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition">Download Invoice</button>
+                        <a asp-controller="Customer" asp-action="OrderDetails" asp-route-id="@o.Id" class="px-3.5 py-1.5 text-[12px] font-medium border-2 border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition">Track Order</a>
+                        <a href="/#featured" class="px-3.5 py-1.5 text-[12px] font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Buy Again</a>
+                        <button type="button" onclick="downloadInvoicePDF('INV-@(o.Id.Replace("ORD-",""))', '@o.Id', 'Customer', '@o.Date', '₱@((o.Price * o.Qty).ToString("N0"))', '@o.Status')" class="px-3.5 py-1.5 text-[12px] font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition">Download Invoice</button>
                     </div>
                 </div>
             </div>
         }
     </div>
 
-    <div id="tab-topay" class="tab-content hidden">
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center text-gray-400">No orders in this category.</div>
-    </div>
-    <div id="tab-processing" class="tab-content hidden">
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center text-gray-400">No orders in this category.</div>
-    </div>
-    <div id="tab-completed" class="tab-content hidden">
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center text-gray-400">No orders in this category.</div>
-    </div>
-    <div id="tab-cancelled" class="tab-content hidden">
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center text-gray-400">No orders in this category.</div>
-    </div>
+    <!-- Filtered tabs -->
+    <div id="tab-topay" class="hidden space-y-4 tab-content"></div>
+    <div id="tab-processing" class="hidden space-y-4 tab-content"></div>
+    <div id="tab-completed" class="hidden space-y-4 tab-content"></div>
+    <div id="tab-cancelled" class="hidden space-y-4 tab-content"></div>
 </div>
 
 @section Scripts {
@@ -72,18 +95,38 @@
 document.addEventListener('DOMContentLoaded', function () {
     var tabBtns = document.querySelectorAll('.tab-btn');
     var tabContents = document.querySelectorAll('.tab-content');
+    var allCards = document.querySelectorAll('#tab-all .order-card');
+
+    // Clone cards into their respective status tabs
+    allCards.forEach(function(card) {
+        var status = card.getAttribute('data-status');
+        var target = document.getElementById('tab-' + status);
+        if (target) target.appendChild(card.cloneNode(true));
+    });
+
     tabBtns.forEach(function (btn) {
         btn.addEventListener('click', function () {
             var targetTab = this.getAttribute('data-tab');
             tabBtns.forEach(function (b) {
-                b.classList.remove('text-blue-600', 'border-blue-600');
-                b.classList.add('text-gray-500', 'border-transparent');
+                b.classList.remove('bg-[rgb(254,243,199)]', 'text-gray-900', 'font-semibold');
+                b.classList.add('text-gray-500', 'font-medium');
+                b.style.borderBottomColor = 'transparent';
             });
-            this.classList.remove('text-gray-500', 'border-transparent');
-            this.classList.add('text-blue-600', 'border-blue-600');
+            this.classList.remove('text-gray-500', 'font-medium');
+            this.classList.add('bg-[rgb(254,243,199)]', 'text-gray-900', 'font-semibold');
+            this.style.borderBottomColor = '#3b82f6';
             tabContents.forEach(function (c) { c.classList.add('hidden'); });
             var t = document.getElementById('tab-' + targetTab);
             if (t) t.classList.remove('hidden');
+        });
+    });
+
+    // Search
+    document.getElementById('orderSearch').addEventListener('input', function() {
+        var q = this.value.toLowerCase();
+        document.querySelectorAll('.tab-content:not(.hidden) .order-card').forEach(function(card) {
+            var text = card.textContent.toLowerCase();
+            card.style.display = text.includes(q) ? '' : 'none';
         });
     });
 });

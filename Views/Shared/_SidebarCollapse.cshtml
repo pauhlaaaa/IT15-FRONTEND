@@ -1,53 +1,48 @@
 <!-- ========== SIDEBAR COLLAPSE STYLES & SCRIPT ========== -->
 <style>
-    #appSidebar {
+    /* ===== Common sidebar collapse rules (works for #appSidebar and #cuSidebar) ===== */
+    #appSidebar, #cuSidebar {
         transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         overflow-x: hidden;
     }
-    /* Make sidebar-inner a flex column to push user card to bottom */
-    #appSidebar .sidebar-inner {
+    #appSidebar .sidebar-inner, #cuSidebar .sidebar-inner {
         display: flex;
         flex-direction: column;
-        min-height: 100vh;
+        min-height: 100%;
     }
-    /* Ensure user card text truncates properly */
-    #appSidebar .sidebar-user-card {
+    #appSidebar .sidebar-user-card, #cuSidebar .sidebar-user-card {
         overflow: hidden;
     }
-    #appSidebar .sidebar-user-details {
+    #appSidebar .sidebar-user-details, #cuSidebar .sidebar-user-details {
         min-width: 0;
     }
-    /* Nav section grows to push bottom section down */
-    #appSidebar .sidebar-nav-section {
+    #appSidebar .sidebar-nav-section, #cuSidebar .sidebar-nav-section {
         flex: 1;
     }
-    #appSidebar.collapsed {
+    #appSidebar.collapsed, #cuSidebar.collapsed {
         width: 5rem;
     }
-    /* Hide user details when collapsed */
-    #appSidebar.collapsed .sidebar-user-details {
+    #appSidebar.collapsed .sidebar-user-details, #cuSidebar.collapsed .sidebar-user-details {
         display: none;
     }
-    #appSidebar.collapsed .sidebar-user-card {
+    #appSidebar.collapsed .sidebar-user-card, #cuSidebar.collapsed .sidebar-user-card {
         justify-content: center;
         padding: 0.5rem;
     }
-    /* Hide logout icon text/label when collapsed */
-    #appSidebar.collapsed .sidebar-logout-icon {
+    #appSidebar.collapsed .sidebar-logout-icon, #cuSidebar.collapsed .sidebar-logout-icon {
         display: none;
     }
-    /* Reduce padding */
-    #appSidebar.collapsed .sidebar-inner {
+    #appSidebar.collapsed .sidebar-inner, #cuSidebar.collapsed .sidebar-inner {
         padding-left: 0.75rem;
         padding-right: 0.75rem;
     }
-    /* Hide brand text */
-    #appSidebar.collapsed .sidebar-brand-text {
+    #appSidebar.collapsed .sidebar-brand-text, #cuSidebar.collapsed .sidebar-brand-text {
         display: none;
     }
-    /* Hide nav link text */
     #appSidebar.collapsed nav a > span,
-    #appSidebar.collapsed .sidebar-logout > span {
+    #appSidebar.collapsed .sidebar-logout > span,
+    #cuSidebar.collapsed nav a > span,
+    #cuSidebar.collapsed .sidebar-logout > span {
         display: none;
     }
     /* Hide submenu toggle button text when collapsed */
@@ -74,17 +69,29 @@
     }
     /* Center nav icons */
     #appSidebar.collapsed nav a,
-    #appSidebar.collapsed .sidebar-logout {
+    #appSidebar.collapsed .sidebar-logout,
+    #cuSidebar.collapsed nav a,
+    #cuSidebar.collapsed .sidebar-logout {
         justify-content: center;
         padding-left: 0.75rem;
         padding-right: 0.75rem;
     }
     #appSidebar.collapsed nav a > svg,
-    #appSidebar.collapsed .sidebar-logout > svg {
+    #appSidebar.collapsed .sidebar-logout > svg,
+    #cuSidebar.collapsed nav a > svg,
+    #cuSidebar.collapsed .sidebar-logout > svg {
         margin-right: 0;
     }
+    /* Remove space-x gap when collapsed (icons only) */
+    #cuSidebar.collapsed nav a {
+        gap: 0;
+        column-gap: 0;
+    }
+    #cuSidebar.collapsed nav a.space-x-3 > :not(:first-child) {
+        margin-left: 0;
+    }
     /* Prevent text overflow */
-    #appSidebar.collapsed nav {
+    #appSidebar.collapsed nav, #cuSidebar.collapsed nav {
         overflow: hidden;
     }
     /* Hide dropdown submenus when collapsed */
@@ -119,16 +126,20 @@
         pointer-events: none;
     }
     /* Hide section label */
-    #appSidebar.collapsed .sidebar-nav-section p {
+    #appSidebar.collapsed .sidebar-nav-section p, #cuSidebar.collapsed .sidebar-nav-section p {
         display: none;
     }
     /* Tooltips for nav links */
     #appSidebar.collapsed nav a[data-tooltip],
-    #appSidebar.collapsed .sidebar-logout[data-tooltip] {
+    #appSidebar.collapsed .sidebar-logout[data-tooltip],
+    #cuSidebar.collapsed nav a[data-tooltip],
+    #cuSidebar.collapsed .sidebar-logout[data-tooltip] {
         position: relative;
     }
     #appSidebar.collapsed nav a[data-tooltip]:hover::after,
-    #appSidebar.collapsed .sidebar-logout[data-tooltip]:hover::after {
+    #appSidebar.collapsed .sidebar-logout[data-tooltip]:hover::after,
+    #cuSidebar.collapsed nav a[data-tooltip]:hover::after,
+    #cuSidebar.collapsed .sidebar-logout[data-tooltip]:hover::after {
         content: attr(data-tooltip);
         position: absolute;
         left: calc(100% + 0.5rem);
@@ -146,10 +157,12 @@
         pointer-events: none;
     }
     /* Tooltip for bottom user card when collapsed */
-    #appSidebar.collapsed .sidebar-bottom-section .sidebar-user-card[data-tooltip] {
+    #appSidebar.collapsed .sidebar-bottom-section .sidebar-user-card[data-tooltip],
+    #cuSidebar.collapsed .sidebar-bottom-section .sidebar-user-card[data-tooltip] {
         position: relative;
     }
-    #appSidebar.collapsed .sidebar-bottom-section .sidebar-user-card[data-tooltip]:hover::after {
+    #appSidebar.collapsed .sidebar-bottom-section .sidebar-user-card[data-tooltip]:hover::after,
+    #cuSidebar.collapsed .sidebar-bottom-section .sidebar-user-card[data-tooltip]:hover::after {
         content: attr(data-tooltip);
         position: absolute;
         left: calc(100% + 0.5rem);
@@ -167,23 +180,25 @@
         pointer-events: none;
     }
     /* Toggle icon rotation */
-    #appSidebar .sidebar-toggle-icon {
+    #appSidebar .sidebar-toggle-icon, #cuSidebar .sidebar-toggle-icon {
         transition: transform 0.3s ease;
     }
-    #appSidebar.collapsed .sidebar-toggle-icon {
+    #appSidebar.collapsed .sidebar-toggle-icon, #cuSidebar.collapsed .sidebar-toggle-icon {
         transform: rotate(180deg);
     }
     /* Toggle button center when collapsed */
-    #appSidebar.collapsed .sidebar-toggle-row {
+    #appSidebar.collapsed .sidebar-toggle-row, #cuSidebar.collapsed .sidebar-toggle-row {
         justify-content: center;
     }
 </style>
 <script>
     (function () {
-        var sidebar = document.getElementById('appSidebar');
+        // Support both admin (#appSidebar) and customer (#cuSidebar) sidebars
+        var sidebar = document.getElementById('appSidebar') || document.getElementById('cuSidebar');
         var toggleBtn = document.getElementById('sidebarToggle');
         if (!sidebar || !toggleBtn) return;
-        var key = 'bookease-sidebar-collapsed';
+        var sidebarId = sidebar.id;
+        var key = 'bookease-' + sidebarId + '-collapsed';
         if (localStorage.getItem(key) === 'true') {
             sidebar.classList.add('collapsed');
         }

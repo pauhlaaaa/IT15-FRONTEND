@@ -11,7 +11,7 @@ namespace BookEase.Controllers
         public IActionResult Login(string? book, string? returnUrl)
         {
             ViewData["SelectedBook"] = book;
-            ViewData["ReturnUrl"] = returnUrl ?? "/Account/Dashboard";
+            ViewData["ReturnUrl"] = returnUrl ?? "/Customer/Account";
             return View();
         }
 
@@ -130,11 +130,8 @@ namespace BookEase.Controllers
         [HttpGet]
         public IActionResult Dashboard()
         {
-            if (!IsUserLoggedIn())
-            {
-                return RedirectToAction("Login");
-            }
-            return View();
+            // Redirect to Customer portal instead
+            return RedirectToAction("Account", "Customer");
         }
 
         [HttpGet]

@@ -21,140 +21,156 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     @await Html.PartialAsync("_CustomerHead")
 </head>
+
 <body class="bg-light-bg font-poppins">
-<div class="min-h-screen bg-light-bg">
-    <div class="flex">
-        @await Html.PartialAsync("_CustomerSidebar")
+    <div class="min-h-screen bg-light-bg">
+        <div class="flex">
+            @await Html.PartialAsync("_CustomerSidebar")
 
-        <!-- Main Content -->
-        <div class="flex-1 p-8">
-            <div class="max-w-4xl mx-auto">
-                <!-- Page Header -->
-                <button onclick="history.back()" class="inline-flex items-center mb-4 text-sm font-medium text-gray-500 hover:text-blue-600 transition">
-                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-                    </svg>
-                    Back
-                </button>
-                <div class="mb-8">
-                    <h1 class="text-3xl font-bold text-gray-800">Profile</h1>
-                    <p class="mt-1 text-gray-500">Manage your account information and settings.</p>
-                </div>
-
-                <!-- Success/Error Messages -->
-                @if (TempData["ProfileSuccess"] != null)
-                {
-                    <div class="flex items-center p-4 mb-6 text-green-800 bg-green-50 border border-green-200 rounded-lg">
-                        <svg class="w-5 h-5 mr-3 text-green-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            <!-- Main Content -->
+            <div class="flex-1 p-8">
+                <div class="max-w-4xl mx-auto">
+                    <!-- Page Header -->
+                    <button onclick="history.back()"
+                            class="inline-flex items-center mb-4 text-sm font-medium text-gray-500 transition hover:text-blue-600">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7">
+                            </path>
                         </svg>
-                        <span class="text-sm font-medium">@TempData["ProfileSuccess"]</span>
+                        Back
+                    </button>
+                    <div class="mb-8">
+                        <h1 class="text-3xl font-bold text-gray-800">Profile</h1>
+                        <p class="mt-1 text-gray-500">Manage your account information and settings.</p>
                     </div>
-                }
-                @if (TempData["PasswordError"] != null)
-                {
-                    <div class="flex items-center p-4 mb-6 text-red-800 bg-red-50 border border-red-200 rounded-lg">
-                        <svg class="w-5 h-5 mr-3 text-red-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                        <span class="text-sm font-medium">@TempData["PasswordError"]</span>
-                    </div>
-                }
 
-                <div class="space-y-6">
-                    <!-- Profile Card -->
-                    <div class="p-6 bg-white border border-gray-100 shadow-sm rounded-xl">
-                        <div class="flex items-center space-x-6">
-                            <div class="flex items-center justify-center w-20 h-20 text-2xl font-bold text-white bg-blue-600 rounded-full">
-                                @initials
-                            </div>
-                            <div>
-                                <h2 class="text-xl font-bold text-gray-900">@firstName @lastName</h2>
-                                <p class="text-gray-500">@userEmail</p>
-                                <div class="flex items-center mt-2 space-x-3">
-                                    <span class="px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-100 rounded-full">@userRole</span>
-                                    <span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Active</span>
+                    <!-- Success/Error Messages -->
+                    @if (TempData["ProfileSuccess"] != null)
+                    {
+                        <div
+                            class="flex items-center p-4 mb-6 text-green-800 border border-green-200 rounded-lg bg-green-50">
+                            <svg class="flex-shrink-0 w-5 h-5 mr-3 text-green-600" fill="none" stroke="currentColor"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7">
+                                </path>
+                            </svg>
+                            <span class="text-sm font-medium">@TempData["ProfileSuccess"]</span>
+                        </div>
+                    }
+                    @if (TempData["PasswordError"] != null)
+                    {
+                        <div class="flex items-center p-4 mb-6 text-red-800 border border-red-200 rounded-lg bg-red-50">
+                            <svg class="flex-shrink-0 w-5 h-5 mr-3 text-red-600" fill="none" stroke="currentColor"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span class="text-sm font-medium">@TempData["PasswordError"]</span>
+                        </div>
+                    }
+
+                    <div class="space-y-6">
+                        <!-- Profile Card -->
+                        <div class="p-6 bg-white border border-gray-100 shadow-sm rounded-xl">
+                            <div class="flex items-center space-x-6">
+                                <div
+                                    class="flex items-center justify-center w-20 h-20 text-2xl font-bold text-white bg-blue-600 rounded-full">
+                                    @initials
+                                </div>
+                                <div>
+                                    <h2 class="text-xl font-bold text-gray-900">@firstName @lastName</h2>
+                                    <p class="text-gray-500">@userEmail</p>
+                                    <div class="flex items-center mt-2 space-x-3">
+                                        <span
+                                        class="px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-100 rounded-full">@userRole</span>
+                                        <span
+                                        class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Active</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Edit Profile Form -->
-                    <div class="p-6 bg-white border border-gray-100 shadow-sm rounded-xl">
-                        <h2 class="mb-6 text-lg font-bold text-gray-800">Edit Profile</h2>
-                        <form method="post" asp-action="UpdateProfile" asp-controller="Account" class="space-y-5">
-                            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <!-- Edit Profile Form -->
+                        <div class="p-6 bg-white border border-gray-100 shadow-sm rounded-xl">
+                            <h2 class="mb-6 text-lg font-bold text-gray-800">Edit Profile</h2>
+                            <form method="post" asp-action="UpdateProfile" asp-controller="Account" class="space-y-5">
+                                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                                    <div>
+                                        <label class="block mb-1.5 text-sm font-medium text-gray-700">First Name</label>
+                                        <input type="text" name="firstName" value="@firstName"
+                                               class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                                    </div>
+                                    <div>
+                                        <label class="block mb-1.5 text-sm font-medium text-gray-700">Last Name</label>
+                                        <input type="text" name="lastName" value="@lastName"
+                                               class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                                    </div>
+                                </div>
                                 <div>
-                                    <label class="block mb-1.5 text-sm font-medium text-gray-700">First Name</label>
-                                    <input type="text" name="firstName" value="@firstName"
+                                    <label class="block mb-1.5 text-sm font-medium text-gray-700">Email Address</label>
+                                    <input type="email" name="email" value="@userEmail"
                                            class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
                                 </div>
                                 <div>
-                                    <label class="block mb-1.5 text-sm font-medium text-gray-700">Last Name</label>
-                                    <input type="text" name="lastName" value="@lastName"
-                                           class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                                    <label class="block mb-1.5 text-sm font-medium text-gray-700">Role</label>
+                                    <input type="text" value="@userRole" disabled
+                                           class="w-full px-4 py-2.5 text-sm text-gray-500 bg-gray-50 border border-gray-300 rounded-lg cursor-not-allowed" />
                                 </div>
-                            </div>
-                            <div>
-                                <label class="block mb-1.5 text-sm font-medium text-gray-700">Email Address</label>
-                                <input type="email" name="email" value="@userEmail"
-                                       class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-                            </div>
-                            <div>
-                                <label class="block mb-1.5 text-sm font-medium text-gray-700">Role</label>
-                                <input type="text" value="@userRole" disabled
-                                       class="w-full px-4 py-2.5 text-sm text-gray-500 bg-gray-50 border border-gray-300 rounded-lg cursor-not-allowed" />
-                            </div>
-                            <div class="flex justify-end">
-                                <button type="submit"
-                                        class="px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
-                                    Save Changes
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+                                <div class="flex justify-end">
+                                    <button type="submit"
+                                            class="px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+                                        Save Changes
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
 
-                    <!-- Change Password -->
-                    <div class="p-6 bg-white border border-gray-100 shadow-sm rounded-xl">
-                        <h2 class="mb-6 text-lg font-bold text-gray-800">Change Password</h2>
-                        <form method="post" asp-action="ChangePassword" asp-controller="Account" class="space-y-5">
-                            <div>
-                                <label class="block mb-1.5 text-sm font-medium text-gray-700">Current Password</label>
-                                <input type="password" name="currentPassword" required
-                                       class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                                       placeholder="Enter current password" />
-                            </div>
-                            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <!-- Change Password -->
+                        <div class="p-6 bg-white border border-gray-100 shadow-sm rounded-xl">
+                            <h2 class="mb-6 text-lg font-bold text-gray-800">Change Password</h2>
+                            <form method="post" asp-action="ChangePassword" asp-controller="Account" class="space-y-5">
                                 <div>
-                                    <label class="block mb-1.5 text-sm font-medium text-gray-700">New Password</label>
-                                    <input type="password" name="newPassword" required
-                                           class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                                           placeholder="Enter new password" />
+                                    <label class="block mb-1.5 text-sm font-medium text-gray-700">Current
+                                        Password</label>
+                                        <input type="password" name="currentPassword" required
+                                               class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                                               placeholder="Enter current password" />
+                                    </div>
+                                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                                        <div>
+                                            <label class="block mb-1.5 text-sm font-medium text-gray-700">New
+                                                Password</label>
+                                                <input type="password" name="newPassword" required
+                                                       class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                                                       placeholder="Enter new password" />
+                                            </div>
+                                            <div>
+                                                <label class="block mb-1.5 text-sm font-medium text-gray-700">Confirm New
+                                                    Password</label>
+                                                    <input type="password" name="confirmNewPassword" required
+                                                           class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                                                           placeholder="Confirm new password" />
+                                                </div>
+                                            </div>
+                                            <div class="flex justify-end">
+                                                <button type="submit"
+                                                        class="px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+                                                    Update Password
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
                                 </div>
-                                <div>
-                                    <label class="block mb-1.5 text-sm font-medium text-gray-700">Confirm New Password</label>
-                                    <input type="password" name="confirmNewPassword" required
-                                           class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                                           placeholder="Confirm new password" />
-                                </div>
+
                             </div>
-                            <div class="flex justify-end">
-                                <button type="submit"
-                                        class="px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
-                                    Update Password
-                                </button>
-                            </div>
-                        </form>
+                        </div>
                     </div>
                 </div>
+                @await Html.PartialAsync("_SidebarCollapse")
+            </body>
 
-            </div>
-        </div>
-    </div>
-</div>
-@await Html.PartialAsync("_SidebarCollapse")
-</body>
-</html>
+        </html>

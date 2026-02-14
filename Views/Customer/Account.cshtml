@@ -1,5 +1,7 @@
 @{
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewData["Title"] = "Dashboard";
+    ViewData["ActiveMenu"] = "overview";
     var profileName = ViewBag.ProfileName as string ?? "Customer User";
     var profileEmail = ViewBag.ProfileEmail as string ?? "customer@bookease.com";
     var profilePhone = ViewBag.ProfilePhone as string ?? "+63 912 345 6789";
@@ -9,184 +11,223 @@
     var profileDeleted = ViewBag.ProfileDeleted as string;
 }
 
-<!-- Success Toast -->
+<!-- Toast -->
 @if (profileUpdated == "true")
 {
-    <div id="toast-success" class="fixed top-16 right-5 z-[9999] bg-green-500 text-white px-5 py-3 rounded-lg shadow-lg text-[13px] font-medium flex items-center gap-2 animate-slide-in">
+    <div id="toast-success" class="fixed top-5 right-5 z-[9999] bg-green-500 text-white px-5 py-3 rounded-lg shadow-lg text-[13px] font-medium flex items-center gap-2">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
         Profile updated successfully!
     </div>
 }
 @if (profileDeleted == "true")
 {
-    <div id="toast-success" class="fixed top-16 right-5 z-[9999] bg-amber-500 text-white px-5 py-3 rounded-lg shadow-lg text-[13px] font-medium flex items-center gap-2">
+    <div id="toast-success" class="fixed top-5 right-5 z-[9999] bg-amber-500 text-white px-5 py-3 rounded-lg shadow-lg text-[13px] font-medium flex items-center gap-2">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
         Profile has been reset to defaults.
     </div>
 }
 
 <!-- Page Header -->
-<div class="mb-5">
-    <h1 class="text-[18px] font-bold text-gray-900">Account Overview</h1>
-    <p class="text-[12px] text-gray-500 mt-0.5">Welcome back, @profileName</p>
+<div class="mb-6">
+    <h1 class="text-[22px] font-bold text-gray-900">Customer Dashboard</h1>
+    <p class="text-[13px] text-gray-500 mt-0.5">Overview of your account and orders</p>
 </div>
 
-<!-- To Do List Card -->
-<div class="bg-white rounded-lg border border-gray-200 shadow-sm mb-5">
-    <div class="flex items-center justify-between px-5 py-3 border-b border-gray-100">
-        <h2 class="text-[14px] font-semibold text-gray-900">To Do List</h2>
-        <span class="text-[11px] text-gray-400">Things you need to handle</span>
+<!-- ══════════ SUMMARY CARDS (matching Admin style) ══════════ -->
+<div class="grid grid-cols-2 gap-5 mb-6 lg:grid-cols-4">
+    <!-- Total Orders -->
+    <div class="p-5 bg-white border border-gray-100 rounded-xl">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-50">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+            </div>
+            <span class="text-[11px] font-semibold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">+12%</span>
+        </div>
+        <p class="text-[22px] font-bold text-gray-900">24</p>
+        <p class="text-[12px] text-gray-500 mt-0.5">Total Orders</p>
     </div>
-    <div class="grid grid-cols-2 md:grid-cols-4 divide-x divide-gray-100">
-        <a asp-controller="Customer" asp-action="Orders" class="flex flex-col items-center py-5 hover:bg-gray-50 transition">
-            <span class="text-[22px] font-bold text-blue-600">3</span>
-            <span class="text-[12px] text-gray-500 mt-1">To Pay</span>
-        </a>
-        <a asp-controller="Customer" asp-action="Orders" class="flex flex-col items-center py-5 hover:bg-gray-50 transition">
-            <span class="text-[22px] font-bold text-blue-600">2</span>
-            <span class="text-[12px] text-gray-500 mt-1">Processing</span>
-        </a>
-        <a asp-controller="Customer" asp-action="Orders" class="flex flex-col items-center py-5 hover:bg-gray-50 transition">
-            <span class="text-[22px] font-bold text-blue-600">1</span>
-            <span class="text-[12px] text-gray-500 mt-1">To Receive</span>
-        </a>
-        <a asp-controller="Customer" asp-action="Support" class="flex flex-col items-center py-5 hover:bg-gray-50 transition">
-            <span class="text-[22px] font-bold text-blue-600">1</span>
-            <span class="text-[12px] text-gray-500 mt-1">Active Tickets</span>
-        </a>
+    <!-- Total Spent -->
+    <div class="p-5 bg-white border border-gray-100 rounded-xl">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-green-50">
+                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <span class="text-[11px] font-semibold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">+8%</span>
+        </div>
+        <p class="text-[22px] font-bold text-gray-900">₱15,430</p>
+        <p class="text-[12px] text-gray-500 mt-0.5">Total Spent</p>
     </div>
-</div>
-
-<!-- Purchase Insights -->
-<div class="bg-white rounded-lg border border-gray-200 shadow-sm mb-5">
-    <div class="flex items-center justify-between px-5 py-3 border-b border-gray-100">
-        <div class="flex items-center gap-2">
-            <h2 class="text-[14px] font-semibold text-gray-900">Purchase Insights</h2>
-            <span class="text-[11px] text-gray-400 hidden sm:inline">Real-time data of your purchases</span>
+    <!-- Pending Payments -->
+    <div class="p-5 bg-white border border-gray-100 rounded-xl">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-amber-50">
+                <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">3 pending</span>
         </div>
-        <a asp-controller="Customer" asp-action="PurchaseReports" class="text-[12px] text-blue-600 hover:underline font-medium">More &rsaquo;</a>
+        <p class="text-[22px] font-bold text-gray-900">3</p>
+        <p class="text-[12px] text-gray-500 mt-0.5">Pending Payments</p>
     </div>
-    <div class="grid grid-cols-2 md:grid-cols-5 divide-x divide-gray-100">
-        <div class="flex flex-col items-center py-5">
-            <span class="text-[11px] text-gray-400 mb-1.5">Total Spent</span>
-            <span class="text-[18px] font-bold text-gray-900">₱15,430</span>
-            <div class="flex items-center gap-1 mt-1"><svg class="w-3 h-3 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"></path></svg><span class="text-[10px] text-green-600">+12%</span></div>
+    <!-- Active Tickets -->
+    <div class="p-5 bg-white border border-gray-100 rounded-xl">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-purple-50">
+                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
+            </div>
+            <span class="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">+2 new</span>
         </div>
-        <div class="flex flex-col items-center py-5">
-            <span class="text-[11px] text-gray-400 mb-1.5">Total Orders</span>
-            <span class="text-[18px] font-bold text-gray-900">24</span>
-            <div class="flex items-center gap-1 mt-1"><svg class="w-3 h-3 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"></path></svg><span class="text-[10px] text-green-600">+8%</span></div>
-        </div>
-        <div class="flex flex-col items-center py-5">
-            <span class="text-[11px] text-gray-400 mb-1.5">Books Bought</span>
-            <span class="text-[18px] font-bold text-gray-900">38</span>
-            <div class="flex items-center gap-1 mt-1"><svg class="w-3 h-3 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"></path></svg><span class="text-[10px] text-green-600">+5%</span></div>
-        </div>
-        <div class="flex flex-col items-center py-5">
-            <span class="text-[11px] text-gray-400 mb-1.5">Avg. Order</span>
-            <span class="text-[18px] font-bold text-gray-900">₱643</span>
-            <div class="flex items-center gap-1 mt-1"><svg class="w-3 h-3 text-red-500 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"></path></svg><span class="text-[10px] text-red-500">-3%</span></div>
-        </div>
-        <div class="flex flex-col items-center py-5">
-            <span class="text-[11px] text-gray-400 mb-1.5">Completion Rate</span>
-            <span class="text-[18px] font-bold text-gray-900">92%</span>
-            <div class="flex items-center gap-1 mt-1"><svg class="w-3 h-3 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"></path></svg><span class="text-[10px] text-green-600">+2%</span></div>
-        </div>
+        <p class="text-[22px] font-bold text-gray-900">2</p>
+        <p class="text-[12px] text-gray-500 mt-0.5">Active Tickets</p>
     </div>
 </div>
 
-<!-- Two-column: Recent Orders + Profile Edit -->
-<div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
-    <!-- Recent Orders -->
-    <div class="bg-white rounded-lg border border-gray-200 shadow-sm">
-        <div class="flex items-center justify-between px-5 py-3 border-b border-gray-100">
-            <h2 class="text-[14px] font-semibold text-gray-900">Recent Orders</h2>
-            <a asp-controller="Customer" asp-action="Orders" class="text-[12px] text-blue-600 hover:underline font-medium">More &rsaquo;</a>
+<!-- ══════════ TWO COLUMN: SPENDING CHART + ORDER STATUS ══════════ -->
+<div class="grid grid-cols-1 gap-5 mb-6 lg:grid-cols-3">
+    <!-- Monthly Spending (2 cols) -->
+    <div class="p-6 bg-white border border-gray-100 lg:col-span-2 rounded-xl">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-[16px] font-bold text-gray-900">Monthly Spending</h3>
+            <select class="px-3 py-1.5 text-[12px] font-medium text-gray-600 bg-gray-50 border border-gray-200 rounded-lg">
+                <option>Last 12 Months</option>
+                <option>Last 6 Months</option>
+                <option>This Year</option>
+            </select>
         </div>
-        <div class="divide-y divide-gray-50">
-            @{
-                var orders = new[] {
-                    new { Id = "ORD-2026-1843", Book = "Noli Me Tangere", Amount = "₱299", Status = "Completed", Color = "green", Seed = "noli" },
-                    new { Id = "ORD-2026-1842", Book = "Atomic Habits", Amount = "₱1,300", Status = "Processing", Color = "amber", Seed = "atomic" },
-                    new { Id = "ORD-2026-1841", Book = "The Alchemist", Amount = "₱399", Status = "To Pay", Color = "blue", Seed = "alche" },
-                };
-            }
-            @foreach (var o in orders)
-            {
-                <div class="flex items-center gap-3 px-5 py-3">
-                    <img src="https://picsum.photos/seed/@(o.Seed)/44/56" alt="" class="w-[36px] h-[48px] rounded object-cover flex-shrink-0" />
-                    <div class="flex-1 min-w-0">
-                        <p class="text-[13px] font-medium text-gray-900 truncate">@o.Book</p>
-                        <p class="text-[11px] text-gray-400">@o.Id</p>
-                    </div>
-                    <div class="text-right flex-shrink-0">
-                        <p class="text-[13px] font-semibold text-gray-900">@o.Amount</p>
-                        <span class="inline-block text-[10px] font-medium px-2 py-0.5 rounded-full bg-@(o.Color)-100 text-@(o.Color)-700">@o.Status</span>
-                    </div>
+        <div>
+            <canvas id="cuSpendingChart" height="220"></canvas>
+        </div>
+    </div>
+
+    <!-- Order Status -->
+    <div class="p-6 bg-white border border-gray-100 rounded-xl">
+        <h3 class="text-[16px] font-bold text-gray-900 mb-5">Order Status</h3>
+        <div class="space-y-4">
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[13px] text-gray-700">Completed</span>
+                    <span class="text-[13px] font-bold text-green-600">18</span>
                 </div>
-            }
-        </div>
-    </div>
-
-    <!-- Profile Information - Editable -->
-    <div class="bg-white rounded-lg border border-gray-200 shadow-sm">
-        <div class="flex items-center justify-between px-5 py-3 border-b border-gray-100">
-            <h2 class="text-[14px] font-semibold text-gray-900">Profile Information</h2>
-            <button id="edit-profile-btn" class="text-[12px] text-blue-600 hover:underline font-medium">Edit</button>
-        </div>
-        <div class="px-5 py-4">
-            <!-- View Mode -->
-            <div id="profile-view">
-                <div class="flex items-center gap-4 mb-4">
-                    <div class="w-14 h-14 rounded-full bg-blue-600 flex items-center justify-center flex-shrink-0">
-                        <span class="text-[18px] font-bold text-white">@initials</span>
-                    </div>
-                    <div>
-                        <p class="text-[14px] font-semibold text-gray-900">@profileName</p>
-                        <p class="text-[12px] text-gray-500">Member since January 2026</p>
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <p class="text-[11px] text-gray-400 mb-0.5">Email</p>
-                        <p class="text-[13px] text-gray-900">@profileEmail</p>
-                    </div>
-                    <div>
-                        <p class="text-[11px] text-gray-400 mb-0.5">Phone</p>
-                        <p class="text-[13px] text-gray-900">@profilePhone</p>
-                    </div>
-                    <div class="col-span-2">
-                        <p class="text-[11px] text-gray-400 mb-0.5">Address</p>
-                        <p class="text-[13px] text-gray-900">@profileAddress</p>
-                    </div>
+                <div class="w-full h-2 overflow-hidden bg-gray-100 rounded-full">
+                    <div class="h-full bg-green-500 rounded-full" style="width:75%"></div>
                 </div>
             </div>
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[13px] text-gray-700">Processing</span>
+                    <span class="text-[13px] font-bold text-blue-600">3</span>
+                </div>
+                <div class="w-full h-2 overflow-hidden bg-gray-100 rounded-full">
+                    <div class="h-full bg-blue-500 rounded-full" style="width:12.5%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[13px] text-gray-700">To Pay</span>
+                    <span class="text-[13px] font-bold text-amber-600">2</span>
+                </div>
+                <div class="w-full h-2 overflow-hidden bg-gray-100 rounded-full">
+                    <div class="h-full rounded-full bg-amber-400" style="width:8.3%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[13px] text-gray-700">Cancelled</span>
+                    <span class="text-[13px] font-bold text-red-600">1</span>
+                </div>
+                <div class="w-full h-2 overflow-hidden bg-gray-100 rounded-full">
+                    <div class="h-full bg-red-400 rounded-full" style="width:4.2%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
-            <!-- Edit Mode (hidden by default) -->
-            <div id="profile-edit" class="hidden">
-                <form asp-controller="Customer" asp-action="UpdateProfile" method="post" class="space-y-3">
-                    <div>
-                        <label class="block text-[11px] text-gray-500 mb-1">Full Name</label>
-                        <input type="text" name="fullName" value="@profileName" class="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+<!-- ══════════ RECENT ORDERS TABLE ══════════ -->
+<div class="mb-6 bg-white border border-gray-100 rounded-xl">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <h3 class="text-[16px] font-bold text-gray-900">Recent Orders</h3>
+        <a asp-controller="Customer" asp-action="Orders" class="text-[12px] text-blue-600 hover:underline font-medium">View All &rsaquo;</a>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="border-b border-gray-100">
+                    <th class="text-left py-3 px-6 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Order ID</th>
+                    <th class="text-left py-3 px-6 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Book</th>
+                    <th class="text-left py-3 px-6 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Date</th>
+                    <th class="text-left py-3 px-6 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Amount</th>
+                    <th class="text-left py-3 px-6 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                    <th class="text-right py-3 px-6 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Action</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                @{
+                    var recentOrders = new[] {
+                        new { Id = "ORD-2026-1843", Book = "Noli Me Tangere", Date = "Feb 14, 2026", Amount = "₱299", Status = "Completed", StatusBg = "bg-green-100", StatusTxt = "text-green-700" },
+                        new { Id = "ORD-2026-1842", Book = "Atomic Habits", Date = "Feb 14, 2026", Amount = "₱1,300", Status = "Processing", StatusBg = "bg-blue-100", StatusTxt = "text-blue-700" },
+                        new { Id = "ORD-2026-1841", Book = "The Alchemist", Date = "Feb 13, 2026", Amount = "₱399", Status = "To Pay", StatusBg = "bg-amber-100", StatusTxt = "text-amber-700" },
+                        new { Id = "ORD-2026-1840", Book = "Rich Dad Poor Dad", Date = "Feb 12, 2026", Amount = "₱550", Status = "Completed", StatusBg = "bg-green-100", StatusTxt = "text-green-700" },
+                        new { Id = "ORD-2026-1839", Book = "El Filibusterismo", Date = "Feb 11, 2026", Amount = "₱349", Status = "Cancelled", StatusBg = "bg-red-100", StatusTxt = "text-red-700" },
+                    };
+                }
+                @foreach (var o in recentOrders)
+                {
+                    <tr class="transition hover:bg-gray-50/50">
+                        <td class="py-3 px-6 text-[13px] font-medium text-gray-900">@o.Id</td>
+                        <td class="py-3 px-6 text-[13px] text-gray-700">@o.Book</td>
+                        <td class="py-3 px-6 text-[13px] text-gray-500">@o.Date</td>
+                        <td class="py-3 px-6 text-[13px] font-semibold text-gray-900">@o.Amount</td>
+                        <td class="px-6 py-3"><span class="px-2.5 py-1 text-[11px] font-semibold rounded-full @o.StatusBg @o.StatusTxt">@o.Status</span></td>
+                        <td class="px-6 py-3 text-right">
+                            <a asp-controller="Customer" asp-action="OrderDetails" asp-route-id="@o.Id" class="text-[12px] font-medium text-blue-600 hover:underline">View</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ══════════ PROFILE EDIT MODAL ══════════ -->
+<div id="profileModal" class="fixed inset-0 z-[9999] hidden">
+    <div class="fixed inset-0 bg-black/40" onclick="closeProfileModal()"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4">
+        <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                <h3 class="text-[16px] font-bold text-gray-900">Edit Profile</h3>
+                <button onclick="closeProfileModal()" class="p-1 text-gray-400 transition hover:text-gray-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form asp-controller="Customer" asp-action="UpdateProfile" method="post" class="p-6 space-y-4">
+                <div class="flex justify-center mb-2">
+                    <div class="flex items-center justify-center w-20 h-20 bg-blue-600 rounded-full">
+                        <span class="text-2xl font-bold text-white">@initials</span>
                     </div>
-                    <div>
-                        <label class="block text-[11px] text-gray-500 mb-1">Email</label>
-                        <input type="email" name="email" value="@profileEmail" class="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-                    </div>
-                    <div>
-                        <label class="block text-[11px] text-gray-500 mb-1">Phone</label>
-                        <input type="text" name="phone" value="@profilePhone" class="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-                    </div>
-                    <div>
-                        <label class="block text-[11px] text-gray-500 mb-1">Address</label>
-                        <input type="text" name="address" value="@profileAddress" class="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-                    </div>
-                    <div class="flex gap-2 pt-2">
-                        <button type="submit" class="px-4 py-2 text-[12px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Save Changes</button>
-                        <button type="button" id="cancel-edit-btn" class="px-4 py-2 text-[12px] font-semibold text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition">Cancel</button>
-                    </div>
-                </form>
-                <form asp-controller="Customer" asp-action="DeleteProfile" method="post" class="mt-3 pt-3 border-t border-gray-100">
+                </div>
+                <div>
+                    <label class="block text-[12px] font-medium text-gray-600 mb-1.5">Full Name</label>
+                    <input type="text" name="fullName" value="@profileName" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                </div>
+                <div>
+                    <label class="block text-[12px] font-medium text-gray-600 mb-1.5">Email</label>
+                    <input type="email" name="email" value="@profileEmail" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                </div>
+                <div>
+                    <label class="block text-[12px] font-medium text-gray-600 mb-1.5">Phone</label>
+                    <input type="text" name="phone" value="@profilePhone" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                </div>
+                <div>
+                    <label class="block text-[12px] font-medium text-gray-600 mb-1.5">Address</label>
+                    <input type="text" name="address" value="@profileAddress" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="submit" class="flex-1 py-2.5 text-[13px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Save Changes</button>
+                    <button type="button" onclick="closeProfileModal()" class="px-5 py-2.5 text-[13px] font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition">Cancel</button>
+                </div>
+            </form>
+            <div class="px-6 pb-5">
+                <form asp-controller="Customer" asp-action="DeleteProfile" method="post">
                     <button type="submit" onclick="return confirm('Reset your profile information to defaults?')" class="text-[12px] text-red-500 hover:text-red-700 font-medium flex items-center gap-1">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                         Reset Profile
@@ -197,64 +238,67 @@
     </div>
 </div>
 
-<!-- Recommended Books -->
-<div class="bg-white rounded-lg border border-gray-200 shadow-sm">
-    <div class="flex items-center justify-between px-5 py-3 border-b border-gray-100">
-        <h2 class="text-[14px] font-semibold text-gray-900">Recommended for You</h2>
-        <a href="/" class="text-[12px] text-blue-600 hover:underline font-medium">Browse All &rsaquo;</a>
-    </div>
-    <div class="p-5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-        @{
-            var books = new[] {
-                new { Title = "Rich Dad Poor Dad", Author = "Robert Kiyosaki", Price = "₱550", Seed = "rich" },
-                new { Title = "Sapiens", Author = "Yuval Harari", Price = "₱680", Seed = "sapiens" },
-                new { Title = "Thinking, Fast and Slow", Author = "Daniel Kahneman", Price = "₱720", Seed = "think" },
-                new { Title = "Atomic Habits", Author = "James Clear", Price = "₱650", Seed = "habit" },
-                new { Title = "The Psychology of Money", Author = "Morgan Housel", Price = "₱490", Seed = "money" },
-            };
-        }
-        @foreach (var b in books)
-        {
-            <a href="/" class="group text-center">
-                <div class="aspect-[3/4] rounded-lg overflow-hidden mb-2 bg-gray-100">
-                    <img src="https://picsum.photos/seed/@(b.Seed)/150/200" alt="@b.Title" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" />
-                </div>
-                <p class="text-[12px] font-medium text-gray-900 truncate">@b.Title</p>
-                <p class="text-[11px] text-gray-400 truncate">@b.Author</p>
-                <p class="text-[13px] font-bold text-blue-600 mt-0.5">@b.Price</p>
-            </a>
-        }
-    </div>
-</div>
-
 @section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script>
-        // Toggle edit/view mode
-        var editBtn = document.getElementById('edit-profile-btn');
-        var cancelBtn = document.getElementById('cancel-edit-btn');
-        var viewDiv = document.getElementById('profile-view');
-        var editDiv = document.getElementById('profile-edit');
+        // Spending Chart (matches Admin Monthly Sales)
+        var ctx = document.getElementById('cuSpendingChart').getContext('2d');
+        var gradient = ctx.createLinearGradient(0, 0, 0, 240);
+        gradient.addColorStop(0, 'rgba(59,130,246,0.15)');
+        gradient.addColorStop(1, 'rgba(59,130,246,0.01)');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'],
+                datasets: [{
+                    label: 'Spending',
+                    data: [1200, 890, 1450, 980, 1680, 1320, 2100, 1750, 1900, 2400, 1580, 1838],
+                    borderColor: '#3b82f6',
+                    backgroundColor: gradient,
+                    pointBackgroundColor: '#3b82f6',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    borderWidth: 2.5,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1f2937',
+                        titleFont: { size: 12, family: 'Inter', weight: '600' },
+                        bodyFont: { size: 12, family: 'Inter' },
+                        padding: { top: 10, bottom: 10, left: 14, right: 14 },
+                        cornerRadius: 8,
+                        displayColors: false,
+                        callbacks: {
+                            label: function(c) { return '\u20B1' + c.parsed.y.toLocaleString(); }
+                        }
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 11, family: 'Inter' }, color: '#9ca3af' } },
+                    y: { beginAtZero: true, border: { display: false }, grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false },
+                        ticks: { font: { size: 11, family: 'Inter' }, color: '#9ca3af', callback: function(v) { return '\u20B1' + (v/1000) + 'k'; }, maxTicksLimit: 6 }
+                    }
+                }
+            }
+        });
 
-        if (editBtn) {
-            editBtn.addEventListener('click', function() {
-                viewDiv.classList.add('hidden');
-                editDiv.classList.remove('hidden');
-                editBtn.textContent = 'Editing...';
-                editBtn.classList.remove('text-blue-600');
-                editBtn.classList.add('text-amber-600');
-            });
-        }
-        if (cancelBtn) {
-            cancelBtn.addEventListener('click', function() {
-                viewDiv.classList.remove('hidden');
-                editDiv.classList.add('hidden');
-                editBtn.textContent = 'Edit';
-                editBtn.classList.add('text-blue-600');
-                editBtn.classList.remove('text-amber-600');
-            });
-        }
+        // Profile modal
+        function openProfileModal() { document.getElementById('profileModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
+        function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden'); document.body.style.overflow = ''; }
+        document.getElementById('edit-profile-toggle')?.addEventListener('click', openProfileModal);
+        document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeProfileModal(); });
 
-        // Auto-dismiss toast
+        // Toast dismiss
         var toast = document.getElementById('toast-success');
         if (toast) { setTimeout(function() { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.5s'; setTimeout(function() { toast.remove(); }, 500); }, 3000); }
     </script>

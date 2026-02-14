@@ -28,7 +28,7 @@
             <h2 class="mb-6 text-2xl font-bold text-blue-700">Sign In</h2>
 
             <form method="post" asp-action="Login" asp-controller="Account" class="space-y-4">
-                <input type="hidden" name="returnUrl" value="@(ViewData["ReturnUrl"] ?? "/Account/Dashboard")" />
+                <input type="hidden" name="returnUrl" value="@(ViewData["ReturnUrl"] ?? "/Customer/Account")" />
 
                 <!-- Username/Email Field -->
                 <div class="relative">

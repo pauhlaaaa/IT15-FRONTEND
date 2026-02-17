@@ -23,7 +23,7 @@
                 <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">12</p>
+        <p class="text-2xl font-bold text-gray-900" id="statTotal">--</p>
         <p class="text-[12px] font-medium text-gray-500">Total Staff</p>
     </div>
     <div class="p-5 bg-white border border-gray-200 rounded-xl">
@@ -32,7 +32,7 @@
                 <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">10</p>
+        <p class="text-2xl font-bold text-gray-900" id="statActive">--</p>
         <p class="text-[12px] font-medium text-gray-500">Active</p>
     </div>
     <div class="p-5 bg-white border border-gray-200 rounded-xl">
@@ -41,7 +41,7 @@
                 <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">2</p>
+        <p class="text-2xl font-bold text-gray-900" id="statInactive">--</p>
         <p class="text-[12px] font-medium text-gray-500">Inactive</p>
     </div>
     <div class="p-5 bg-white border border-gray-200 rounded-xl">
@@ -50,7 +50,7 @@
                 <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">3</p>
+        <p class="text-2xl font-bold text-gray-900" id="statNew">--</p>
         <p class="text-[12px] font-medium text-gray-500">New This Month</p>
     </div>
 </div>
@@ -62,18 +62,17 @@
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
             </div>
-            <input type="text" placeholder="Search by name, username or email..." class="w-full pl-10 pr-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <input type="text" id="searchInput" placeholder="Search by name or email..." class="w-full pl-10 pr-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
         </div>
-        <select class="lg:w-40 px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+        <select id="filterStatus" class="lg:w-40 px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
             <option value="">All Status</option>
             <option value="Active">Active</option>
             <option value="Inactive">Inactive</option>
         </select>
-        <select class="lg:w-44 px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-            <option value="">All Departments</option>
-            <option value="Support">Support</option>
-            <option value="Warehouse">Warehouse</option>
-            <option value="Sales">Sales</option>
+        <select id="filterRole" class="lg:w-44 px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <option value="">All Roles</option>
+            <option value="Admin">Admin</option>
+            <option value="Staff">Staff</option>
         </select>
     </div>
 </div>
@@ -81,182 +80,85 @@
 <!-- Staff Table -->
 <div class="overflow-hidden bg-white border border-gray-200 rounded-xl">
     <div class="overflow-x-auto">
-        <table class="w-full">
+        <table class="w-full" id="staffTable">
             <thead>
                 <tr class="text-left bg-gray-50">
                     <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Name</th>
-                    <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Username</th>
-                    <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Email</th>
-                    <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Department</th>
+                    <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Email / Username</th>
+                    <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Role</th>
                     <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Status</th>
                     <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Date Created</th>
                     <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase text-right">Actions</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-100">
-                <tr class="transition hover:bg-gray-50">
-                    <td class="px-6 py-4 text-[13px] font-medium text-gray-900">Carlo Mendoza</td>
-                    <td class="px-6 py-4 text-[13px] text-gray-600">carlo.mendoza</td>
-                    <td class="px-6 py-4 text-[13px] text-gray-600">carlo.mendoza@@bookease.com</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-[11px] font-semibold text-blue-700 bg-blue-100 rounded-full">Support</span></td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-[11px] font-semibold text-green-700 bg-green-100 rounded-full">Active</span></td>
-                    <td class="px-6 py-4 text-[13px] text-gray-600">Jan 10, 2024</td>
-                    <td class="px-6 py-4 text-right">
-                        <div class="flex justify-end gap-1.5">
-                            <button type="button" onclick="openStaffModal('Edit Staff', 'Carlo', 'Mendoza', 'carlo.mendoza', 'carlo.mendoza@@bookease.com', 'Support', true)" class="px-2.5 py-1.5 text-[11px] font-medium text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-50 transition">Edit</button>
-                            <button type="button" onclick="openDeleteModal('Are you sure you want to deactivate Carlo Mendoza?', this)" class="px-2.5 py-1.5 text-[11px] font-medium text-amber-600 border border-amber-200 rounded-lg hover:bg-amber-50 transition">Deactivate</button>
-                            <button type="button" onclick="openDeleteModal('Are you sure you want to delete Carlo Mendoza?', this)" class="px-2.5 py-1.5 text-[11px] font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition">Delete</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="transition hover:bg-gray-50">
-                    <td class="px-6 py-4 text-[13px] font-medium text-gray-900">Rosa Villanueva</td>
-                    <td class="px-6 py-4 text-[13px] text-gray-600">rosa.villanueva</td>
-                    <td class="px-6 py-4 text-[13px] text-gray-600">rosa.villanueva@@bookease.com</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-[11px] font-semibold text-purple-700 bg-purple-100 rounded-full">Warehouse</span></td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-[11px] font-semibold text-green-700 bg-green-100 rounded-full">Active</span></td>
-                    <td class="px-6 py-4 text-[13px] text-gray-600">Feb 20, 2024</td>
-                    <td class="px-6 py-4 text-right">
-                        <div class="flex justify-end gap-1.5">
-                            <button type="button" onclick="openStaffModal('Edit Staff', 'Rosa', 'Villanueva', 'rosa.villanueva', 'rosa.villanueva@@bookease.com', 'Warehouse', true)" class="px-2.5 py-1.5 text-[11px] font-medium text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-50 transition">Edit</button>
-                            <button type="button" onclick="openDeleteModal('Are you sure you want to deactivate Rosa Villanueva?', this)" class="px-2.5 py-1.5 text-[11px] font-medium text-amber-600 border border-amber-200 rounded-lg hover:bg-amber-50 transition">Deactivate</button>
-                            <button type="button" onclick="openDeleteModal('Are you sure you want to delete Rosa Villanueva?', this)" class="px-2.5 py-1.5 text-[11px] font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition">Delete</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="transition hover:bg-gray-50">
-                    <td class="px-6 py-4 text-[13px] font-medium text-gray-900">Luis Bautista</td>
-                    <td class="px-6 py-4 text-[13px] text-gray-600">luis.bautista</td>
-                    <td class="px-6 py-4 text-[13px] text-gray-600">luis.bautista@@bookease.com</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-[11px] font-semibold text-emerald-700 bg-emerald-100 rounded-full">Sales</span></td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-[11px] font-semibold text-green-700 bg-green-100 rounded-full">Active</span></td>
-                    <td class="px-6 py-4 text-[13px] text-gray-600">Mar 5, 2024</td>
-                    <td class="px-6 py-4 text-right">
-                        <div class="flex justify-end gap-1.5">
-                            <button type="button" onclick="openStaffModal('Edit Staff', 'Luis', 'Bautista', 'luis.bautista', 'luis.bautista@@bookease.com', 'Sales', true)" class="px-2.5 py-1.5 text-[11px] font-medium text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-50 transition">Edit</button>
-                            <button type="button" onclick="openDeleteModal('Are you sure you want to deactivate Luis Bautista?', this)" class="px-2.5 py-1.5 text-[11px] font-medium text-amber-600 border border-amber-200 rounded-lg hover:bg-amber-50 transition">Deactivate</button>
-                            <button type="button" onclick="openDeleteModal('Are you sure you want to delete Luis Bautista?', this)" class="px-2.5 py-1.5 text-[11px] font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition">Delete</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="transition hover:bg-gray-50">
-                    <td class="px-6 py-4 text-[13px] font-medium text-gray-900">Elena Torres</td>
-                    <td class="px-6 py-4 text-[13px] text-gray-600">elena.torres</td>
-                    <td class="px-6 py-4 text-[13px] text-gray-600">elena.torres@@bookease.com</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-[11px] font-semibold text-blue-700 bg-blue-100 rounded-full">Support</span></td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-[11px] font-semibold text-green-700 bg-green-100 rounded-full">Active</span></td>
-                    <td class="px-6 py-4 text-[13px] text-gray-600">Apr 15, 2024</td>
-                    <td class="px-6 py-4 text-right">
-                        <div class="flex justify-end gap-1.5">
-                            <button type="button" onclick="openStaffModal('Edit Staff', 'Elena', 'Torres', 'elena.torres', 'elena.torres@@bookease.com', 'Support', true)" class="px-2.5 py-1.5 text-[11px] font-medium text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-50 transition">Edit</button>
-                            <button type="button" onclick="openDeleteModal('Are you sure you want to deactivate Elena Torres?', this)" class="px-2.5 py-1.5 text-[11px] font-medium text-amber-600 border border-amber-200 rounded-lg hover:bg-amber-50 transition">Deactivate</button>
-                            <button type="button" onclick="openDeleteModal('Are you sure you want to delete Elena Torres?', this)" class="px-2.5 py-1.5 text-[11px] font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition">Delete</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="transition hover:bg-gray-50">
-                    <td class="px-6 py-4 text-[13px] font-medium text-gray-900">Ramon Cruz</td>
-                    <td class="px-6 py-4 text-[13px] text-gray-600">ramon.cruz</td>
-                    <td class="px-6 py-4 text-[13px] text-gray-600">ramon.cruz@@bookease.com</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-[11px] font-semibold text-purple-700 bg-purple-100 rounded-full">Warehouse</span></td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-[11px] font-semibold text-red-700 bg-red-100 rounded-full">Inactive</span></td>
-                    <td class="px-6 py-4 text-[13px] text-gray-600">May 8, 2024</td>
-                    <td class="px-6 py-4 text-right">
-                        <div class="flex justify-end gap-1.5">
-                            <button type="button" onclick="openStaffModal('Edit Staff', 'Ramon', 'Cruz', 'ramon.cruz', 'ramon.cruz@@bookease.com', 'Warehouse', false)" class="px-2.5 py-1.5 text-[11px] font-medium text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-50 transition">Edit</button>
-                            <button type="button" class="px-2.5 py-1.5 text-[11px] font-medium text-green-600 border border-green-200 rounded-lg hover:bg-green-50 transition">Activate</button>
-                            <button type="button" onclick="openDeleteModal('Are you sure you want to delete Ramon Cruz?', this)" class="px-2.5 py-1.5 text-[11px] font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition">Delete</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="transition hover:bg-gray-50">
-                    <td class="px-6 py-4 text-[13px] font-medium text-gray-900">Sofia Reyes</td>
-                    <td class="px-6 py-4 text-[13px] text-gray-600">sofia.reyes</td>
-                    <td class="px-6 py-4 text-[13px] text-gray-600">sofia.reyes@@bookease.com</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-[11px] font-semibold text-emerald-700 bg-emerald-100 rounded-full">Sales</span></td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-[11px] font-semibold text-red-700 bg-red-100 rounded-full">Inactive</span></td>
-                    <td class="px-6 py-4 text-[13px] text-gray-600">Jun 22, 2024</td>
-                    <td class="px-6 py-4 text-right">
-                        <div class="flex justify-end gap-1.5">
-                            <button type="button" onclick="openStaffModal('Edit Staff', 'Sofia', 'Reyes', 'sofia.reyes', 'sofia.reyes@@bookease.com', 'Sales', false)" class="px-2.5 py-1.5 text-[11px] font-medium text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-50 transition">Edit</button>
-                            <button type="button" class="px-2.5 py-1.5 text-[11px] font-medium text-green-600 border border-green-200 rounded-lg hover:bg-green-50 transition">Activate</button>
-                            <button type="button" onclick="openDeleteModal('Are you sure you want to delete Sofia Reyes?', this)" class="px-2.5 py-1.5 text-[11px] font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition">Delete</button>
-                        </div>
+            <tbody class="divide-y divide-gray-100" id="staffTableBody">
+                <tr id="loadingRow">
+                    <td colspan="6" class="px-6 py-12 text-center text-[13px] text-gray-400">
+                        <svg class="w-6 h-6 mx-auto mb-2 text-gray-300 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                        Loading staff accounts...
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
-    <!-- Pagination -->
-    <div class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
-        <p class="text-[13px] text-gray-500">Showing 1-6 of 12 staff</p>
-        <div class="flex gap-1">
-            <button disabled class="px-3 py-1.5 text-[13px] font-medium text-gray-400 bg-gray-100 rounded-lg cursor-not-allowed">Previous</button>
-            <button class="px-3 py-1.5 text-[13px] font-medium text-white bg-blue-600 rounded-lg">1</button>
-            <button class="px-3 py-1.5 text-[13px] font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">2</button>
-            <button class="px-3 py-1.5 text-[13px] font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">Next</button>
-        </div>
-    </div>
 </div>
 
-<!-- Create/Edit Staff Modal -->
+<!-- Create Staff Account Modal -->
 <div id="staffModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
     <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20">
         <div id="staffModalBackdrop" class="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75"></div>
-        <div class="relative w-full max-w-lg p-6 bg-white rounded-xl shadow-xl">
-            <div class="flex items-center justify-between mb-5">
-                <h3 id="staffModalTitle" class="text-[16px] font-bold text-gray-900">Add Staff</h3>
-                <button type="button" id="staffModalCloseBtn" class="p-1 text-gray-400 hover:text-gray-600 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
+        <div class="relative w-full max-w-lg bg-[rgb(254,243,199)] rounded-xl shadow-xl p-2">
+            <div class="bg-white rounded-lg p-6">
+                <div class="flex items-center justify-between mb-5">
+                    <h3 id="staffModalTitle" class="text-[16px] font-bold text-gray-900">Create Staff Account</h3>
+                    <button type="button" id="staffModalCloseBtn" class="p-1 text-gray-400 hover:text-gray-600 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <!-- Error / Success Banner inside modal -->
+                <div id="modalAlert" class="hidden mb-4 px-4 py-3 rounded-lg text-[13px] font-medium"></div>
+
+                <form id="staffForm" class="space-y-4" novalidate>
+                    <div>
+                        <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Full Name <span class="text-red-500">*</span></label>
+                        <input type="text" id="staffFullName" required minlength="2" maxlength="100"
+                            class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                            placeholder="e.g. Juan Dela Cruz" />
+                        <p class="hidden mt-1 text-[11px] text-red-500" id="fullNameError">Full name is required (2-100 characters).</p>
+                    </div>
+                    <div>
+                        <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Email <span class="text-red-500">*</span></label>
+                        <input type="email" id="staffEmail" required maxlength="150"
+                            class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                            placeholder="staff@bookease.com" />
+                        <p class="hidden mt-1 text-[11px] text-red-500" id="emailError">A valid email address is required.</p>
+                    </div>
+                    <p class="text-[11px] text-gray-400">A secure password will be generated automatically and sent to the staff member's email.</p>
+                    <div class="flex justify-end gap-3 pt-2">
+                        <button type="button" id="staffModalCancelBtn" class="px-4 py-2.5 text-[13px] font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</button>
+                        <button type="submit" id="staffModalSubmitBtn" class="inline-flex items-center px-5 py-2.5 text-[13px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                            <svg id="submitSpinner" class="hidden w-4 h-4 mr-2 animate-spin" viewBox="0 0 24 24" fill="none">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span id="submitBtnText">Create Account</span>
+                        </button>
+                    </div>
+                </form>
             </div>
-            <form id="staffForm" class="space-y-4">
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block mb-1.5 text-[12px] font-medium text-gray-600">First Name</label>
-                        <input type="text" id="staffFirstName" required class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="First name" />
-                    </div>
-                    <div>
-                        <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Last Name</label>
-                        <input type="text" id="staffLastName" required class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Last name" />
-                    </div>
-                </div>
-                <div>
-                    <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Username</label>
-                    <input type="text" id="staffUsername" required class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Username" />
-                </div>
-                <div>
-                    <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Email</label>
-                    <input type="email" id="staffEmail" required class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="staff@@bookease.com" />
-                </div>
-                <div>
-                    <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Department</label>
-                    <select id="staffDepartment" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
-                        <option value="Support">Support</option>
-                        <option value="Warehouse">Warehouse</option>
-                        <option value="Sales">Sales</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Password</label>
-                    <input type="password" id="staffPassword" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Leave blank to keep current" />
-                </div>
-                <div class="flex items-center">
-                    <input type="checkbox" id="staffStatus" checked class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
-                    <label for="staffStatus" class="ml-2 text-[13px] font-medium text-gray-700">Active</label>
-                </div>
-                <div class="flex justify-end gap-3 pt-2">
-                    <button type="button" id="staffModalCancelBtn" class="px-4 py-2.5 text-[13px] font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</button>
-                    <button type="submit" id="staffModalSubmitBtn" class="px-4 py-2.5 text-[13px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Add Staff</button>
-                </div>
-            </form>
         </div>
     </div>
 </div>
 
 @section Scripts {
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    var allStaff = [];
+
+    document.addEventListener('DOMContentLoaded', function () {
+        loadStaff();
+        setupStaffFilters();
+
         var modal = document.getElementById('staffModal');
         var createBtn = document.getElementById('createStaffBtn');
         var cancelBtn = document.getElementById('staffModalCancelBtn');
@@ -264,51 +166,228 @@
         var form = document.getElementById('staffForm');
         var backdrop = document.getElementById('staffModalBackdrop');
         var submitBtn = document.getElementById('staffModalSubmitBtn');
-        var modalTitle = document.getElementById('staffModalTitle');
+        var submitSpinner = document.getElementById('submitSpinner');
+        var submitBtnText = document.getElementById('submitBtnText');
+        var modalAlert = document.getElementById('modalAlert');
 
-        function closeStaffModal() {
+        // Form fields
+        var fullNameInput = document.getElementById('staffFullName');
+        var emailInput = document.getElementById('staffEmail');
+
+        // Validation error elements
+        var fullNameError = document.getElementById('fullNameError');
+        var emailError = document.getElementById('emailError');
+
+        function openModal() {
+            form.reset();
+            hideAlert();
+            clearValidation();
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            fullNameInput.focus();
+        }
+
+        function closeModal() {
             modal.classList.add('hidden');
             document.body.style.overflow = '';
         }
 
-        createBtn.addEventListener('click', function() {
-            modalTitle.textContent = 'Add Staff';
-            submitBtn.textContent = 'Add Staff';
-            form.reset();
-            document.getElementById('staffPassword').required = true;
-            modal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
+        function showAlert(message, type) {
+            modalAlert.textContent = message;
+            modalAlert.className = 'mb-4 px-4 py-3 rounded-lg text-[13px] font-medium';
+            if (type === 'error') {
+                modalAlert.classList.add('bg-red-50', 'text-red-700', 'border', 'border-red-200');
+            } else if (type === 'warning') {
+                modalAlert.classList.add('bg-amber-50', 'text-amber-700', 'border', 'border-amber-200');
+            } else {
+                modalAlert.classList.add('bg-green-50', 'text-green-700', 'border', 'border-green-200');
+            }
+        }
+
+        function hideAlert() {
+            modalAlert.className = 'hidden mb-4 px-4 py-3 rounded-lg text-[13px] font-medium';
+        }
+
+        function clearValidation() {
+            fullNameError.classList.add('hidden');
+            emailError.classList.add('hidden');
+            fullNameInput.classList.remove('border-red-400');
+            emailInput.classList.remove('border-red-400');
+        }
+
+        function validateForm() {
+            var valid = true;
+            clearValidation();
+
+            var name = fullNameInput.value.trim();
+            if (!name || name.length < 2) {
+                fullNameError.classList.remove('hidden');
+                fullNameInput.classList.add('border-red-400');
+                valid = false;
+            }
+
+            var email = emailInput.value.trim();
+            var emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+            if (!email || !emailRegex.test(email)) {
+                emailError.classList.remove('hidden');
+                emailInput.classList.add('border-red-400');
+                valid = false;
+            }
+
+            return valid;
+        }
+
+        function setLoading(loading) {
+            submitBtn.disabled = loading;
+            if (loading) {
+                submitSpinner.classList.remove('hidden');
+                submitBtnText.textContent = 'Creating...';
+            } else {
+                submitSpinner.classList.add('hidden');
+                submitBtnText.textContent = 'Create Account';
+            }
+        }
+
+        createBtn.addEventListener('click', openModal);
+        cancelBtn.addEventListener('click', closeModal);
+        closeBtn.addEventListener('click', closeModal);
+        backdrop.addEventListener('click', closeModal);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
         });
 
-        cancelBtn.addEventListener('click', closeStaffModal);
-        closeBtn.addEventListener('click', closeStaffModal);
-        backdrop.addEventListener('click', closeStaffModal);
-
-        form.addEventListener('submit', function(e) {
+        form.addEventListener('submit', function (e) {
             e.preventDefault();
-            closeStaffModal();
-            form.reset();
-            if (typeof showActionToast === 'function') showActionToast('Staff account saved successfully!', 'success');
+            hideAlert();
+
+            if (!validateForm()) return;
+
+            var payload = {
+                fullName: fullNameInput.value.trim(),
+                email: emailInput.value.trim(),
+                role: 'Staff'
+            };
+
+            setLoading(true);
+
+            fetch('/api/users/create-staff', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(function (response) {
+                return response.json().then(function (data) {
+                    return { ok: response.ok, status: response.status, data: data };
+                });
+            })
+            .then(function (result) {
+                setLoading(false);
+
+                if (result.ok) {
+                    var credHtml = buildCredentialsHtml(result.data.generatedEmail, result.data.generatedPassword);
+                    modalAlert.innerHTML = result.data.message + credHtml;
+                    modalAlert.className = 'mb-4 px-4 py-3 rounded-lg text-[13px] font-medium bg-green-50 text-green-700 border border-green-200';
+                    if (typeof showActionToast === 'function') showActionToast(result.data.message, 'success');
+                    form.reset();
+                    loadStaff();
+                } else {
+                    var credHtml = buildCredentialsHtml(result.data.generatedEmail, result.data.generatedPassword);
+                    var errorMsg = result.data.message || 'An error occurred. Please try again.';
+                    modalAlert.innerHTML = '<strong>⚠ Email Failed — Account was NOT created.</strong><br>' + errorMsg + credHtml +
+                        '<p style="margin-top:8px;font-size:11px;color:#92400e;">Copy the password above. Fix your SenderEmail in appsettings.json (must be your real Gmail), then retry.</p>';
+                    modalAlert.className = 'mb-4 px-4 py-3 rounded-lg text-[13px] font-medium bg-red-50 text-red-700 border border-red-200';
+                    if (typeof showActionToast === 'function') showActionToast(errorMsg, 'error');
+                }
+            })
+            .catch(function (err) {
+                setLoading(false);
+                showAlert('Network error. Please check your connection and try again.', 'error');
+                if (typeof showActionToast === 'function') showActionToast('Network error. Please try again.', 'error');
+            });
         });
 
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeStaffModal();
-        });
+        function buildCredentialsHtml(email, password) {
+            if (!email || !password) return '';
+            return '<div style="margin-top:10px;padding:14px;background:#fffbeb;border-radius:8px;border:2px solid #f59e0b;">' +
+                '<p style="font-size:13px;color:#92400e;font-weight:700;margin-bottom:8px;">🔑 Generated Login Credentials (copy now!):</p>' +
+                '<p style="font-size:13px;color:#374151;margin:4px 0;">Username: <strong style="font-family:\'Courier New\',Courier,monospace;letter-spacing:0.5px;font-size:14px;user-select:all;cursor:text;">' + escHtml(email) + '</strong></p>' +
+                '<p style="font-size:13px;color:#374151;margin:4px 0;">Password: <strong style="font-family:\'Courier New\',Courier,monospace;letter-spacing:1px;font-size:15px;user-select:all;cursor:text;">' + escHtml(password) + '</strong></p>' +
+                '</div>';
+        }
     });
 
-    function openStaffModal(title, firstName, lastName, username, email, department, isActive) {
-        document.getElementById('staffModalTitle').textContent = title;
-        document.getElementById('staffModalSubmitBtn').textContent = 'Save Changes';
-        document.getElementById('staffFirstName').value = firstName || '';
-        document.getElementById('staffLastName').value = lastName || '';
-        document.getElementById('staffUsername').value = username || '';
-        document.getElementById('staffEmail').value = email || '';
-        document.getElementById('staffDepartment').value = department || 'Support';
-        document.getElementById('staffPassword').value = '';
-        document.getElementById('staffPassword').required = false;
-        document.getElementById('staffStatus').checked = isActive;
-        document.getElementById('staffModal').classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
+    function loadStaff() {
+        fetch('/api/users?role=Staff')
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                allStaff = data;
+                renderStaffTable(data);
+                updateStaffStats(data);
+            })
+            .catch(function () {
+                document.getElementById('staffTableBody').innerHTML =
+                    '<tr><td colspan="6" class="px-6 py-12 text-center text-[13px] text-red-400">Failed to load staff accounts.</td></tr>';
+            });
     }
+
+    function renderStaffTable(staff) {
+        var tbody = document.getElementById('staffTableBody');
+        if (!staff || staff.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-12 text-center text-[13px] text-gray-400">' +
+                '<svg class="w-8 h-8 mx-auto mb-2 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>' +
+                'No staff accounts found. Click <strong>Add Staff</strong> to create one.</td></tr>';
+            return;
+        }
+        var html = '';
+        staff.forEach(function (u) {
+            var date = new Date(u.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            var sc = u.status === 'Active' ? 'text-green-700 bg-green-100' : 'text-red-700 bg-red-100';
+            html += '<tr class="transition hover:bg-gray-50">' +
+                '<td class="px-6 py-4 text-[13px] font-medium text-gray-900">' + escHtml(u.fullName) + '</td>' +
+                '<td class="px-6 py-4 text-[13px] text-gray-600">' + escHtml(u.email) + '</td>' +
+                '<td class="px-6 py-4"><span class="px-2.5 py-1 text-[11px] font-semibold ' + sc + ' rounded-full">' + u.role + '</span></td>' +
+                '<td class="px-6 py-4"><span class="px-2.5 py-1 text-[11px] font-semibold ' + sc + ' rounded-full">' + u.status + '</span></td>' +
+                '<td class="px-6 py-4 text-[13px] text-gray-600">' + date + '</td>' +
+                '<td class="px-6 py-4 text-right"><div class="flex justify-end gap-1.5">' +
+                '<button type="button" onclick="openDeleteModal(\'Are you sure you want to delete ' + escHtml(u.fullName) + '?\', this)" class="px-2.5 py-1.5 text-[11px] font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition">Delete</button>' +
+                '</div></td></tr>';
+        });
+        tbody.innerHTML = html;
+    }
+
+    function updateStaffStats(staff) {
+        var total = staff.length;
+        var active = staff.filter(function (u) { return u.status === 'Active'; }).length;
+        var inactive = total - active;
+        var now = new Date();
+        var newThisMonth = staff.filter(function (u) { var d = new Date(u.createdAt); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); }).length;
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statActive').textContent = active;
+        document.getElementById('statInactive').textContent = inactive;
+        document.getElementById('statNew').textContent = newThisMonth;
+    }
+
+    function setupStaffFilters() {
+        var searchInput = document.getElementById('searchInput');
+        var filterStatus = document.getElementById('filterStatus');
+        var filterRole = document.getElementById('filterRole');
+        function apply() {
+            var q = searchInput.value.toLowerCase();
+            var s = filterStatus.value;
+            var r = filterRole.value;
+            var filtered = allStaff.filter(function (u) {
+                return (!q || u.fullName.toLowerCase().indexOf(q) >= 0 || u.email.toLowerCase().indexOf(q) >= 0) &&
+                       (!s || u.status === s) &&
+                       (!r || u.role === r);
+            });
+            renderStaffTable(filtered);
+        }
+        searchInput.addEventListener('input', apply);
+        filterStatus.addEventListener('change', apply);
+        filterRole.addEventListener('change', apply);
+    }
+
+    function escHtml(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 </script>
 }

@@ -26,7 +26,7 @@
     <title>@ViewData["Title"] - BookEase Super Admin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -42,7 +42,7 @@
                         'text-light': '#6b7280',
                     },
                     fontFamily: {
-                        'inter': ['Inter', 'sans-serif'],
+                        'poppins': ['Poppins', 'sans-serif'],
                     },
                     fontSize: {
                         'base': ['12px', '1.5'],
@@ -83,7 +83,7 @@
         .sa-main-content::-webkit-scrollbar-thumb:hover { background: #d1d5db; }
     </style>
 </head>
-<body class="font-inter bg-white text-base">
+<body class="font-poppins bg-white text-base">
     <div class="min-h-screen bg-white">
         @if (TempData["AccessDenied"] != null)
         {

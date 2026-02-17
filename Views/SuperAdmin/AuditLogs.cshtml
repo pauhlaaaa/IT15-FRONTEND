@@ -1,173 +1,233 @@
+@using BookEase.Models
 @{
     ViewData["Title"] = "Audit Logs";
     Layout = "_SuperAdminLayout";
+    var logs = ViewBag.AuditLogs as List<AuditLog> ?? new List<AuditLog>();
+    var totalLogs = ViewBag.TotalLogs as int? ?? 0;
 }
 
 <!-- Page Header -->
-<div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-800">Audit Logs</h1>
-    <p class="mt-1 text-gray-500">System activity and security logs</p>
+<div class="flex flex-col mb-8 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-800">Audit Logs</h1>
+        <p class="mt-1 text-gray-500">System activity and security logs</p>
+    </div>
+    <div class="flex gap-3 mt-4 sm:mt-0">
+        <a href="@Url.Action("ExportAuditLogsPdf", "SuperAdmin")" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-red-600 rounded-xl hover:bg-red-700 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+            Export as PDF
+        </a>
+        <a href="@Url.Action("ExportAuditLogsExcel", "SuperAdmin")" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-green-600 rounded-xl hover:bg-green-700 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            Export as Excel
+        </a>
+    </div>
 </div>
 
 <!-- Filter Bar -->
 <div class="p-5 mb-6 bg-white rounded-xl border border-gray-100 shadow-sm">
     <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:flex-wrap">
         <div class="flex items-center gap-2">
-            <input type="date" value="2026-02-01" class="px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+            <input type="date" id="dateFrom" class="px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
             <span class="text-sm text-gray-500">to</span>
-            <input type="date" value="2026-02-13" class="px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+            <input type="date" id="dateTo" class="px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
         </div>
         <div class="flex-1 min-w-[200px]">
-            <input type="text" placeholder="Search user (email)..." class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+            <input type="text" id="searchUser" placeholder="Search user (email)..." class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
         </div>
         <div>
-            <select class="w-full px-4 py-2 border border-gray-200 rounded-lg lg:w-40 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <select id="filterAction" class="w-full px-4 py-2 border border-gray-200 rounded-lg lg:w-40 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option value="">All Actions</option>
-                <option value="create">Create</option>
-                <option value="update">Update</option>
-                <option value="delete">Delete</option>
-                <option value="login">Login</option>
-                <option value="logout">Logout</option>
+                <option value="Create">Create</option>
+                <option value="Update">Update</option>
+                <option value="Delete">Delete</option>
+                <option value="Login">Login</option>
+                <option value="Logout">Logout</option>
             </select>
         </div>
         <div>
-            <select class="w-full px-4 py-2 border border-gray-200 rounded-lg lg:w-40 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <select id="filterModule" class="w-full px-4 py-2 border border-gray-200 rounded-lg lg:w-40 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option value="">All Modules</option>
-                <option value="books">Books</option>
-                <option value="orders">Orders</option>
-                <option value="payments">Payments</option>
-                <option value="users">Users</option>
-                <option value="system">System</option>
+                <option value="Books">Books</option>
+                <option value="Orders">Orders</option>
+                <option value="Payments">Payments</option>
+                <option value="Users">Users</option>
+                <option value="System">System</option>
+                <option value="Support">Support</option>
+                <option value="Invoices">Invoices</option>
             </select>
         </div>
-        <button type="button" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition">
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-            Export
+        <button type="button" id="applyFilters" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+            Apply Filters
         </button>
     </div>
 </div>
 
 <!-- Logs Table -->
 <div class="overflow-hidden bg-white rounded-xl border border-gray-100 shadow-sm">
-    <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-            <thead>
-                <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b border-gray-100 bg-gray-50/50">
-                    <th class="px-6 py-4">Log ID</th>
-                    <th class="px-6 py-4">User</th>
-                    <th class="px-6 py-4">Role</th>
-                    <th class="px-6 py-4">Action</th>
-                    <th class="px-6 py-4">Module</th>
-                    <th class="px-6 py-4">Date &amp; Time</th>
-                    <th class="px-6 py-4">IP Address</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-50">
-                <tr class="hover:bg-gray-50/50 transition">
-                    <td class="px-6 py-4 font-mono text-xs text-gray-600">LOG-10892</td>
-                    <td class="px-6 py-4 font-medium text-gray-800">admin@@bookease.com</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-700">Admin</span></td>
-                    <td class="px-6 py-4 text-gray-700">Delete</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-indigo-100 text-indigo-700">Books</span></td>
-                    <td class="px-6 py-4 text-gray-500">Feb 13, 2026 3:42 PM</td>
-                    <td class="px-6 py-4 text-gray-400 font-mono text-xs">192.168.1.10</td>
-                </tr>
-                <tr class="hover:bg-gray-50/50 transition">
-                    <td class="px-6 py-4 font-mono text-xs text-gray-600">LOG-10891</td>
-                    <td class="px-6 py-4 font-medium text-gray-800">staff01@@bookease.com</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-700">Staff</span></td>
-                    <td class="px-6 py-4 text-gray-700">Update</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-purple-100 text-purple-700">Support</span></td>
-                    <td class="px-6 py-4 text-gray-500">Feb 13, 2026 2:18 PM</td>
-                    <td class="px-6 py-4 text-gray-400 font-mono text-xs">192.168.1.15</td>
-                </tr>
-                <tr class="hover:bg-gray-50/50 transition">
-                    <td class="px-6 py-4 font-mono text-xs text-gray-600">LOG-10890</td>
-                    <td class="px-6 py-4 font-medium text-gray-800">admin@@bookease.com</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-700">Admin</span></td>
-                    <td class="px-6 py-4 text-gray-700">Update</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Payments</span></td>
-                    <td class="px-6 py-4 text-gray-500">Feb 13, 2026 1:05 PM</td>
-                    <td class="px-6 py-4 text-gray-400 font-mono text-xs">192.168.1.10</td>
-                </tr>
-                <tr class="hover:bg-gray-50/50 transition">
-                    <td class="px-6 py-4 font-mono text-xs text-gray-600">LOG-10889</td>
-                    <td class="px-6 py-4 font-medium text-gray-800">superadmin@@bookease.com</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-800 text-white">SuperAdmin</span></td>
-                    <td class="px-6 py-4 text-gray-700">Update</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-700">Users</span></td>
-                    <td class="px-6 py-4 text-gray-500">Feb 13, 2026 11:30 AM</td>
-                    <td class="px-6 py-4 text-gray-400 font-mono text-xs">192.168.1.1</td>
-                </tr>
-                <tr class="hover:bg-gray-50/50 transition">
-                    <td class="px-6 py-4 font-mono text-xs text-gray-600">LOG-10888</td>
-                    <td class="px-6 py-4 font-medium text-gray-800">maria.santos@@email.com</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 text-gray-600">Customer</span></td>
-                    <td class="px-6 py-4 text-gray-700">Create</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-700">Orders</span></td>
-                    <td class="px-6 py-4 text-gray-500">Feb 13, 2026 10:15 AM</td>
-                    <td class="px-6 py-4 text-gray-400 font-mono text-xs">203.177.45.22</td>
-                </tr>
-                <tr class="hover:bg-gray-50/50 transition">
-                    <td class="px-6 py-4 font-mono text-xs text-gray-600">LOG-10887</td>
-                    <td class="px-6 py-4 font-medium text-gray-800">staff02@@bookease.com</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-700">Staff</span></td>
-                    <td class="px-6 py-4 text-gray-700">Login</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 text-gray-600">System</span></td>
-                    <td class="px-6 py-4 text-gray-500">Feb 12, 2026 5:22 PM</td>
-                    <td class="px-6 py-4 text-gray-400 font-mono text-xs">192.168.1.20</td>
-                </tr>
-                <tr class="hover:bg-gray-50/50 transition">
-                    <td class="px-6 py-4 font-mono text-xs text-gray-600">LOG-10886</td>
-                    <td class="px-6 py-4 font-medium text-gray-800">anna.reyes@@bookease.com</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-700">Staff</span></td>
-                    <td class="px-6 py-4 text-gray-700">Logout</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 text-gray-600">System</span></td>
-                    <td class="px-6 py-4 text-gray-500">Feb 12, 2026 4:55 PM</td>
-                    <td class="px-6 py-4 text-gray-400 font-mono text-xs">192.168.1.98</td>
-                </tr>
-                <tr class="hover:bg-gray-50/50 transition">
-                    <td class="px-6 py-4 font-mono text-xs text-gray-600">LOG-10885</td>
-                    <td class="px-6 py-4 font-medium text-gray-800">admin@@bookease.com</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-700">Admin</span></td>
-                    <td class="px-6 py-4 text-gray-700">Create</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-indigo-100 text-indigo-700">Books</span></td>
-                    <td class="px-6 py-4 text-gray-500">Feb 12, 2026 2:30 PM</td>
-                    <td class="px-6 py-4 text-gray-400 font-mono text-xs">192.168.1.10</td>
-                </tr>
-                <tr class="hover:bg-gray-50/50 transition">
-                    <td class="px-6 py-4 font-mono text-xs text-gray-600">LOG-10884</td>
-                    <td class="px-6 py-4 font-medium text-gray-800">system</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 text-slate-700">System</span></td>
-                    <td class="px-6 py-4 text-gray-700">Create</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 text-gray-600">System</span></td>
-                    <td class="px-6 py-4 text-gray-500">Feb 12, 2026 12:00 AM</td>
-                    <td class="px-6 py-4 text-gray-400 font-mono text-xs">127.0.0.1</td>
-                </tr>
-                <tr class="hover:bg-gray-50/50 transition">
-                    <td class="px-6 py-4 font-mono text-xs text-gray-600">LOG-10883</td>
-                    <td class="px-6 py-4 font-medium text-gray-800">juan.delacruz@@email.com</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 text-gray-600">Customer</span></td>
-                    <td class="px-6 py-4 text-gray-700">Login</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 text-gray-600">System</span></td>
-                    <td class="px-6 py-4 text-gray-500">Feb 11, 2026 9:32 AM</td>
-                    <td class="px-6 py-4 text-gray-400 font-mono text-xs">10.0.0.55</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+    @if (logs.Count == 0)
+    {
+        <div class="p-12 text-center">
+            <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            <p class="text-lg font-medium text-gray-500">No audit logs found</p>
+            <p class="mt-1 text-sm text-gray-400">System activity will appear here as users interact with BookEase.</p>
+        </div>
+    }
+    else
+    {
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm" id="auditTable">
+                <thead>
+                    <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b border-gray-100 bg-gray-50/50">
+                        <th class="px-6 py-4">Log ID</th>
+                        <th class="px-6 py-4">User</th>
+                        <th class="px-6 py-4">Role</th>
+                        <th class="px-6 py-4">Action</th>
+                        <th class="px-6 py-4">Module</th>
+                        <th class="px-6 py-4">Details</th>
+                        <th class="px-6 py-4">Date &amp; Time</th>
+                        <th class="px-6 py-4">IP Address</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50">
+                    @foreach (var log in logs)
+                    {
+                        var roleBadge = log.UserRole switch
+                        {
+                            "SuperAdmin" => "bg-gray-800 text-white",
+                            "Admin" => "bg-blue-100 text-blue-700",
+                            "Staff" => "bg-amber-100 text-amber-700",
+                            "Customer" => "bg-gray-100 text-gray-600",
+                            _ => "bg-slate-100 text-slate-700"
+                        };
+                        var actionColor = log.Action switch
+                        {
+                            "Create" => "text-green-600",
+                            "Update" => "text-blue-600",
+                            "Delete" => "text-red-600",
+                            "Login" => "text-indigo-600",
+                            "Logout" => "text-gray-500",
+                            _ => "text-gray-700"
+                        };
+                        var moduleBadge = log.Module switch
+                        {
+                            "Books" => "bg-indigo-100 text-indigo-700",
+                            "Orders" => "bg-amber-100 text-amber-700",
+                            "Payments" => "bg-green-100 text-green-700",
+                            "Users" => "bg-blue-100 text-blue-700",
+                            "Support" => "bg-purple-100 text-purple-700",
+                            "Invoices" => "bg-teal-100 text-teal-700",
+                            _ => "bg-gray-100 text-gray-600"
+                        };
+                        <tr class="hover:bg-gray-50/50 transition audit-row"
+                            data-email="@log.UserEmail.ToLower()"
+                            data-action="@log.Action"
+                            data-module="@log.Module"
+                            data-date="@log.Timestamp.ToString("yyyy-MM-dd")">
+                            <td class="px-6 py-4 font-mono text-xs text-gray-600">LOG-@log.Id</td>
+                            <td class="px-6 py-4 font-medium text-gray-800">@log.UserEmail</td>
+                            <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full @roleBadge">@log.UserRole</span></td>
+                            <td class="px-6 py-4 font-medium @actionColor">@log.Action</td>
+                            <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full @moduleBadge">@log.Module</span></td>
+                            <td class="px-6 py-4 text-gray-500 text-xs max-w-[200px] truncate" title="@log.Details">@(string.IsNullOrEmpty(log.Details) ? "—" : log.Details)</td>
+                            <td class="px-6 py-4 text-gray-500">@log.Timestamp.ToString("MMM dd, yyyy h:mm tt")</td>
+                            <td class="px-6 py-4 text-gray-400 font-mono text-xs">@log.IpAddress</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
 
-    <!-- Pagination -->
-    <div class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
-        <p class="text-sm text-gray-500">Showing 1–10 of 156 entries</p>
-        <nav class="flex items-center gap-2">
-            <button type="button" class="px-3 py-1.5 text-sm font-medium text-gray-400 border border-gray-200 rounded-lg cursor-not-allowed" disabled>Previous</button>
-            <button type="button" class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg">1</button>
-            <button type="button" class="px-3 py-1.5 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">2</button>
-            <button type="button" class="px-3 py-1.5 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">3</button>
-            <span class="px-2 text-gray-400">...</span>
-            <button type="button" class="px-3 py-1.5 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">16</button>
-            <button type="button" class="px-3 py-1.5 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">Next</button>
-        </nav>
-    </div>
+        <!-- Pagination -->
+        <div class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
+            <p class="text-sm text-gray-500" id="pageInfo">Showing 1–10 of @totalLogs entries</p>
+            <nav class="flex items-center gap-2" id="paginationNav"></nav>
+        </div>
+    }
 </div>
+
+@section Scripts {
+<script>
+(function() {
+    var rows = Array.from(document.querySelectorAll('.audit-row'));
+    if (!rows.length) return;
+
+    var perPage = 10;
+    var currentPage = 1;
+    var filtered = rows;
+
+    function applyFilters() {
+        var search = (document.getElementById('searchUser').value || '').toLowerCase();
+        var action = document.getElementById('filterAction').value;
+        var mod = document.getElementById('filterModule').value;
+        var dateFrom = document.getElementById('dateFrom').value;
+        var dateTo = document.getElementById('dateTo').value;
+
+        filtered = rows.filter(function(r) {
+            if (search && r.getAttribute('data-email').indexOf(search) === -1) return false;
+            if (action && r.getAttribute('data-action') !== action) return false;
+            if (mod && r.getAttribute('data-module') !== mod) return false;
+            var d = r.getAttribute('data-date');
+            if (dateFrom && d < dateFrom) return false;
+            if (dateTo && d > dateTo) return false;
+            return true;
+        });
+        currentPage = 1;
+        render();
+    }
+
+    function render() {
+        var total = filtered.length;
+        var pages = Math.ceil(total / perPage) || 1;
+        if (currentPage > pages) currentPage = pages;
+        var start = (currentPage - 1) * perPage;
+        var end = Math.min(start + perPage, total);
+
+        rows.forEach(function(r) { r.style.display = 'none'; });
+        for (var i = start; i < end; i++) filtered[i].style.display = '';
+
+        document.getElementById('pageInfo').textContent = 'Showing ' + (total ? start + 1 : 0) + '–' + end + ' of ' + total + ' entries';
+
+        var nav = document.getElementById('paginationNav');
+        nav.innerHTML = '';
+        var prev = document.createElement('button');
+        prev.type = 'button';
+        prev.textContent = 'Previous';
+        prev.className = 'px-3 py-1.5 text-sm font-medium rounded-lg transition ' + (currentPage <= 1 ? 'text-gray-400 border border-gray-200 cursor-not-allowed' : 'text-gray-600 border border-gray-200 hover:bg-gray-50');
+        prev.disabled = currentPage <= 1;
+        prev.onclick = function() { if (currentPage > 1) { currentPage--; render(); } };
+        nav.appendChild(prev);
+
+        var maxBtns = 5;
+        var s = Math.max(1, currentPage - 2);
+        var e = Math.min(pages, s + maxBtns - 1);
+        s = Math.max(1, e - maxBtns + 1);
+        for (var p = s; p <= e; p++) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = p;
+            btn.className = 'px-3 py-1.5 text-sm font-medium rounded-lg ' + (p === currentPage ? 'text-white bg-blue-600' : 'text-gray-600 border border-gray-200 hover:bg-gray-50');
+            btn.setAttribute('data-page', p);
+            btn.onclick = function() { currentPage = parseInt(this.getAttribute('data-page')); render(); };
+            nav.appendChild(btn);
+        }
+
+        var next = document.createElement('button');
+        next.type = 'button';
+        next.textContent = 'Next';
+        next.className = 'px-3 py-1.5 text-sm font-medium rounded-lg transition ' + (currentPage >= pages ? 'text-gray-400 border border-gray-200 cursor-not-allowed' : 'text-gray-600 border border-gray-200 hover:bg-gray-50');
+        next.disabled = currentPage >= pages;
+        next.onclick = function() { if (currentPage < pages) { currentPage++; render(); } };
+        nav.appendChild(next);
+    }
+
+    document.getElementById('applyFilters').addEventListener('click', applyFilters);
+    document.getElementById('searchUser').addEventListener('input', applyFilters);
+    document.getElementById('filterAction').addEventListener('change', applyFilters);
+    document.getElementById('filterModule').addEventListener('change', applyFilters);
+
+    render();
+})();
+</script>
+}

@@ -1,6 +1,22 @@
 @{
     ViewData["Title"] = "Dashboard";
     Layout = "_SuperAdminLayout";
+    var monthlySales = ViewBag.MonthlySales as string;
+    var chartLabels = new[] { "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb" };
+    var chartData = new decimal[] { 142000, 158000, 172000, 165000, 185000, 178000, 210000, 195000, 225000, 268000, 232000, 248574 };
+    if (!string.IsNullOrEmpty(monthlySales))
+    {
+        try
+        {
+            var items = System.Text.Json.JsonSerializer.Deserialize<List<System.Text.Json.JsonElement>>(monthlySales);
+            if (items != null && items.Count > 0)
+            {
+                chartLabels = items.Select(x => x.GetProperty("label").GetString() ?? "").ToArray();
+                chartData = items.Select(x => x.GetProperty("revenue").GetDecimal()).ToArray();
+            }
+        }
+        catch { }
+    }
 }
 
 <!-- Page Header -->
@@ -16,9 +32,8 @@
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100">
                 <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
             </div>
-            <span class="text-xs font-medium text-green-600 bg-green-50 px-2 py-0.5 rounded-full">+12%</span>
         </div>
-        <p class="text-2xl font-bold text-gray-800">1,248</p>
+        <p class="text-2xl font-bold text-gray-800">@(((int)(ViewBag.TotalUsers ?? 0)).ToString("N0"))</p>
         <p class="text-xs text-gray-500 mt-1">Total Users</p>
     </div>
     <div class="p-5 bg-white rounded-xl border border-gray-100 shadow-sm">
@@ -26,9 +41,8 @@
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-indigo-100">
                 <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
             </div>
-            <span class="text-xs font-medium text-green-600 bg-green-50 px-2 py-0.5 rounded-full">+8%</span>
         </div>
-        <p class="text-2xl font-bold text-gray-800">547</p>
+        <p class="text-2xl font-bold text-gray-800">@(((int)(ViewBag.TotalBooks ?? 0)).ToString("N0"))</p>
         <p class="text-xs text-gray-500 mt-1">Total Books</p>
     </div>
     <div class="p-5 bg-white rounded-xl border border-gray-100 shadow-sm">
@@ -36,9 +50,8 @@
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-100">
                 <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
             </div>
-            <span class="text-xs font-medium text-green-600 bg-green-50 px-2 py-0.5 rounded-full">+23%</span>
         </div>
-        <p class="text-2xl font-bold text-gray-800">3,892</p>
+        <p class="text-2xl font-bold text-gray-800">@(((int)(ViewBag.TotalOrders ?? 0)).ToString("N0"))</p>
         <p class="text-xs text-gray-500 mt-1">Total Orders</p>
     </div>
     <div class="p-5 bg-white rounded-xl border border-gray-100 shadow-sm">
@@ -46,9 +59,8 @@
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-100">
                 <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
-            <span class="text-xs font-medium text-green-600 bg-green-50 px-2 py-0.5 rounded-full">+18%</span>
         </div>
-        <p class="text-2xl font-bold text-gray-800">₱1.2M</p>
+        <p class="text-2xl font-bold text-gray-800">₱@(((decimal)(ViewBag.TotalRevenue ?? 0)).ToString("N0"))</p>
         <p class="text-xs text-gray-500 mt-1">Total Sales</p>
     </div>
     <div class="p-5 bg-white rounded-xl border border-gray-100 shadow-sm">
@@ -56,9 +68,8 @@
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-100">
                 <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
-            <span class="text-xs font-medium text-red-600 bg-red-50 px-2 py-0.5 rounded-full">5</span>
         </div>
-        <p class="text-2xl font-bold text-gray-800">12</p>
+        <p class="text-2xl font-bold text-gray-800">@((int)(ViewBag.PendingPayments ?? 0))</p>
         <p class="text-xs text-gray-500 mt-1">Pending Payments</p>
     </div>
     <div class="p-5 bg-white rounded-xl border border-gray-100 shadow-sm">
@@ -66,9 +77,8 @@
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-purple-100">
                 <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
             </div>
-            <span class="text-xs font-medium text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">3 new</span>
         </div>
-        <p class="text-2xl font-bold text-gray-800">8</p>
+        <p class="text-2xl font-bold text-gray-800">@((int)(ViewBag.OpenTickets ?? 0))</p>
         <p class="text-xs text-gray-500 mt-1">Open Tickets</p>
     </div>
 </div>
@@ -93,33 +103,53 @@
     <!-- Order Status + Ticket Pie -->
     <div class="grid grid-rows-2 gap-6">
         <!-- Orders by Status -->
+        @{
+            var completedOrders = (int)(ViewBag.CompletedOrders ?? 0);
+            var processingOrders = (int)(ViewBag.ProcessingOrders ?? 0);
+            var cancelledOrders = (int)(ViewBag.CancelledOrders ?? 0);
+            var pendingOrders = (int)(ViewBag.PendingOrders ?? 0);
+            var totalOrderStatus = completedOrders + processingOrders + cancelledOrders + pendingOrders;
+            var pctCompleted = totalOrderStatus > 0 ? (double)completedOrders / totalOrderStatus * 100 : 0;
+            var pctProcessing = totalOrderStatus > 0 ? (double)processingOrders / totalOrderStatus * 100 : 0;
+            var pctCancelled = totalOrderStatus > 0 ? (double)cancelledOrders / totalOrderStatus * 100 : 0;
+            var pctPending = totalOrderStatus > 0 ? (double)pendingOrders / totalOrderStatus * 100 : 0;
+        }
         <div class="p-6 bg-white rounded-xl border border-gray-100 shadow-sm">
             <h3 class="text-sm font-semibold text-gray-800 mb-4">Orders by Status</h3>
             <div class="flex items-center space-x-6">
-                <div class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-green-500"></span><span class="text-xs text-gray-600">Completed (2,450)</span></div>
-                <div class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-amber-500"></span><span class="text-xs text-gray-600">Processing (892)</span></div>
-                <div class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-red-500"></span><span class="text-xs text-gray-600">Cancelled (150)</span></div>
-                <div class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-blue-500"></span><span class="text-xs text-gray-600">Pending (400)</span></div>
+                <div class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-green-500"></span><span class="text-xs text-gray-600">Completed (@completedOrders)</span></div>
+                <div class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-amber-500"></span><span class="text-xs text-gray-600">Processing (@processingOrders)</span></div>
+                <div class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-red-500"></span><span class="text-xs text-gray-600">Cancelled (@cancelledOrders)</span></div>
+                <div class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-blue-500"></span><span class="text-xs text-gray-600">Pending (@pendingOrders)</span></div>
             </div>
             <div class="mt-3 flex h-4 rounded-full overflow-hidden">
-                <div class="bg-green-500" style="width:63%"></div>
-                <div class="bg-amber-500" style="width:23%"></div>
-                <div class="bg-blue-500" style="width:10%"></div>
-                <div class="bg-red-500" style="width:4%"></div>
+                <div class="bg-green-500" style="width:@(pctCompleted.ToString(System.Globalization.CultureInfo.InvariantCulture))%"></div>
+                <div class="bg-amber-500" style="width:@(pctProcessing.ToString(System.Globalization.CultureInfo.InvariantCulture))%"></div>
+                <div class="bg-blue-500" style="width:@(pctPending.ToString(System.Globalization.CultureInfo.InvariantCulture))%"></div>
+                <div class="bg-red-500" style="width:@(pctCancelled.ToString(System.Globalization.CultureInfo.InvariantCulture))%"></div>
             </div>
         </div>
         <!-- Tickets by Status -->
+        @{
+            var ticketsOpen = (int)(ViewBag.TicketsOpen ?? ViewBag.OpenTickets ?? 0);
+            var ticketsInProgress = (int)(ViewBag.TicketsInProgress ?? 0);
+            var ticketsResolved = (int)(ViewBag.TicketsResolved ?? 0);
+            var totalTickets = ticketsOpen + ticketsInProgress + ticketsResolved;
+            var pctOpen = totalTickets > 0 ? (double)ticketsOpen / totalTickets * 100 : 0;
+            var pctInProgress = totalTickets > 0 ? (double)ticketsInProgress / totalTickets * 100 : 0;
+            var pctResolved = totalTickets > 0 ? (double)ticketsResolved / totalTickets * 100 : 0;
+        }
         <div class="p-6 bg-white rounded-xl border border-gray-100 shadow-sm">
             <h3 class="text-sm font-semibold text-gray-800 mb-4">Support Tickets</h3>
             <div class="flex items-center space-x-6">
-                <div class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-red-500"></span><span class="text-xs text-gray-600">Open (8)</span></div>
-                <div class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-amber-500"></span><span class="text-xs text-gray-600">In Progress (5)</span></div>
-                <div class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-green-500"></span><span class="text-xs text-gray-600">Resolved (42)</span></div>
+                <div class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-red-500"></span><span class="text-xs text-gray-600">Open (@ticketsOpen)</span></div>
+                <div class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-amber-500"></span><span class="text-xs text-gray-600">In Progress (@ticketsInProgress)</span></div>
+                <div class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-green-500"></span><span class="text-xs text-gray-600">Resolved (@ticketsResolved)</span></div>
             </div>
             <div class="mt-3 flex h-4 rounded-full overflow-hidden">
-                <div class="bg-red-500" style="width:15%"></div>
-                <div class="bg-amber-500" style="width:9%"></div>
-                <div class="bg-green-500" style="width:76%"></div>
+                <div class="bg-red-500" style="width:@(pctOpen.ToString(System.Globalization.CultureInfo.InvariantCulture))%"></div>
+                <div class="bg-amber-500" style="width:@(pctInProgress.ToString(System.Globalization.CultureInfo.InvariantCulture))%"></div>
+                <div class="bg-green-500" style="width:@(pctResolved.ToString(System.Globalization.CultureInfo.InvariantCulture))%"></div>
             </div>
         </div>
     </div>
@@ -190,13 +220,15 @@
     var gradient = ctx.createLinearGradient(0, 0, 0, 240);
     gradient.addColorStop(0, 'rgba(59,130,246,0.15)');
     gradient.addColorStop(1, 'rgba(59,130,246,0.01)');
+    var chartLabelsJson = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(chartLabels));
+    var chartDataJson = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(chartData.Select(d => (double)d)));
     new Chart(ctx, {
         type: 'line',
         data: {
-            labels: ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'],
+            labels: chartLabelsJson,
             datasets: [{
                 label: 'Revenue',
-                data: [142000, 158000, 172000, 165000, 185000, 178000, 210000, 195000, 225000, 268000, 232000, 248574],
+                data: chartDataJson,
                 borderColor: '#3b82f6',
                 backgroundColor: gradient,
                 pointBackgroundColor: '#3b82f6',
@@ -217,8 +249,8 @@
                 legend: { display: false },
                 tooltip: {
                     backgroundColor: '#1f2937',
-                    titleFont: { size: 12, family: 'Inter', weight: '600' },
-                    bodyFont: { size: 12, family: 'Inter' },
+                    titleFont: { size: 12, family: 'Poppins', weight: '600' },
+                    bodyFont: { size: 12, family: 'Poppins' },
                     padding: { top: 10, bottom: 10, left: 14, right: 14 },
                     cornerRadius: 8,
                     displayColors: false,
@@ -231,14 +263,14 @@
                 x: {
                     grid: { display: false },
                     border: { display: false },
-                    ticks: { font: { size: 11, family: 'Inter' }, color: '#9ca3af' }
+                    ticks: { font: { size: 11, family: 'Poppins' }, color: '#9ca3af' }
                 },
                 y: {
                     beginAtZero: true,
                     border: { display: false },
                     grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false },
                     ticks: {
-                        font: { size: 11, family: 'Inter' }, color: '#9ca3af',
+                        font: { size: 11, family: 'Poppins' }, color: '#9ca3af',
                         callback: function(v) { return '\u20B1' + (v/1000) + 'k'; },
                         maxTicksLimit: 6
                     }

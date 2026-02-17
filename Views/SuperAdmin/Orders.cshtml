@@ -1,6 +1,16 @@
+@using BookEase.Models
 @{
     ViewData["Title"] = "Orders Management";
     Layout = "_SuperAdminLayout";
+    var orders = (ViewBag.Orders as List<Order>) ?? new List<Order>();
+}
+
+<!-- Toast for TempData SuccessMessage -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div id="successToast" class="fixed top-4 right-4 z-[60] px-4 py-3 text-sm font-medium text-white bg-green-600 rounded-xl shadow-lg animate-fade-in">
+        @TempData["SuccessMessage"]
+    </div>
 }
 
 <!-- Page Header -->
@@ -9,24 +19,28 @@
         <h1 class="text-3xl font-bold text-gray-800">Orders Management</h1>
         <p class="mt-1 text-gray-500">View and manage all customer orders</p>
     </div>
-    <button type="button" class="inline-flex items-center px-4 py-2.5 mt-4 font-semibold text-gray-700 transition rounded-xl border border-gray-300 bg-white hover:bg-gray-50 sm:mt-0">
-        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-        </svg>
-        Export
-    </button>
+    <div class="flex gap-3 mt-4 sm:mt-0">
+        <a href="#" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-red-600 rounded-xl hover:bg-red-700 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+            Export as PDF
+        </a>
+        <a href="#" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-green-600 rounded-xl hover:bg-green-700 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            Export as Excel
+        </a>
+    </div>
 </div>
 
 <!-- Filters Card -->
 <div class="p-5 mb-6 bg-white rounded-xl border border-gray-100 shadow-sm">
     <!-- Filter Tabs -->
     <div class="flex flex-wrap gap-2 mb-4">
-        <button class="px-4 py-2 text-sm font-semibold text-white rounded-lg bg-blue-600">All</button>
-        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Pending</button>
-        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Processing</button>
-        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Shipped</button>
-        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Completed</button>
-        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Cancelled</button>
+        <button type="button" class="filter-tab px-4 py-2 text-sm font-semibold rounded-lg transition" data-filter="all">All</button>
+        <button type="button" class="filter-tab px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition" data-filter="Pending">Pending</button>
+        <button type="button" class="filter-tab px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition" data-filter="Processing">Processing</button>
+        <button type="button" class="filter-tab px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition" data-filter="Shipped">Shipped</button>
+        <button type="button" class="filter-tab px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition" data-filter="Delivered">Completed</button>
+        <button type="button" class="filter-tab px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition" data-filter="Cancelled">Cancelled</button>
     </div>
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div class="relative flex-1">
@@ -35,12 +49,12 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
             </div>
-            <input type="text" placeholder="Search orders..." class="w-full py-2 pl-10 pr-4 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"/>
+            <input type="text" id="searchInput" placeholder="Search orders..." class="w-full py-2 pl-10 pr-4 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"/>
         </div>
         <div class="flex gap-2">
-            <input type="date" class="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+            <input type="date" id="dateFrom" class="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
             <span class="flex items-center text-gray-400">to</span>
-            <input type="date" class="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+            <input type="date" id="dateTo" class="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
         </div>
     </div>
 </div>
@@ -60,104 +74,112 @@
                     <th class="px-6 py-4 text-right">Actions</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-50">
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 font-medium text-blue-600">ORD-3892</td>
-                    <td class="px-6 py-4 text-gray-800">Maria Cruz</td>
-                    <td class="px-6 py-4 text-gray-600">Feb 12, 2026</td>
-                    <td class="px-6 py-4 font-semibold text-gray-900">₱1,245.00</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Paid</span></td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Completed</span></td>
-                    <td class="px-6 py-4 text-right">
-                        <div class="flex justify-end space-x-2">
-                            <button onclick="openOrderDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
-                            <button class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition" disabled>Cancel</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 font-medium text-blue-600">ORD-3891</td>
-                    <td class="px-6 py-4 text-gray-800">Juan Dela Cruz</td>
-                    <td class="px-6 py-4 text-gray-600">Feb 12, 2026</td>
-                    <td class="px-6 py-4 font-semibold text-gray-900">₱350.00</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-700">Pending</span></td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-700">Processing</span></td>
-                    <td class="px-6 py-4 text-right">
-                        <div class="flex justify-end space-x-2">
-                            <button onclick="openOrderDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
-                            <button class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Cancel</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 font-medium text-blue-600">ORD-3890</td>
-                    <td class="px-6 py-4 text-gray-800">Ana Reyes</td>
-                    <td class="px-6 py-4 text-gray-600">Feb 11, 2026</td>
-                    <td class="px-6 py-4 font-semibold text-gray-900">₱2,890.00</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Paid</span></td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-700">Shipped</span></td>
-                    <td class="px-6 py-4 text-right">
-                        <div class="flex justify-end space-x-2">
-                            <button onclick="openOrderDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
-                            <button class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition" disabled>Cancel</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 font-medium text-blue-600">ORD-3889</td>
-                    <td class="px-6 py-4 text-gray-800">Pedro Santos</td>
-                    <td class="px-6 py-4 text-gray-600">Feb 11, 2026</td>
-                    <td class="px-6 py-4 font-semibold text-gray-900">₱780.00</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-red-100 text-red-700">Failed</span></td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-700">Pending</span></td>
-                    <td class="px-6 py-4 text-right">
-                        <div class="flex justify-end space-x-2">
-                            <button onclick="openOrderDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
-                            <button class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Cancel</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 font-medium text-blue-600">ORD-3888</td>
-                    <td class="px-6 py-4 text-gray-800">Carmen Villanueva</td>
-                    <td class="px-6 py-4 text-gray-600">Feb 10, 2026</td>
-                    <td class="px-6 py-4 font-semibold text-gray-900">₱1,520.00</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Paid</span></td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-red-100 text-red-700">Cancelled</span></td>
-                    <td class="px-6 py-4 text-right">
-                        <div class="flex justify-end space-x-2">
-                            <button onclick="openOrderDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
-                            <button class="px-3 py-1.5 text-xs font-medium text-gray-400 bg-gray-50 rounded-lg cursor-not-allowed" disabled>Cancel</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 font-medium text-blue-600">ORD-3887</td>
-                    <td class="px-6 py-4 text-gray-800">Rico Magno</td>
-                    <td class="px-6 py-4 text-gray-600">Feb 10, 2026</td>
-                    <td class="px-6 py-4 font-semibold text-gray-900">₱650.00</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Paid</span></td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-700">Processing</span></td>
-                    <td class="px-6 py-4 text-right">
-                        <div class="flex justify-end space-x-2">
-                            <button onclick="openOrderDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Details</button>
-                            <button class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Cancel</button>
-                        </div>
-                    </td>
-                </tr>
+            <tbody class="divide-y divide-gray-50" id="ordersTableBody">
+                @foreach (var o in orders)
+                {
+                    var orderDisplayId = !string.IsNullOrEmpty(o.OrderNumber) ? o.OrderNumber : $"ORD-{o.Id}";
+                    var customerName = o.User?.FullName ?? "—";
+                    var customerEmail = o.User?.Email ?? "—";
+                    var orderDateStr = o.OrderDate.ToString("MMM dd, yyyy");
+                    var paymentBadgeClass = o.PaymentStatus switch
+                    {
+                        "Paid" => "bg-green-100 text-green-700",
+                        "Pending" => "bg-amber-100 text-amber-700",
+                        "Failed" => "bg-red-100 text-red-700",
+                        "Refunded" => "bg-purple-100 text-purple-700",
+                        _ => "bg-gray-100 text-gray-700"
+                    };
+                    var shippingBadgeClass = o.ShippingStatus switch
+                    {
+                        "Pending" => "bg-amber-100 text-amber-700",
+                        "Processing" => "bg-blue-100 text-blue-700",
+                        "Shipped" => "bg-blue-100 text-blue-700",
+                        "Delivered" => "bg-green-100 text-green-700",
+                        "Cancelled" => "bg-red-100 text-red-700",
+                        _ => "bg-gray-100 text-gray-700"
+                    };
+                    var itemsJson = System.Text.Json.JsonSerializer.Serialize(o.Items.Select(i => new { i.BookTitle, i.Quantity, i.Subtotal }).ToList());
+                    var paymentsJson = System.Text.Json.JsonSerializer.Serialize(o.Payments.Select(p => new { p.PaymentMethod, p.PaymentStatus, p.TransactionId, p.Amount }).ToList());
+                    <tr class="order-row hover:bg-gray-50 transition"
+                        data-shipping="@o.ShippingStatus"
+                        data-order-id="@o.Id"
+                        data-order-number="@orderDisplayId"
+                        data-customer-name="@Html.Raw(System.Net.WebUtility.HtmlEncode(customerName))"
+                        data-customer-email="@Html.Raw(System.Net.WebUtility.HtmlEncode(customerEmail))"
+                        data-order-date="@orderDateStr"
+                        data-total-amount="@o.TotalAmount.ToString("N2")"
+                        data-payment-status="@o.PaymentStatus"
+                        data-shipping-status="@o.ShippingStatus"
+                        data-items="@Html.Raw(System.Net.WebUtility.HtmlEncode(itemsJson))"
+                        data-payments="@Html.Raw(System.Net.WebUtility.HtmlEncode(paymentsJson))"
+                        data-search-text="@Html.Raw(System.Net.WebUtility.HtmlEncode(orderDisplayId + " " + customerName + " " + customerEmail + " " + orderDateStr))">
+                        <td class="px-6 py-4 font-medium text-blue-600">@orderDisplayId</td>
+                        <td class="px-6 py-4 text-gray-800">@customerName</td>
+                        <td class="px-6 py-4 text-gray-600">@orderDateStr</td>
+                        <td class="px-6 py-4 font-semibold text-gray-900">₱@o.TotalAmount.ToString("N2")</td>
+                        <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full @paymentBadgeClass">@o.PaymentStatus</span></td>
+                        <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full @shippingBadgeClass">@o.ShippingStatus</span></td>
+                        <td class="px-6 py-4 text-right">
+                            <div class="flex items-center justify-end gap-1">
+                                <button type="button" class="view-details-btn p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition" title="View Details">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                </button>
+                                <div class="relative inline-block">
+                                    <button type="button" class="update-status-btn p-2 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition" title="Update Status">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                    </button>
+                                    <div class="update-status-dropdown hidden absolute right-0 mt-1 w-44 py-1 bg-white border border-gray-200 rounded-xl shadow-lg z-10">
+                                        <form method="post" asp-controller="SuperAdmin" asp-action="UpdateOrderStatus" class="p-3 space-y-3">
+                                            <input type="hidden" name="orderId" value="@o.Id" />
+                                            <div>
+                                                <label class="block text-xs font-medium text-gray-600 mb-1">Payment</label>
+                                                <select name="paymentStatus" class="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg focus:ring-1 focus:ring-blue-500">
+                                                    <option value="">—</option>
+                                                    <!option value="Pending" @(o.PaymentStatus == "Pending" ? "selected" : "")>Pending</!option>
+                                                    <!option value="Paid" @(o.PaymentStatus == "Paid" ? "selected" : "")>Paid</!option>
+                                                    <!option value="Failed" @(o.PaymentStatus == "Failed" ? "selected" : "")>Failed</!option>
+                                                    <!option value="Refunded" @(o.PaymentStatus == "Refunded" ? "selected" : "")>Refunded</!option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-medium text-gray-600 mb-1">Shipping</label>
+                                                <select name="shippingStatus" class="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg focus:ring-1 focus:ring-blue-500">
+                                                    <option value="">—</option>
+                                                    <!option value="Pending" @(o.ShippingStatus == "Pending" ? "selected" : "")>Pending</!option>
+                                                    <!option value="Processing" @(o.ShippingStatus == "Processing" ? "selected" : "")>Processing</!option>
+                                                    <!option value="Shipped" @(o.ShippingStatus == "Shipped" ? "selected" : "")>Shipped</!option>
+                                                    <!option value="Delivered" @(o.ShippingStatus == "Delivered" ? "selected" : "")>Delivered</!option>
+                                                    <!option value="Cancelled" @(o.ShippingStatus == "Cancelled" ? "selected" : "")>Cancelled</!option>
+                                                </select>
+                                            </div>
+                                            <button type="submit" class="w-full px-2 py-1.5 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700">Save</button>
+                                        </form>
+                                    </div>
+                                </div>
+                                <form method="post" asp-controller="SuperAdmin" asp-action="DeleteOrder" class="inline" onsubmit="return confirm('Are you sure you want to delete this order?');">
+                                    <input type="hidden" name="orderId" value="@o.Id" />
+                                    <button type="submit" class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Delete">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (orders.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="px-6 py-12 text-center text-gray-500">No orders found.</td>
+                    </tr>
+                }
             </tbody>
         </table>
     </div>
 
     <!-- Pagination -->
     <div class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
-        <p class="text-sm text-gray-500">Showing <span class="font-medium text-gray-700">1</span> to <span class="font-medium text-gray-700">6</span> of <span class="font-medium text-gray-700">156</span> results</p>
-        <nav class="flex space-x-2">
-            <a href="#" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition">Previous</a>
-            <a href="#" class="inline-flex items-center px-3 py-2 text-sm font-medium text-white rounded-lg bg-blue-600">1</a>
-            <a href="#" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition">2</a>
-            <a href="#" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition">Next</a>
-        </nav>
+        <p class="text-sm text-gray-500">Showing <span class="font-medium text-gray-700" id="pageStart">1</span> to <span class="font-medium text-gray-700" id="pageEnd">0</span> of <span class="font-medium text-gray-700" id="totalCount">0</span> results</p>
+        <nav class="flex space-x-2" id="paginationNav"></nav>
     </div>
 </div>
 
@@ -167,7 +189,7 @@
     <div class="flex min-h-screen items-center justify-center p-4">
         <div class="relative w-full max-w-2xl overflow-hidden rounded-xl bg-white shadow-xl">
             <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
-                <h3 class="text-lg font-bold text-gray-800">Order Details - ORD-3892</h3>
+                <h3 class="text-lg font-bold text-gray-800" id="modalOrderTitle">Order Details</h3>
                 <button type="button" id="closeOrderDetailBtn" class="p-2 text-gray-500 transition rounded-lg hover:bg-gray-100 hover:text-gray-700">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
@@ -176,99 +198,254 @@
                 <!-- Customer Info -->
                 <div>
                     <h4 class="mb-2 text-sm font-semibold text-gray-800">Customer Information</h4>
-                    <div class="p-4 rounded-lg bg-gray-50">
-                        <p class="text-sm text-gray-700"><span class="font-medium">Name:</span> Maria Cruz</p>
-                        <p class="mt-1 text-sm text-gray-700"><span class="font-medium">Email:</span> maria.cruz@@email.com</p>
-                        <p class="mt-1 text-sm text-gray-700"><span class="font-medium">Phone:</span> +63 912 345 6789</p>
+                    <div class="p-4 rounded-lg bg-gray-50 border border-gray-100">
+                        <p class="text-sm text-gray-700"><span class="font-medium">Name:</span> <span id="modalCustomerName">—</span></p>
+                        <p class="mt-1 text-sm text-gray-700"><span class="font-medium">Email:</span> <span id="modalCustomerEmail">—</span></p>
                     </div>
                 </div>
                 <!-- Order Items -->
                 <div>
                     <h4 class="mb-2 text-sm font-semibold text-gray-800">Order Items</h4>
-                    <div class="border border-gray-100 rounded-lg divide-y divide-gray-50">
-                        <div class="flex justify-between px-4 py-3">
-                            <span class="text-sm text-gray-800">Noli Me Tangere x 1</span>
-                            <span class="text-sm font-medium text-gray-900">₱350.00</span>
-                        </div>
-                        <div class="flex justify-between px-4 py-3">
-                            <span class="text-sm text-gray-800">The Little Prince x 2</span>
-                            <span class="text-sm font-medium text-gray-900">₱590.00</span>
-                        </div>
-                        <div class="flex justify-between px-4 py-3">
-                            <span class="text-sm text-gray-800">Florante at Laura x 1</span>
-                            <span class="text-sm font-medium text-gray-900">₱295.00</span>
-                        </div>
+                    <div class="border border-gray-100 rounded-lg divide-y divide-gray-50" id="modalOrderItems">
+                        <!-- populated by JS -->
                     </div>
-                    <div class="flex justify-between px-4 py-3 mt-2 border-t border-gray-200">
-                        <span class="font-semibold text-gray-800">Subtotal</span>
-                        <span class="font-semibold text-gray-900">₱1,235.00</span>
-                    </div>
-                    <div class="flex justify-between px-4 py-1">
-                        <span class="text-sm text-gray-600">Shipping</span>
-                        <span class="text-sm text-gray-600">₱50.00</span>
-                    </div>
-                    <div class="flex justify-between px-4 py-2">
+                    <div class="flex justify-between px-4 py-2 mt-2 border-t border-gray-200">
                         <span class="font-bold text-gray-800">Total</span>
-                        <span class="font-bold text-gray-900">₱1,285.00</span>
+                        <span class="font-bold text-gray-900" id="modalTotalAmount">₱0.00</span>
                     </div>
                 </div>
                 <!-- Payment Info -->
                 <div>
                     <h4 class="mb-2 text-sm font-semibold text-gray-800">Payment Information</h4>
-                    <div class="p-4 rounded-lg bg-gray-50">
-                        <p class="text-sm text-gray-700"><span class="font-medium">Method:</span> GCash</p>
-                        <p class="mt-1 text-sm text-gray-700"><span class="font-medium">Status:</span> <span class="text-green-600">Paid</span></p>
-                        <p class="mt-1 text-sm text-gray-700"><span class="font-medium">Transaction ID:</span> TXN-9045</p>
+                    <div class="p-4 rounded-lg bg-gray-50 border border-gray-100" id="modalPaymentInfo">
+                        <!-- populated by JS -->
                     </div>
                 </div>
-                <!-- Shipping Info -->
+                <!-- Shipping Status -->
                 <div>
-                    <h4 class="mb-2 text-sm font-semibold text-gray-800">Shipping Address</h4>
-                    <div class="p-4 rounded-lg bg-gray-50">
-                        <p class="text-sm text-gray-700">123 Rizal Street, Barangay Makati</p>
-                        <p class="mt-1 text-sm text-gray-700">Makati City, Metro Manila 1200</p>
+                    <h4 class="mb-2 text-sm font-semibold text-gray-800">Order Status</h4>
+                    <div class="p-4 rounded-lg bg-gray-50 border border-gray-100">
+                        <p class="text-sm text-gray-700"><span class="font-medium">Shipping:</span> <span id="modalShippingStatus">—</span></p>
+                        <p class="mt-1 text-sm text-gray-700"><span class="font-medium">Payment:</span> <span id="modalPaymentStatus">—</span></p>
                     </div>
                 </div>
-                <!-- Status Change -->
-                <div>
+                <!-- Update Status Form -->
+                <form method="post" asp-controller="SuperAdmin" asp-action="UpdateOrderStatus" id="modalUpdateForm">
+                    <input type="hidden" name="orderId" id="modalOrderId" value="" />
                     <label class="block mb-2 text-sm font-semibold text-gray-800">Update Order Status</label>
-                    <select class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        <option>Pending</option>
-                        <option selected>Processing</option>
-                        <option>Shipped</option>
-                        <option>Completed</option>
-                        <option>Cancelled</option>
-                    </select>
-                </div>
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="block mb-1 text-xs font-medium text-gray-600">Payment Status</label>
+                            <select name="paymentStatus" id="modalPaymentSelect" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="Pending">Pending</option>
+                                <option value="Paid">Paid</option>
+                                <option value="Failed">Failed</option>
+                                <option value="Refunded">Refunded</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block mb-1 text-xs font-medium text-gray-600">Shipping Status</label>
+                            <select name="shippingStatus" id="modalShippingSelect" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="Pending">Pending</option>
+                                <option value="Processing">Processing</option>
+                                <option value="Shipped">Shipped</option>
+                                <option value="Delivered">Delivered</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
             </div>
             <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
                 <button type="button" id="orderDetailCloseBtn" class="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition">Close</button>
-                <button type="button" class="px-4 py-2 text-sm font-semibold text-white rounded-lg bg-blue-600 hover:bg-blue-700 transition">Save Changes</button>
+                <button type="submit" form="modalUpdateForm" class="px-4 py-2 text-sm font-semibold text-white rounded-lg bg-blue-600 hover:bg-blue-700 transition">Save Changes</button>
             </div>
         </div>
     </div>
 </div>
 
 @section Scripts {
+<style>
+    .filter-tab.active { background-color: #2563eb; color: white; }
+    .filter-tab.active:hover { background-color: #1d4ed8; }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in { animation: fadeIn 0.3s ease; }
+</style>
 <script>
-function openOrderDetailModal() {
-    document.getElementById('orderDetailModal').classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
-}
-document.addEventListener('DOMContentLoaded', function() {
-    var modal = document.getElementById('orderDetailModal');
-    var closeBtn = document.getElementById('closeOrderDetailBtn');
-    var closeBtn2 = document.getElementById('orderDetailCloseBtn');
-    var backdrop = document.getElementById('orderDetailBackdrop');
+(function() {
+    var PAGE_SIZE = 10;
+    var currentFilter = 'all';
+    var currentPage = 1;
+    var searchText = '';
 
-    function closeModal() {
-        modal.classList.add('hidden');
-        document.body.style.overflow = '';
+    function getVisibleRows() {
+        var rows = Array.from(document.querySelectorAll('.order-row'));
+        return rows.filter(function(r) {
+            var shipping = r.getAttribute('data-shipping');
+            var filterMatch = currentFilter === 'all' || (shipping === currentFilter);
+            var searchMatch = !searchText || (r.getAttribute('data-search-text') || '').toLowerCase().indexOf(searchText.toLowerCase()) >= 0;
+            return filterMatch && searchMatch;
+        });
     }
 
-    closeBtn.addEventListener('click', closeModal);
-    closeBtn2.addEventListener('click', closeModal);
-    backdrop.addEventListener('click', closeModal);
-});
+    function renderPagination(visibleRows) {
+        var total = visibleRows.length;
+        var totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        currentPage = Math.min(currentPage, totalPages);
+        var start = (currentPage - 1) * PAGE_SIZE;
+        var end = Math.min(start + PAGE_SIZE, total);
+
+        document.getElementById('pageStart').textContent = total === 0 ? 0 : start + 1;
+        document.getElementById('pageEnd').textContent = end;
+        document.getElementById('totalCount').textContent = total;
+
+        visibleRows.forEach(function(r, i) {
+            r.style.display = (i >= start && i < end) ? '' : 'none';
+        });
+
+        var nav = document.getElementById('paginationNav');
+        nav.innerHTML = '';
+        if (totalPages <= 1) return;
+
+        var prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition pagination-btn';
+        prevBtn.textContent = 'Previous';
+        prevBtn.disabled = currentPage === 1;
+        prevBtn.onclick = function() { if (currentPage > 1) { currentPage--; renderPagination(getVisibleRows()); } };
+        nav.appendChild(prevBtn);
+
+        for (var p = 1; p <= totalPages; p++) {
+            var pageBtn = document.createElement('button');
+            pageBtn.type = 'button';
+            pageBtn.className = 'inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg pagination-btn ' + (p === currentPage ? 'text-white bg-blue-600' : 'text-gray-600 border border-gray-200 bg-white hover:bg-gray-50 transition');
+            pageBtn.textContent = p;
+            (function(page) { pageBtn.onclick = function() { currentPage = page; renderPagination(getVisibleRows()); }; })(p);
+            nav.appendChild(pageBtn);
+        }
+
+        var nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition pagination-btn';
+        nextBtn.textContent = 'Next';
+        nextBtn.disabled = currentPage === totalPages;
+        nextBtn.onclick = function() { if (currentPage < totalPages) { currentPage++; renderPagination(getVisibleRows()); } };
+        nav.appendChild(nextBtn);
+    }
+
+    function applyFilters() {
+        var visible = getVisibleRows();
+        currentPage = 1;
+        renderPagination(visible);
+    }
+
+    // Filter tabs
+    document.querySelectorAll('.filter-tab').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.filter-tab').forEach(function(b) {
+                b.classList.remove('active', 'text-white', 'bg-blue-600');
+                b.classList.add('text-gray-600');
+                if (b.getAttribute('data-filter') !== 'all') b.classList.add('hover:bg-gray-100');
+            });
+            currentFilter = this.getAttribute('data-filter') === 'all' ? 'all' : this.getAttribute('data-filter');
+            if (currentFilter === 'all') {
+                document.querySelector('.filter-tab[data-filter="all"]').classList.add('bg-blue-600', 'text-white');
+                document.querySelector('.filter-tab[data-filter="all"]').classList.remove('text-gray-600');
+            } else {
+                this.classList.add('bg-blue-600', 'text-white', 'active');
+                this.classList.remove('text-gray-600', 'hover:bg-gray-100');
+            }
+            applyFilters();
+        });
+    });
+
+    // Search
+    document.getElementById('searchInput').addEventListener('input', function() {
+        searchText = this.value.trim();
+        applyFilters();
+    });
+
+    // View Details modal
+    function openOrderDetailModal(row) {
+        var id = row.getAttribute('data-order-id');
+        var orderNum = row.getAttribute('data-order-number');
+        var customerName = row.getAttribute('data-customer-name');
+        var customerEmail = row.getAttribute('data-customer-email');
+        var totalAmount = row.getAttribute('data-total-amount');
+        var paymentStatus = row.getAttribute('data-payment-status');
+        var shippingStatus = row.getAttribute('data-shipping-status');
+        var itemsJson = row.getAttribute('data-items');
+        var paymentsJson = row.getAttribute('data-payments');
+
+        document.getElementById('modalOrderTitle').textContent = 'Order Details - ' + orderNum;
+        document.getElementById('modalOrderId').value = id;
+        document.getElementById('modalCustomerName').textContent = customerName;
+        document.getElementById('modalCustomerEmail').textContent = customerEmail;
+        document.getElementById('modalTotalAmount').textContent = '₱' + parseFloat(totalAmount).toLocaleString('en-PH', { minimumFractionDigits: 2 });
+        document.getElementById('modalPaymentStatus').textContent = paymentStatus;
+        document.getElementById('modalShippingStatus').textContent = shippingStatus;
+        document.getElementById('modalPaymentSelect').value = paymentStatus;
+        document.getElementById('modalShippingSelect').value = shippingStatus;
+
+        var itemsHtml = '';
+        try {
+            var items = JSON.parse(itemsJson || '[]');
+            items.forEach(function(it) {
+                itemsHtml += '<div class="flex justify-between px-4 py-3"><span class="text-sm text-gray-800">' + (it.BookTitle || '—') + ' x ' + (it.Quantity || 0) + '</span><span class="text-sm font-medium text-gray-900">₱' + parseFloat(it.Subtotal || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 }) + '</span></div>';
+            });
+        } catch (e) {}
+        document.getElementById('modalOrderItems').innerHTML = itemsHtml || '<div class="px-4 py-3 text-sm text-gray-500">No items</div>';
+
+        var paymentsHtml = '';
+        try {
+            var payments = JSON.parse(paymentsJson || '[]');
+            if (payments.length === 0) paymentsHtml = '<p class="text-sm text-gray-600">No payment records</p>';
+            else payments.forEach(function(p) {
+                paymentsHtml += '<p class="text-sm text-gray-700"><span class="font-medium">Method:</span> ' + (p.PaymentMethod || '—') + '</p>';
+                paymentsHtml += '<p class="mt-1 text-sm text-gray-700"><span class="font-medium">Status:</span> ' + (p.PaymentStatus || '—') + '</p>';
+                paymentsHtml += '<p class="mt-1 text-sm text-gray-700"><span class="font-medium">Amount:</span> ₱' + parseFloat(p.Amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 }) + '</p>';
+                if (p.TransactionId) paymentsHtml += '<p class="mt-1 text-sm text-gray-700"><span class="font-medium">Transaction ID:</span> ' + p.TransactionId + '</p>';
+            });
+        } catch (e) { paymentsHtml = '<p class="text-sm text-gray-600">No payment records</p>'; }
+        document.getElementById('modalPaymentInfo').innerHTML = paymentsHtml || '<p class="text-sm text-gray-600">No payment records</p>';
+
+        document.getElementById('orderDetailModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    document.querySelectorAll('.view-details-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var row = this.closest('.order-row');
+            if (row) openOrderDetailModal(row);
+        });
+    });
+
+    // Update Status dropdown toggle
+    document.querySelectorAll('.update-status-btn').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            var dd = this.nextElementSibling;
+            document.querySelectorAll('.update-status-dropdown').forEach(function(d) { if (d !== dd) d.classList.add('hidden'); });
+            dd.classList.toggle('hidden');
+        });
+    });
+    document.addEventListener('click', function() { document.querySelectorAll('.update-status-dropdown').forEach(function(d) { d.classList.add('hidden'); }); });
+
+    // Modal close
+    var modal = document.getElementById('orderDetailModal');
+    function closeModal() { modal.classList.add('hidden'); document.body.style.overflow = ''; }
+    document.getElementById('closeOrderDetailBtn').addEventListener('click', closeModal);
+    document.getElementById('orderDetailCloseBtn').addEventListener('click', closeModal);
+    document.getElementById('orderDetailBackdrop').addEventListener('click', closeModal);
+
+    // Toast auto-hide
+    var toast = document.getElementById('successToast');
+    if (toast) { setTimeout(function() { toast.remove(); }, 4000); }
+
+    // Init
+    document.querySelector('.filter-tab[data-filter="all"]').classList.add('bg-blue-600', 'text-white');
+    document.querySelector('.filter-tab[data-filter="all"]').classList.remove('text-gray-600');
+    applyFilters();
+})();
 </script>
 }

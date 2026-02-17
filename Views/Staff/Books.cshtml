@@ -1,9 +1,24 @@
+@using BookEase.Models
 @{
     ViewData["Title"] = "Book Management";
     Layout = "_StaffLayout";
+    var books = ViewBag.Books as List<Book> ?? new List<Book>();
+    var totalBooks = books.Count;
+    var inStock = books.Count(b => b.Stock > 10);
+    var lowStock = books.Count(b => b.Stock > 0 && b.Stock <= 10);
+    var outOfStock = books.Count(b => b.Stock == 0);
+    var bookMsg = TempData["BookMsg"] as string;
 }
 
-<button onclick="history.back()" class="inline-flex items-center mb-4 text-sm font-medium text-gray-500 hover:text-blue-600 transition"><svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>Back</button>
+<!-- Toast notification -->
+@if (!string.IsNullOrEmpty(bookMsg))
+{
+    <div id="bookToast" class="fixed top-4 right-4 z-50 flex items-center gap-3 px-5 py-3 bg-green-600 text-white rounded-lg shadow-lg text-sm font-medium animate-slide-in">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        @bookMsg
+    </div>
+}
+
 <div class="mb-8">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -13,162 +28,161 @@
     </div>
 </div>
 
-<!-- Search and Filter -->
-<div class="flex flex-col gap-4 mb-6 sm:flex-row sm:items-center sm:justify-between">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div class="relative">
-            <svg class="absolute left-3 top-1/2 w-5 h-5 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-            </svg>
-            <input type="text" placeholder="Search books..." class="w-full py-2 pl-10 pr-4 text-sm border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-book-blue focus:border-book-blue sm:w-64"/>
+<!-- Stats Row -->
+<div class="grid grid-cols-1 gap-5 mb-8 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            </div>
         </div>
-        <select class="px-4 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-book-blue focus:border-book-blue">
-            <option>All Categories</option>
-            <option>Fiction</option>
-            <option>Non-Fiction</option>
-            <option>Children</option>
-            <option>Academic</option>
-            <option>Reference</option>
-        </select>
+        <p class="text-2xl font-bold text-gray-900">@totalBooks</p>
+        <p class="text-xs font-medium text-gray-500">Total Books</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-50">
+                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-green-600">@inStock</p>
+        <p class="text-xs font-medium text-gray-500">In Stock</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-50">
+                <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-amber-600">@lowStock</p>
+        <p class="text-xs font-medium text-gray-500">Low Stock</p>
+    </div>
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50">
+                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-red-600">@outOfStock</p>
+        <p class="text-xs font-medium text-gray-500">Out of Stock</p>
     </div>
 </div>
 
-<!-- Books Table -->
-<div class="overflow-hidden bg-white border border-gray-200 rounded-lg shadow-sm">
+<!-- Book Table -->
+<div class="overflow-hidden bg-white border border-gray-100 rounded-xl shadow-sm">
     <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
+        <table class="min-w-full divide-y divide-gray-200" id="staffBooksTable">
             <thead class="bg-gray-50">
                 <tr>
-                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Title</th>
-                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Author</th>
-                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Category</th>
-                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Price (₱)</th>
-                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Stock</th>
-                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Status</th>
-                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-right text-gray-500 uppercase">Actions</th>
+                    <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">ID</th>
+                    <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Title</th>
+                    <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Author</th>
+                    <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">ISBN</th>
+                    <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Price</th>
+                    <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Stock</th>
+                    <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Status</th>
+                    <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase text-right">Actions</th>
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="flex items-center">
-                            <div class="flex-shrink-0 w-10 h-10 rounded bg-gray-200 flex items-center justify-center text-gray-400 text-xs">IMG</div>
-                            <div class="ml-4"><div class="text-sm font-medium text-gray-900">Noli Me Tangere</div></div>
-                        </div>
-                    </td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">José Rizal</td>
-                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">Fiction</span></td>
-                    <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">₱350.00</td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">124</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Active</span></td>
-                    <td class="px-6 py-4 text-right whitespace-nowrap">
-                        <div class="flex justify-end space-x-2">
-                            <button onclick="openEditModal('Update Stock - Noli Me Tangere', [{label:'Current Stock',value:'124',type:'number'},{label:'New Stock Quantity',value:'',type:'number'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 bg-white rounded-lg hover:bg-blue-50 transition">Update Stock</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="flex items-center">
-                            <div class="flex-shrink-0 w-10 h-10 rounded bg-gray-200 flex items-center justify-center text-gray-400 text-xs">IMG</div>
-                            <div class="ml-4"><div class="text-sm font-medium text-gray-900">El Filibusterismo</div></div>
-                        </div>
-                    </td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">José Rizal</td>
-                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">Fiction</span></td>
-                    <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">₱380.00</td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">89</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Active</span></td>
-                    <td class="px-6 py-4 text-right whitespace-nowrap">
-                        <div class="flex justify-end space-x-2">
-                            <button onclick="openEditModal('Update Stock - El Filibusterismo', [{label:'Current Stock',value:'89',type:'number'},{label:'New Stock Quantity',value:'',type:'number'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 bg-white rounded-lg hover:bg-blue-50 transition">Update Stock</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="flex items-center">
-                            <div class="flex-shrink-0 w-10 h-10 rounded bg-gray-200 flex items-center justify-center text-gray-400 text-xs">IMG</div>
-                            <div class="ml-4"><div class="text-sm font-medium text-gray-900">Florante at Laura</div></div>
-                        </div>
-                    </td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Francisco Balagtas</td>
-                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">Fiction</span></td>
-                    <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">₱295.00</td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">156</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Active</span></td>
-                    <td class="px-6 py-4 text-right whitespace-nowrap">
-                        <div class="flex justify-end space-x-2">
-                            <button onclick="openEditModal('Update Stock - Florante at Laura', [{label:'Current Stock',value:'156',type:'number'},{label:'New Stock Quantity',value:'',type:'number'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 bg-white rounded-lg hover:bg-blue-50 transition">Update Stock</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="flex items-center">
-                            <div class="flex-shrink-0 w-10 h-10 rounded bg-gray-200 flex items-center justify-center text-gray-400 text-xs">IMG</div>
-                            <div class="ml-4"><div class="text-sm font-medium text-gray-900">The Little Prince</div></div>
-                        </div>
-                    </td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Antoine de Saint-Exupéry</td>
-                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Children</span></td>
-                    <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">₱295.00</td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">203</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Active</span></td>
-                    <td class="px-6 py-4 text-right whitespace-nowrap">
-                        <div class="flex justify-end space-x-2">
-                            <button onclick="openEditModal('Update Stock - The Little Prince', [{label:'Current Stock',value:'203',type:'number'},{label:'New Stock Quantity',value:'',type:'number'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 bg-white rounded-lg hover:bg-blue-50 transition">Update Stock</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="flex items-center">
-                            <div class="flex-shrink-0 w-10 h-10 rounded bg-gray-200 flex items-center justify-center text-gray-400 text-xs">IMG</div>
-                            <div class="ml-4"><div class="text-sm font-medium text-gray-900">To Kill a Mockingbird</div></div>
-                        </div>
-                    </td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Harper Lee</td>
-                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">Fiction</span></td>
-                    <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">₱425.00</td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">78</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Active</span></td>
-                    <td class="px-6 py-4 text-right whitespace-nowrap">
-                        <div class="flex justify-end space-x-2">
-                            <button onclick="openEditModal('Update Stock - To Kill a Mockingbird', [{label:'Current Stock',value:'78',type:'number'},{label:'New Stock Quantity',value:'',type:'number'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 bg-white rounded-lg hover:bg-blue-50 transition">Update Stock</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="flex items-center">
-                            <div class="flex-shrink-0 w-10 h-10 rounded bg-gray-200 flex items-center justify-center text-gray-400 text-xs">IMG</div>
-                            <div class="ml-4"><div class="text-sm font-medium text-gray-900">Think and Grow Rich</div></div>
-                        </div>
-                    </td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Napoleon Hill</td>
-                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">Non-Fiction</span></td>
-                    <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">₱425.00</td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">112</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">Inactive</span></td>
-                    <td class="px-6 py-4 text-right whitespace-nowrap">
-                        <div class="flex justify-end space-x-2">
-                            <button onclick="openEditModal('Update Stock - Think and Grow Rich', [{label:'Current Stock',value:'112',type:'number'},{label:'New Stock Quantity',value:'',type:'number'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 bg-white rounded-lg hover:bg-blue-50 transition">Update Stock</button>
-                        </div>
-                    </td>
-                </tr>
+                @if (books.Count == 0)
+                {
+                    <tr>
+                        <td colspan="8" class="px-6 py-12 text-center text-gray-400">
+                            <p class="text-sm">No books in the catalog.</p>
+                        </td>
+                    </tr>
+                }
+                @foreach (var book in books)
+                {
+                    var statusText = book.Stock == 0 ? "Out of Stock" : (book.Stock <= 10 ? "Low Stock" : "Available");
+                    var statusClass = book.Stock == 0 ? "text-red-700 bg-red-100" : (book.Stock <= 10 ? "text-amber-700 bg-amber-100" : "text-green-700 bg-green-100");
+                    var stockClass = book.Stock <= 10 ? "text-red-600 font-semibold" : "text-gray-900";
+                    <tr class="hover:bg-gray-50 sbook-row">
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">BK-@book.Id.ToString("D3")</td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900">@book.Title</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">@book.Author</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap font-mono">@(string.IsNullOrEmpty(book.ISBN) ? "N/A" : book.ISBN)</td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">₱@book.Price.ToString("N2")</td>
+                        <td class="px-6 py-4 text-sm whitespace-nowrap"><span class="@stockClass">@book.Stock</span></td>
+                        <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold @statusClass rounded-full">@statusText</span></td>
+                        <td class="px-6 py-4 text-right whitespace-nowrap">
+                            <button onclick="openStockModal(@book.Id, '@book.Title.Replace("'", "\\'").Replace("\"", "&quot;")', @book.Stock)" class="px-2.5 py-1 text-xs font-medium text-amber-600 bg-amber-50 rounded hover:bg-amber-100 transition">Update Stock</button>
+                        </td>
+                    </tr>
+                }
             </tbody>
         </table>
     </div>
+</div>
 
-    <!-- Pagination -->
-    <div class="flex items-center justify-between px-6 py-4 border-t border-gray-200">
-        <p class="text-sm text-gray-600">Showing <span class="font-medium">1</span> to <span class="font-medium">6</span> of <span class="font-medium">47</span> results</p>
-        <nav class="flex space-x-2">
-            <a href="#" class="inline-flex items-center px-3 py-1 text-sm font-medium text-gray-600 border border-gray-300 rounded-lg bg-white hover:bg-gray-50">Previous</a>
-            <a href="#" class="inline-flex items-center px-3 py-1 text-sm font-medium text-white rounded-lg bg-book-blue">1</a>
-            <a href="#" class="inline-flex items-center px-3 py-1 text-sm font-medium text-gray-600 border border-gray-300 rounded-lg bg-white hover:bg-gray-50">2</a>
-            <a href="#" class="inline-flex items-center px-3 py-1 text-sm font-medium text-gray-600 border border-gray-300 rounded-lg bg-white hover:bg-gray-50">Next</a>
-        </nav>
+<!-- Pagination -->
+<div class="flex items-center justify-between mt-6">
+    <p class="text-sm text-gray-500" id="sbPageInfo"></p>
+    <div class="flex items-center gap-1" id="sbPageBtns"></div>
+</div>
+
+<!-- Update Stock Modal -->
+<div id="stockModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="fixed inset-0 bg-black/50" onclick="closeStockModal()"></div>
+    <div class="relative z-10 flex min-h-screen items-center justify-center p-4">
+        <div class="relative w-full max-w-sm p-6 mx-4 bg-white shadow-2xl rounded-xl">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-lg font-bold text-gray-900">Update Stock</h3>
+                <button type="button" onclick="closeStockModal()" class="p-1 text-gray-400 transition hover:text-gray-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <p id="stockBookTitle" class="text-sm text-gray-500 mb-4"></p>
+            <form method="post" asp-controller="Staff" asp-action="UpdateBookStock" class="space-y-4">
+                <input type="hidden" name="bookId" id="stockBookId" />
+                <div>
+                    <label class="block mb-1.5 text-sm font-medium text-gray-700">New Stock Quantity</label>
+                    <input type="number" name="stock" id="stockInput" required min="0" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeStockModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</button>
+                    <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-amber-600 rounded-lg hover:bg-amber-700 transition">Update Stock</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
+
+<style>
+    @@keyframes slide-in { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .animate-slide-in { animation: slide-in 0.3s ease-out; }
+</style>
+<script>
+    function openStockModal(id, title, currentStock) {
+        document.getElementById('stockBookId').value = id;
+        document.getElementById('stockBookTitle').textContent = 'Update stock for "' + title + '"';
+        document.getElementById('stockInput').value = currentStock;
+        document.getElementById('stockModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeStockModal() { document.getElementById('stockModal').classList.add('hidden'); document.body.style.overflow = ''; }
+
+    var toast = document.getElementById('bookToast');
+    if (toast) { setTimeout(function() { toast.style.transition = 'opacity 0.5s'; toast.style.opacity = '0'; setTimeout(function() { toast.remove(); }, 500); }, 4000); }
+
+    (function() {
+        var perPage = 10;
+        var rows = document.querySelectorAll('#staffBooksTable tbody .sbook-row');
+        var total = rows.length;
+        var totalPages = Math.ceil(total / perPage) || 1;
+        var current = 1;
+        function render() {
+            rows.forEach(function(r, i) { r.style.display = (i >= (current - 1) * perPage && i < current * perPage) ? '' : 'none'; });
+            var start = total === 0 ? 0 : (current - 1) * perPage + 1;
+            var end = Math.min(current * perPage, total);
+            document.getElementById('sbPageInfo').textContent = 'Showing ' + start + ' to ' + end + ' of ' + total + ' books';
+            var btns = '<button onclick="sbGoPage(' + (current - 1) + ')" ' + (current === 1 ? 'disabled' : '') + ' class="px-3 py-1.5 text-sm font-medium ' + (current === 1 ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">Previous</button>';
+            for (var p = 1; p <= totalPages; p++) { btns += '<button onclick="sbGoPage(' + p + ')" class="px-3 py-1.5 text-sm font-medium ' + (p === current ? 'text-white bg-blue-600' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">' + p + '</button>'; }
+            btns += '<button onclick="sbGoPage(' + (current + 1) + ')" ' + (current === totalPages ? 'disabled' : '') + ' class="px-3 py-1.5 text-sm font-medium ' + (current === totalPages ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">Next</button>';
+            document.getElementById('sbPageBtns').innerHTML = btns;
+        }
+        window.sbGoPage = function(p) { if (p >= 1 && p <= totalPages) { current = p; render(); } };
+        render();
+    })();
+</script>

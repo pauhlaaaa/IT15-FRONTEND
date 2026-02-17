@@ -1,93 +1,127 @@
+@using BookEase.Models
 @{
     ViewData["Title"] = "Checkout";
+    ViewData["HideFooter"] = true;
     var isLoggedIn = ViewData["IsLoggedIn"] is true;
     var userEmail = Context.Session.GetString("UserEmail") ?? "";
-    var userName = !string.IsNullOrEmpty(userEmail) && userEmail.Contains("@") ? userEmail.Split('@')[0].Replace(".", " ") : "";
-    // Capitalize each word
-    if (!string.IsNullOrEmpty(userName))
+    if (string.IsNullOrEmpty(userEmail))
+        userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "";
+    var userName = Context.Session.GetString("ProfileName") ?? "";
+    if (string.IsNullOrEmpty(userName))
+        userName = Context.Session.GetString("UserFullName") ?? "";
+    if (string.IsNullOrEmpty(userName))
+        userName = User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value ?? "";
+    if (string.IsNullOrEmpty(userName) && !string.IsNullOrEmpty(userEmail) && userEmail.Contains("@"))
     {
-        userName = string.Join(" ", userName.Split(' ').Select(w => w.Length > 0 ? char.ToUpper(w[0]) + w.Substring(1) : w));
+        userName = string.Join(" ", userEmail.Split('@')[0].Replace(".", " ").Split(' ')
+            .Select(w => w.Length > 0 ? char.ToUpper(w[0]) + w.Substring(1) : w));
     }
+
+    var cartItems = ViewBag.CartItems as List<CartItem> ?? new List<CartItem>();
+    var subtotal = cartItems.Sum(i => i.Price * i.Quantity);
+    var shippingFee = 50.00m;
+    var taxRate = 0.12m;
+    var taxAmount = subtotal * taxRate;
+    var totalAmount = subtotal + shippingFee + taxAmount;
+    var itemCount = cartItems.Sum(i => i.Quantity);
 }
 
-<div class="min-h-screen bg-gray-50 font-inter text-[13px]">
+<div class="min-h-screen bg-gray-50 font-poppins text-[13px]">
     <div class="px-4 py-8 mx-auto max-w-7xl">
         <!-- Back Button -->
         <a href="javascript:history.back()" class="inline-flex items-center text-[13px] text-gray-600 hover:text-blue-600 mb-4 transition">
             <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-            Back
+            Back to Cart
         </a>
         <!-- Page Header -->
-        <h1 class="mb-8 text-2xl font-bold text-gray-800">Checkout</h1>
+        <h1 class="mb-2 text-2xl font-bold text-gray-800">Checkout</h1>
+        <p class="text-gray-500 mb-8">@itemCount item@(itemCount == 1 ? "" : "s") &middot; Review your order and complete payment</p>
 
         <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
             <!-- Left Column (2/3) -->
             <div class="space-y-6 lg:col-span-2">
                 <!-- Step 1 - Delivery Information -->
                 <div class="p-6 bg-white border border-gray-100 shadow-sm rounded-xl">
-                    <h2 class="mb-4 text-lg font-bold text-gray-800">Delivery Information</h2>
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="flex items-center justify-center w-7 h-7 bg-blue-600 text-white rounded-full text-[12px] font-bold">1</span>
+                        <h2 class="text-lg font-bold text-gray-800">Delivery Information</h2>
+                    </div>
                     <div class="space-y-4" id="deliveryForm">
                         <div>
                             <label class="block mb-1 font-medium text-gray-700">Full Name <span class="text-red-500">*</span></label>
-                            <input type="text" id="checkoutName" value="@(isLoggedIn ? userName : "")" required class="checkout-field w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Enter your full name" />
+                            <input type="text" id="checkoutName" value="@userName" required class="checkout-field w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Enter your full name" />
                             <p class="field-error hidden mt-1 text-[11px] text-red-500">Full name is required</p>
                         </div>
                         <div>
                             <label class="block mb-1 font-medium text-gray-700">Email <span class="text-red-500">*</span></label>
-                            <input type="email" id="checkoutEmail" value="@(isLoggedIn ? userEmail : "")" required class="checkout-field w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none @(isLoggedIn ? "bg-gray-50 text-gray-500" : "")" placeholder="Enter your email" @(isLoggedIn ? "readonly" : "") />
+                            <input type="email" id="checkoutEmail" value="@userEmail" required class="checkout-field w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none @(isLoggedIn && !string.IsNullOrEmpty(userEmail) ? "bg-gray-50 text-gray-500" : "")" placeholder="Enter your email" @(isLoggedIn && !string.IsNullOrEmpty(userEmail) ? "readonly" : "") />
                             <p class="field-error hidden mt-1 text-[11px] text-red-500">Valid email is required</p>
                         </div>
                         <div>
                             <label class="block mb-1 font-medium text-gray-700">Address <span class="text-red-500">*</span></label>
-                            <textarea rows="3" id="checkoutAddress" required class="checkout-field w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none" placeholder="Enter your delivery address">@(isLoggedIn ? "123 Main Street, Barangay San Antonio" : "")</textarea>
+                            <textarea rows="3" id="checkoutAddress" required class="checkout-field w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none" placeholder="Enter your delivery address"></textarea>
                             <p class="field-error hidden mt-1 text-[11px] text-red-500">Delivery address is required</p>
                         </div>
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>
                                 <label class="block mb-1 font-medium text-gray-700">City <span class="text-red-500">*</span></label>
-                                <input type="text" id="checkoutCity" value="@(isLoggedIn ? "Manila" : "")" required class="checkout-field w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="City" />
+                                <input type="text" id="checkoutCity" required class="checkout-field w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="City" />
                                 <p class="field-error hidden mt-1 text-[11px] text-red-500">City is required</p>
                             </div>
                             <div>
                                 <label class="block mb-1 font-medium text-gray-700">Postal Code <span class="text-red-500">*</span></label>
-                                <input type="text" id="checkoutPostal" value="@(isLoggedIn ? "1000" : "")" required class="checkout-field w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Postal code" />
+                                <input type="text" id="checkoutPostal" required class="checkout-field w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Postal code" />
                                 <p class="field-error hidden mt-1 text-[11px] text-red-500">Postal code is required</p>
                             </div>
                         </div>
                         <div>
                             <label class="block mb-1 font-medium text-gray-700">Phone Number <span class="text-red-500">*</span></label>
-                            <input type="tel" id="checkoutPhone" value="@(isLoggedIn ? "+63 912 345 6789" : "")" required class="checkout-field w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Enter your phone number" />
+                            <input type="tel" id="checkoutPhone" required class="checkout-field w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Enter your phone number" />
                             <p class="field-error hidden mt-1 text-[11px] text-red-500">Phone number is required</p>
                         </div>
                     </div>
                 </div>
 
-                <!-- Step 2 - Order Summary -->
+                <!-- Step 2 - Order Summary (dynamic from cart) -->
                 <div class="p-6 bg-white border border-gray-100 shadow-sm rounded-xl">
-                    <h2 class="mb-4 text-lg font-bold text-gray-800">Order Summary</h2>
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="flex items-center justify-center w-7 h-7 bg-blue-600 text-white rounded-full text-[12px] font-bold">2</span>
+                        <h2 class="text-lg font-bold text-gray-800">Order Summary</h2>
+                    </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-[13px]">
                             <thead>
                                 <tr class="border-b border-gray-200">
-                                    <th class="py-3 font-semibold text-left text-gray-700">Book Title</th>
+                                    <th class="py-3 font-semibold text-left text-gray-700">Item</th>
                                     <th class="py-3 font-semibold text-center text-gray-700">Qty</th>
                                     <th class="py-3 font-semibold text-right text-gray-700">Price</th>
                                     <th class="py-3 font-semibold text-right text-gray-700">Subtotal</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr class="border-b border-gray-100">
-                                    <td class="py-3 text-gray-800">Noli Me Tangere</td>
-                                    <td class="py-3 text-center">1</td>
-                                    <td class="py-3 text-right">₱299.00</td>
-                                    <td class="py-3 font-medium text-right">₱299.00</td>
-                                </tr>
-                                <tr class="border-b border-gray-100">
-                                    <td class="py-3 text-gray-800">The Little Prince</td>
-                                    <td class="py-3 text-center">2</td>
-                                    <td class="py-3 text-right">₱450.00</td>
-                                    <td class="py-3 font-medium text-right">₱900.00</td>
-                                </tr>
+                                @foreach (var item in cartItems)
+                                {
+                                    <tr class="border-b border-gray-100">
+                                        <td class="py-3">
+                                            <div class="flex items-center gap-3">
+                                                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                                {
+                                                    <img src="@item.ImageUrl" alt="@item.Title" class="w-10 h-10 rounded object-cover flex-shrink-0" />
+                                                }
+                                                else
+                                                {
+                                                    <div class="w-10 h-10 rounded bg-gray-100 flex items-center justify-center flex-shrink-0">
+                                                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                                    </div>
+                                                }
+                                                <span class="text-gray-800 font-medium">@item.Title</span>
+                                            </div>
+                                        </td>
+                                        <td class="py-3 text-center">@item.Quantity</td>
+                                        <td class="py-3 text-right">₱@item.Price.ToString("N2")</td>
+                                        <td class="py-3 font-medium text-right">₱@((item.Price * item.Quantity).ToString("N2"))</td>
+                                    </tr>
+                                }
                             </tbody>
                         </table>
                     </div>
@@ -95,7 +129,10 @@
 
                 <!-- Step 3 - Payment Method -->
                 <div class="p-6 bg-white border border-gray-100 shadow-sm rounded-xl">
-                    <h2 class="mb-4 text-lg font-bold text-gray-800">Payment Method</h2>
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="flex items-center justify-center w-7 h-7 bg-blue-600 text-white rounded-full text-[12px] font-bold">3</span>
+                        <h2 class="text-lg font-bold text-gray-800">Payment Method</h2>
+                    </div>
                     <label class="flex items-center p-4 border-2 border-blue-600 cursor-pointer bg-blue-50 rounded-xl">
                         <input type="radio" name="payment" value="paymongo" class="sr-only" checked />
                         <span class="flex items-center justify-center w-12 h-12 mr-4 bg-blue-100 rounded-xl">
@@ -103,11 +140,17 @@
                         </span>
                         <div>
                             <span class="block font-semibold text-gray-900">PayMongo</span>
-                            <span class="text-[12px] text-gray-500">Secure online payment - Cards, E-wallets, and more</span>
+                            <span class="text-[12px] text-gray-500">Secure online payment &mdash; Cards, GCash, Maya</span>
                         </div>
                         <svg class="flex-shrink-0 w-5 h-5 ml-auto text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                     </label>
-                    <p class="mt-3 text-[11px] text-gray-500">You will be redirected to PayMongo's secure checkout to complete your payment.</p>
+                    <div class="flex items-center gap-3 mt-3 px-1">
+                        <span class="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded text-[11px] text-gray-600">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                            Secure
+                        </span>
+                        <span class="text-[11px] text-gray-500">You'll be redirected to PayMongo to choose your payment method and enter details.</span>
+                    </div>
                 </div>
             </div>
 
@@ -117,46 +160,43 @@
                     <h2 class="mb-4 text-lg font-bold text-gray-800">Order Total</h2>
                     <div class="space-y-3 text-[13px]">
                         <div class="flex justify-between text-gray-600">
-                            <span>Subtotal</span>
-                            <span>₱1,199.00</span>
+                            <span>Subtotal (@itemCount items)</span>
+                            <span>₱@subtotal.ToString("N2")</span>
                         </div>
                         <div class="flex justify-between text-gray-600">
                             <span>Shipping</span>
-                            <span>₱50.00</span>
+                            <span>₱@shippingFee.ToString("N2")</span>
                         </div>
                         <div class="flex justify-between text-gray-600">
                             <span>Tax (12%)</span>
-                            <span>₱143.88</span>
+                            <span>₱@taxAmount.ToString("N2")</span>
                         </div>
                         <div class="pt-4 mt-4 border-t border-gray-200">
                             <div class="flex items-center justify-between">
                                 <span class="font-bold text-gray-800">Total</span>
-                                <span class="text-xl font-bold text-blue-600">₱1,392.88</span>
+                                <span class="text-xl font-bold text-blue-600">₱@totalAmount.ToString("N2")</span>
                             </div>
                         </div>
                     </div>
-                    <!-- Validation error banner (hidden by default) -->
+
+                    <!-- Validation error banner -->
                     <div id="checkoutErrorBanner" class="hidden flex items-center gap-2 p-3 mt-4 border rounded-lg bg-red-50 border-red-200">
                         <svg class="flex-shrink-0 w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <p class="text-[11px] text-red-700 font-medium">Please fill in all required delivery fields before placing your order.</p>
+                        <p id="checkoutErrorMsg" class="text-[11px] text-red-700 font-medium">Please fill in all required delivery fields before placing your order.</p>
                     </div>
 
-                    @if (ViewData["IsLoggedIn"] is true)
-                    {
-                        <button type="button" id="placeOrderBtn" onclick="validateAndPlaceOrder('/Customer/OrderConfirmation')" class="mt-4 block w-full py-3.5 text-center font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition cursor-pointer">
-                            Place Order
-                        </button>
-                    }
-                    else
-                    {
-                        <button type="button" id="placeOrderBtnGuest" onclick="validateAndPlaceOrder('/Account/Login?returnUrl=/Customer/Checkout')" class="mt-4 block w-full py-3.5 text-center font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition cursor-pointer">
-                            Place Order
-                        </button>
-                        <div class="flex items-center gap-2 p-3 mt-3 border rounded-lg bg-amber-50 border-amber-200">
-                            <svg class="flex-shrink-0 w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <p class="text-[11px] text-amber-700">You need to <a href="/Account/Login?returnUrl=/Customer/Checkout" class="font-semibold underline">sign in</a> or <a href="/Account/Login?returnUrl=/Customer/Checkout" class="font-semibold underline">create an account</a> to place your order.</p>
+                    <!-- Loading spinner (hidden by default) -->
+                    <div id="checkoutLoading" class="hidden mt-4">
+                        <div class="flex items-center justify-center gap-2 p-3 border rounded-lg bg-blue-50 border-blue-200">
+                            <svg class="w-4 h-4 text-blue-600 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                            <span class="text-[12px] text-blue-700 font-medium">Creating payment session...</span>
                         </div>
-                    }
+                    </div>
+
+                    <button type="button" id="placeOrderBtn" onclick="validateAndPay()" class="mt-4 block w-full py-3.5 text-center font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition cursor-pointer">
+                        Pay ₱@totalAmount.ToString("N2") with PayMongo
+                    </button>
+
                     <p class="mt-3 text-[11px] text-gray-500 text-center">
                         By placing your order, you agree to our Terms of Service
                     </p>
@@ -168,10 +208,13 @@
 
 @section Scripts {
 <script>
-function validateAndPlaceOrder(redirectUrl) {
+function validateAndPay() {
     var fields = document.querySelectorAll('#deliveryForm .checkout-field');
     var allValid = true;
     var errorBanner = document.getElementById('checkoutErrorBanner');
+    var errorMsg = document.getElementById('checkoutErrorMsg');
+    var loadingEl = document.getElementById('checkoutLoading');
+    var placeBtn = document.getElementById('placeOrderBtn');
 
     // Reset all errors
     fields.forEach(function(field) {
@@ -180,8 +223,9 @@ function validateAndPlaceOrder(redirectUrl) {
         field.classList.add('border-gray-200');
         if (errorEl) errorEl.classList.add('hidden');
     });
+    errorBanner.classList.add('hidden');
 
-    // Validate each field
+    // Validate each required field
     fields.forEach(function(field) {
         var value = field.value.trim();
         var errorEl = field.parentElement.querySelector('.field-error');
@@ -193,7 +237,6 @@ function validateAndPlaceOrder(redirectUrl) {
             if (errorEl) errorEl.classList.remove('hidden');
         }
 
-        // Email validation
         if (field.type === 'email' && value) {
             var emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
             if (!emailRegex.test(value)) {
@@ -209,8 +252,8 @@ function validateAndPlaceOrder(redirectUrl) {
     });
 
     if (!allValid) {
+        errorMsg.textContent = 'Please fill in all required delivery fields before placing your order.';
         errorBanner.classList.remove('hidden');
-        // Scroll to the first error
         var firstError = document.querySelector('#deliveryForm .border-red-500');
         if (firstError) {
             firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -219,12 +262,32 @@ function validateAndPlaceOrder(redirectUrl) {
         return;
     }
 
-    // All valid - hide error banner and proceed
-    errorBanner.classList.add('hidden');
-    window.location.href = redirectUrl;
+    // All valid — save delivery info to session then redirect to Cart/Checkout for PayMongo
+    placeBtn.disabled = true;
+    placeBtn.classList.add('opacity-50', 'cursor-not-allowed');
+    placeBtn.textContent = 'Redirecting to PayMongo...';
+    loadingEl.classList.remove('hidden');
+
+    // Save delivery info via API, then redirect to PayMongo
+    fetch('/Cart/SaveDeliveryInfo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            name: document.getElementById('checkoutName').value.trim(),
+            email: document.getElementById('checkoutEmail').value.trim(),
+            address: document.getElementById('checkoutAddress').value.trim(),
+            city: document.getElementById('checkoutCity').value.trim(),
+            postalCode: document.getElementById('checkoutPostal').value.trim(),
+            phone: document.getElementById('checkoutPhone').value.trim()
+        })
+    }).then(function() {
+        window.location.href = '/Cart/Checkout';
+    }).catch(function() {
+        window.location.href = '/Cart/Checkout';
+    });
 }
 
-// Clear error styling when user starts typing
+// Clear error styling on input
 document.querySelectorAll('#deliveryForm .checkout-field').forEach(function(field) {
     field.addEventListener('input', function() {
         this.classList.remove('border-red-500', 'ring-2', 'ring-red-200');

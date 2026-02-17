@@ -1,32 +1,59 @@
 @{
     Layout = "_AdminLayout";
     ViewData["Title"] = "Reports";
+
+    var dailyRevenue = (decimal)(ViewBag.DailyRevenue ?? 0m);
+    var monthlyRevenue = (decimal)(ViewBag.MonthlyRevenue ?? 0m);
+    var yearlyRevenue = (decimal)(ViewBag.YearlyRevenue ?? 0m);
+
+    var dailyTop = ViewBag.DailyTopBooks as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+    var monthlyTop = ViewBag.MonthlyTopBooks as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+    var yearlyTop = ViewBag.YearlyTopBooks as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+
+    var totalOrders = (int)(ViewBag.TotalOrderCount ?? 0);
+    var completedOrders = (int)(ViewBag.CompletedOrders ?? 0);
+    var cancelledOrders = (int)(ViewBag.CancelledOrders ?? 0);
+    var processingOrders = (int)(ViewBag.ProcessingOrders ?? 0);
+    var orderTotal = totalOrders > 0 ? totalOrders : 1;
+
+    var paidTotal = (decimal)(ViewBag.PaidTotal ?? 0m);
+    var pendingTotal = (decimal)(ViewBag.PendingTotal ?? 0m);
+    var refundTotal = (decimal)(ViewBag.RefundTotal ?? 0m);
+    var paymentGrandTotal = paidTotal + pendingTotal + refundTotal;
+    var paidPct = paymentGrandTotal > 0 ? (int)(paidTotal / paymentGrandTotal * 100) : 0;
+    var pendingPct = paymentGrandTotal > 0 ? (int)(pendingTotal / paymentGrandTotal * 100) : 0;
+
+    var newCustomers = (int)(ViewBag.NewCustomersMonth ?? 0);
+    var activeCustomers = (int)(ViewBag.ActiveCustomers ?? 0);
+    var inactiveCustomers = (int)(ViewBag.InactiveCustomers ?? 0);
+    var custTotal = activeCustomers + inactiveCustomers + newCustomers;
+    var custMax = new[] { newCustomers, activeCustomers, inactiveCustomers }.Max();
+    custMax = custMax > 0 ? custMax : 1;
+
+    var openTickets = (int)(ViewBag.OpenTickets ?? 0);
+    var inProgressTickets = (int)(ViewBag.InProgressTickets ?? 0);
+    var resolvedTickets = (int)(ViewBag.ResolvedTickets ?? 0);
+    var ticketTotal = openTickets + inProgressTickets + resolvedTickets;
+    ticketTotal = ticketTotal > 0 ? ticketTotal : 1;
 }
 
-<div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-800">Reports & Analytics</h1>
-    <p class="mt-1 text-gray-500">Operational reports for your bookstore</p>
-</div>
-
-<!-- Export Bar -->
-<div class="flex flex-wrap items-center gap-4 p-4 mb-6 bg-white border border-gray-100 rounded-xl shadow-sm">
-    <div class="flex items-center gap-3">
-        <label class="text-sm font-medium text-gray-700">From</label>
-        <input type="date" class="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" value="2026-01-01" />
+<div class="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-900">Reports & Analytics</h1>
+        <p class="mt-1 text-[13px] text-gray-500">Operational reports for your bookstore</p>
     </div>
     <div class="flex items-center gap-3">
-        <label class="text-sm font-medium text-gray-700">To</label>
-        <input type="date" class="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" value="2026-02-14" />
-    </div>
-    <div class="flex items-center gap-2 ml-auto">
-        <button type="button" class="inline-flex items-center px-4 py-2 text-sm font-semibold text-white transition rounded-lg bg-red-600 hover:bg-red-700">
+        <a href="@Url.Action("ExportOrdersExcel", "Admin")"
+           class="inline-flex items-center px-4 py-2.5 text-[13px] font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition shrink-0">
+            <svg class="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            Export Excel
+        </a>
+        <a href="@Url.Action("ExportOrdersPdf", "Admin")"
+           class="inline-flex items-center px-5 py-2.5 text-[13px] font-semibold text-white rounded-lg hover:opacity-90 transition shrink-0"
+           style="background-color: #2D60FF; border-radius: 8px;">
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-            Export as PDF
-        </button>
-        <button type="button" class="inline-flex items-center px-4 py-2 text-sm font-semibold text-white transition rounded-lg bg-green-600 hover:bg-green-700">
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-            Export as Excel
-        </button>
+            Generate Monthly Report
+        </a>
     </div>
 </div>
 
@@ -36,46 +63,80 @@
     <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
         <h2 class="mb-4 text-lg font-bold text-gray-800">Sales Report</h2>
         <div class="flex gap-2 mb-4">
-            <button type="button" class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg">Daily</button>
-            <button type="button" class="px-3 py-1.5 text-sm font-medium text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200">Monthly</button>
-            <button type="button" class="px-3 py-1.5 text-sm font-medium text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200">Yearly</button>
+            <button type="button" onclick="switchSalesTab('daily')" id="btn-daily"
+                    class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg sales-tab-btn">Daily</button>
+            <button type="button" onclick="switchSalesTab('monthly')" id="btn-monthly"
+                    class="px-3 py-1.5 text-sm font-medium text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 sales-tab-btn">Monthly</button>
+            <button type="button" onclick="switchSalesTab('yearly')" id="btn-yearly"
+                    class="px-3 py-1.5 text-sm font-medium text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 sales-tab-btn">Yearly</button>
         </div>
-        <p class="mb-4 text-2xl font-bold text-gray-900">Total Revenue: ₱248,574</p>
-        <div class="space-y-3 mb-4">
-            <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-700">Noli Me Tangere</span>
-                <span class="text-sm font-medium text-gray-800">156</span>
+
+        <!-- Daily -->
+        <div id="sales-daily" class="sales-panel">
+            <p class="mb-4 text-2xl font-bold text-gray-900">Total Revenue: ₱@dailyRevenue.ToString("N0")</p>
+            <div class="space-y-3">
+                @{ var dList = dailyTop.ToList(); var dMax = dList.Any() ? (int)dList.First().Qty : 1; }
+                @foreach (var item in dList)
+                {
+                    var pct = dMax > 0 ? (int)((double)item.Qty / dMax * 100) : 0;
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-700">@item.Title</span>
+                        <span class="text-sm font-medium text-gray-800">@item.Qty</span>
+                    </div>
+                    <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-blue-500 rounded-full" style="width: @(pct)%"></div>
+                    </div>
+                }
+                @if (!dList.Any())
+                {
+                    <p class="text-sm text-gray-400">No sales data for today.</p>
+                }
             </div>
-            <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                <div class="h-full bg-blue-500 rounded-full" style="width: 100%"></div>
+        </div>
+
+        <!-- Monthly -->
+        <div id="sales-monthly" class="sales-panel hidden">
+            <p class="mb-4 text-2xl font-bold text-gray-900">Total Revenue: ₱@monthlyRevenue.ToString("N0")</p>
+            <div class="space-y-3">
+                @{ var mList = monthlyTop.ToList(); var mMax = mList.Any() ? (int)mList.First().Qty : 1; }
+                @foreach (var item in mList)
+                {
+                    var pct = mMax > 0 ? (int)((double)item.Qty / mMax * 100) : 0;
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-700">@item.Title</span>
+                        <span class="text-sm font-medium text-gray-800">@item.Qty</span>
+                    </div>
+                    <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-blue-500 rounded-full" style="width: @(pct)%"></div>
+                    </div>
+                }
+                @if (!mList.Any())
+                {
+                    <p class="text-sm text-gray-400">No sales data for this month.</p>
+                }
             </div>
-            <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-700">El Filibusterismo</span>
-                <span class="text-sm font-medium text-gray-800">98</span>
-            </div>
-            <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                <div class="h-full bg-blue-500 rounded-full" style="width: 63%"></div>
-            </div>
-            <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-700">The Little Prince</span>
-                <span class="text-sm font-medium text-gray-800">87</span>
-            </div>
-            <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                <div class="h-full bg-blue-500 rounded-full" style="width: 56%"></div>
-            </div>
-            <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-700">Florante at Laura</span>
-                <span class="text-sm font-medium text-gray-800">72</span>
-            </div>
-            <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                <div class="h-full bg-blue-500 rounded-full" style="width: 46%"></div>
-            </div>
-            <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-700">Think and Grow Rich</span>
-                <span class="text-sm font-medium text-gray-800">65</span>
-            </div>
-            <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                <div class="h-full bg-blue-500 rounded-full" style="width: 42%"></div>
+        </div>
+
+        <!-- Yearly -->
+        <div id="sales-yearly" class="sales-panel hidden">
+            <p class="mb-4 text-2xl font-bold text-gray-900">Total Revenue: ₱@yearlyRevenue.ToString("N0")</p>
+            <div class="space-y-3">
+                @{ var yList = yearlyTop.ToList(); var yMax = yList.Any() ? (int)yList.First().Qty : 1; }
+                @foreach (var item in yList)
+                {
+                    var pct = yMax > 0 ? (int)((double)item.Qty / yMax * 100) : 0;
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-700">@item.Title</span>
+                        <span class="text-sm font-medium text-gray-800">@item.Qty</span>
+                    </div>
+                    <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-blue-500 rounded-full" style="width: @(pct)%"></div>
+                    </div>
+                }
+                @if (!yList.Any())
+                {
+                    <p class="text-sm text-gray-400">No sales data for this year.</p>
+                }
             </div>
         </div>
     </div>
@@ -83,33 +144,33 @@
     <!-- Order Report -->
     <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
         <h2 class="mb-4 text-lg font-bold text-gray-800">Order Report</h2>
-        <p class="mb-4 text-2xl font-bold text-gray-900">Total Orders: 1,842</p>
+        <p class="mb-4 text-2xl font-bold text-gray-900">Total Orders: @totalOrders.ToString("N0")</p>
         <div class="space-y-4">
             <div>
                 <div class="flex items-center justify-between mb-1.5">
                     <span class="text-sm font-medium text-gray-700">Completed</span>
-                    <span class="text-sm font-bold text-green-600">1,523</span>
+                    <span class="text-sm font-bold text-green-600">@completedOrders.ToString("N0")</span>
                 </div>
                 <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                    <div class="h-full bg-green-500 rounded-full" style="width: 83%"></div>
+                    <div class="h-full bg-green-500 rounded-full" style="width: @(completedOrders * 100 / orderTotal)%"></div>
                 </div>
             </div>
             <div>
                 <div class="flex items-center justify-between mb-1.5">
                     <span class="text-sm font-medium text-gray-700">Cancelled</span>
-                    <span class="text-sm font-bold text-red-600">163</span>
+                    <span class="text-sm font-bold text-red-600">@cancelledOrders.ToString("N0")</span>
                 </div>
                 <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                    <div class="h-full bg-red-500 rounded-full" style="width: 9%"></div>
+                    <div class="h-full bg-red-500 rounded-full" style="width: @(cancelledOrders * 100 / orderTotal)%"></div>
                 </div>
             </div>
             <div>
                 <div class="flex items-center justify-between mb-1.5">
                     <span class="text-sm font-medium text-gray-700">Processing</span>
-                    <span class="text-sm font-bold text-blue-600">156</span>
+                    <span class="text-sm font-bold text-blue-600">@processingOrders.ToString("N0")</span>
                 </div>
                 <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                    <div class="h-full bg-blue-500 rounded-full" style="width: 8%"></div>
+                    <div class="h-full bg-blue-500 rounded-full" style="width: @(processingOrders * 100 / orderTotal)%"></div>
                 </div>
             </div>
         </div>
@@ -120,28 +181,28 @@
         <h2 class="mb-4 text-lg font-bold text-gray-800">Payment Report</h2>
         <div class="mb-4">
             <div class="flex w-full h-6 overflow-hidden rounded-full">
-                <div class="h-full bg-green-500" style="width: 84%" title="Paid"></div>
-                <div class="h-full bg-amber-400" style="width: 16%" title="Pending"></div>
+                <div class="h-full bg-green-500" style="width: @(paidPct)%" title="Paid"></div>
+                <div class="h-full bg-amber-400" style="width: @(pendingPct)%" title="Pending"></div>
             </div>
             <div class="flex justify-between mt-2 text-xs text-gray-500">
-                <span>Paid (84%)</span>
-                <span>Pending (16%)</span>
+                <span>Paid (@(paidPct)%)</span>
+                <span>Pending (@(pendingPct)%)</span>
             </div>
         </div>
         <div class="space-y-2 mb-2">
             <div class="flex justify-between text-sm">
                 <span class="text-gray-600">Total Paid</span>
-                <span class="font-semibold text-green-700">₱198,450</span>
+                <span class="font-semibold text-green-700">₱@paidTotal.ToString("N2")</span>
             </div>
             <div class="flex justify-between text-sm">
                 <span class="text-gray-600">Total Pending</span>
-                <span class="font-semibold text-amber-700">₱38,124</span>
+                <span class="font-semibold text-amber-700">₱@pendingTotal.ToString("N2")</span>
             </div>
         </div>
         <div class="pt-3 mt-3 border-t border-gray-100">
             <div class="flex justify-between text-sm">
                 <span class="text-gray-600">Total Refunds</span>
-                <span class="font-semibold text-gray-800">₱12,000</span>
+                <span class="font-semibold text-gray-800">₱@refundTotal.ToString("N2")</span>
             </div>
         </div>
     </div>
@@ -152,21 +213,21 @@
         <div class="space-y-4 mb-4">
             <div class="flex items-center justify-between">
                 <span class="text-sm text-gray-700">New Registrations This Month</span>
-                <span class="text-lg font-bold text-gray-900">142</span>
+                <span class="text-lg font-bold text-gray-900">@newCustomers.ToString("N0")</span>
             </div>
             <div class="flex items-center justify-between">
                 <span class="text-sm text-gray-700">Active Customers</span>
-                <span class="text-lg font-bold text-green-600">3,412</span>
+                <span class="text-lg font-bold text-green-600">@activeCustomers.ToString("N0")</span>
             </div>
             <div class="flex items-center justify-between">
                 <span class="text-sm text-gray-700">Inactive</span>
-                <span class="text-lg font-bold text-gray-600">209</span>
+                <span class="text-lg font-bold text-gray-600">@inactiveCustomers.ToString("N0")</span>
             </div>
         </div>
         <div class="flex gap-2 items-end h-20">
-            <div class="flex-1 bg-blue-500 rounded-t" style="height: 70%"></div>
-            <div class="flex-1 bg-green-500 rounded-t" style="height: 100%"></div>
-            <div class="flex-1 bg-gray-400 rounded-t" style="height: 20%"></div>
+            <div class="flex-1 bg-blue-500 rounded-t" style="height: @(newCustomers * 100 / custMax)%"></div>
+            <div class="flex-1 bg-green-500 rounded-t" style="height: @(activeCustomers * 100 / custMax)%"></div>
+            <div class="flex-1 bg-gray-400 rounded-t" style="height: @(inactiveCustomers * 100 / custMax)%"></div>
         </div>
         <div class="flex justify-between mt-2 text-xs text-gray-500">
             <span>New</span>
@@ -179,51 +240,59 @@
 <!-- Support Report (Full Width) -->
 <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
     <h2 class="mb-4 text-lg font-bold text-gray-800">Support Report</h2>
-    <div class="grid grid-cols-1 gap-6 mb-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-1 gap-6 mb-4 sm:grid-cols-2 lg:grid-cols-3">
         <div>
             <p class="text-sm text-gray-600">Open Tickets</p>
-            <p class="text-xl font-bold text-blue-600">45</p>
+            <p class="text-xl font-bold text-blue-600">@openTickets</p>
         </div>
         <div>
             <p class="text-sm text-gray-600">In Progress</p>
-            <p class="text-xl font-bold text-amber-600">28</p>
+            <p class="text-xl font-bold text-amber-600">@inProgressTickets</p>
         </div>
         <div>
-            <p class="text-sm text-gray-600">Resolved</p>
-            <p class="text-xl font-bold text-green-600">156</p>
-        </div>
-        <div>
-            <p class="text-sm text-gray-600">Average Resolution Time</p>
-            <p class="text-xl font-bold text-gray-900">2.4 days</p>
+            <p class="text-sm text-gray-600">Resolved / Closed</p>
+            <p class="text-xl font-bold text-green-600">@resolvedTickets</p>
         </div>
     </div>
     <div class="space-y-4">
         <div>
             <div class="flex items-center justify-between mb-1.5">
                 <span class="text-sm font-medium text-gray-700">Open</span>
-                <span class="text-sm font-bold text-blue-600">45</span>
+                <span class="text-sm font-bold text-blue-600">@openTickets</span>
             </div>
             <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                <div class="h-full bg-blue-500 rounded-full" style="width: 20%"></div>
+                <div class="h-full bg-blue-500 rounded-full" style="width: @(openTickets * 100 / ticketTotal)%"></div>
             </div>
         </div>
         <div>
             <div class="flex items-center justify-between mb-1.5">
                 <span class="text-sm font-medium text-gray-700">In Progress</span>
-                <span class="text-sm font-bold text-amber-600">28</span>
+                <span class="text-sm font-bold text-amber-600">@inProgressTickets</span>
             </div>
             <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                <div class="h-full bg-amber-400 rounded-full" style="width: 12%"></div>
+                <div class="h-full bg-amber-400 rounded-full" style="width: @(inProgressTickets * 100 / ticketTotal)%"></div>
             </div>
         </div>
         <div>
             <div class="flex items-center justify-between mb-1.5">
-                <span class="text-sm font-medium text-gray-700">Resolved</span>
-                <span class="text-sm font-bold text-green-600">156</span>
+                <span class="text-sm font-medium text-gray-700">Resolved / Closed</span>
+                <span class="text-sm font-bold text-green-600">@resolvedTickets</span>
             </div>
             <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                <div class="h-full bg-green-500 rounded-full" style="width: 68%"></div>
+                <div class="h-full bg-green-500 rounded-full" style="width: @(resolvedTickets * 100 / ticketTotal)%"></div>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+    function switchSalesTab(tab) {
+        document.querySelectorAll('.sales-panel').forEach(function(p) { p.classList.add('hidden'); });
+        document.getElementById('sales-' + tab).classList.remove('hidden');
+
+        document.querySelectorAll('.sales-tab-btn').forEach(function(b) {
+            b.className = 'px-3 py-1.5 text-sm font-medium text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 sales-tab-btn';
+        });
+        document.getElementById('btn-' + tab).className = 'px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg sales-tab-btn';
+    }
+</script>

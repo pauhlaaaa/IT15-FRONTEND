@@ -1,6 +1,13 @@
+@using BookEase.Models
 @{
     ViewData["Title"] = "Support Tickets";
     Layout = "_StaffLayout";
+    var tickets = ViewBag.Tickets as List<SupportTicket> ?? new List<SupportTicket>();
+    var totalTickets = tickets.Count;
+    var openCount = (int)(ViewBag.OpenCount ?? 0);
+    var inProgressCount = (int)(ViewBag.InProgressCount ?? 0);
+    var resolvedCount = (int)(ViewBag.ResolvedCount ?? 0);
+    var escalatedCount = tickets.Count(t => t.Priority == "Urgent");
 }
 
 <!-- Page Header -->
@@ -11,25 +18,50 @@
 
 <!-- Stats Row -->
 <div class="grid grid-cols-2 gap-4 mb-6 lg:grid-cols-5">
-    <div class="p-5 bg-white border border-gray-200 rounded-xl">
-        <p class="text-2xl font-bold text-gray-900">87</p>
-        <p class="text-[12px] font-medium text-gray-500">Total Tickets</p>
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">@totalTickets</p>
+        <p class="text-xs font-medium text-gray-500">Total Tickets</p>
     </div>
-    <div class="p-5 bg-white border border-gray-200 rounded-xl">
-        <p class="text-2xl font-bold text-blue-600">12</p>
-        <p class="text-[12px] font-medium text-gray-500">Open</p>
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-indigo-50">
+                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-blue-600">@openCount</p>
+        <p class="text-xs font-medium text-gray-500">Open</p>
     </div>
-    <div class="p-5 bg-white border border-gray-200 rounded-xl">
-        <p class="text-2xl font-bold text-amber-600">8</p>
-        <p class="text-[12px] font-medium text-gray-500">In Progress</p>
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-50">
+                <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-amber-600">@inProgressCount</p>
+        <p class="text-xs font-medium text-gray-500">In Progress</p>
     </div>
-    <div class="p-5 bg-white border border-gray-200 rounded-xl">
-        <p class="text-2xl font-bold text-green-600">67</p>
-        <p class="text-[12px] font-medium text-gray-500">Resolved</p>
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-50">
+                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-green-600">@resolvedCount</p>
+        <p class="text-xs font-medium text-gray-500">Resolved</p>
     </div>
-    <div class="p-5 bg-white border border-gray-200 rounded-xl">
-        <p class="text-2xl font-bold text-red-600">3</p>
-        <p class="text-[12px] font-medium text-gray-500">Escalated</p>
+    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50">
+                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-red-600">@escalatedCount</p>
+        <p class="text-xs font-medium text-gray-500">Escalated</p>
     </div>
 </div>
 
@@ -74,62 +106,54 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
-                @{
-                    var tickets = new[] {
-                        ("TKT-0087", "Maria Santos", "ORD-2026-1842", "Payment declined on Order #2040", "High", "bg-amber-100 text-amber-700", "Open", "bg-blue-100 text-blue-700", "Feb 14, 2026"),
-                        ("TKT-0086", "Juan Dela Cruz", "ORD-2026-1841", "Book delivery delayed", "Medium", "bg-blue-100 text-blue-700", "In Progress", "bg-amber-100 text-amber-700", "Feb 13, 2026"),
-                        ("TKT-0085", "Ana Reyes", "ORD-2026-1840", "Wrong book received", "High", "bg-amber-100 text-amber-700", "Open", "bg-blue-100 text-blue-700", "Feb 13, 2026"),
-                        ("TKT-0084", "Pedro Garcia", "N/A", "Refund request for cancelled order", "Medium", "bg-blue-100 text-blue-700", "In Progress", "bg-amber-100 text-amber-700", "Feb 12, 2026"),
-                        ("TKT-0083", "Corazon Aquino", "N/A", "Payment refund request", "Low", "bg-gray-200 text-gray-700", "Resolved", "bg-green-100 text-green-700", "Feb 12, 2026"),
-                        ("TKT-0082", "Eduardo Villanueva", "ORD-2026-1839", "Damaged book received", "High", "bg-amber-100 text-amber-700", "Resolved", "bg-green-100 text-green-700", "Feb 11, 2026"),
-                        ("TKT-0081", "Lourdes Mendoza", "ORD-2026-1838", "Account login problem", "Low", "bg-gray-200 text-gray-700", "Resolved", "bg-green-100 text-green-700", "Feb 10, 2026"),
-                        ("TKT-0080", "Ramon Torres", "N/A", "Shipping delay inquiry", "Medium", "bg-blue-100 text-blue-700", "In Progress", "bg-amber-100 text-amber-700", "Feb 9, 2026"),
-                    };
-                    foreach (var t in tickets)
-                    {
-                        <tr class="transition hover:bg-gray-50">
-                            <td class="px-6 py-4"><a href="#" class="text-[13px] font-medium text-blue-600 hover:underline">@t.Item1</a></td>
-                            <td class="px-6 py-4 text-[13px] text-gray-900">@t.Item2</td>
-                            <td class="px-6 py-4 text-[13px] @(t.Item3 == "N/A" ? "italic text-gray-400" : "text-gray-500")">@t.Item3</td>
-                            <td class="px-6 py-4 text-[13px] text-gray-600 max-w-[180px] truncate">@t.Item4</td>
-                            <td class="px-6 py-4"><span class="px-2 py-0.5 text-[11px] font-semibold @t.Item6 rounded-full">@t.Item5</span></td>
-                            <td class="px-6 py-4"><span class="px-2 py-0.5 text-[11px] font-semibold @t.Item8 rounded-full">@t.Item7</span></td>
-                            <td class="px-6 py-4 text-[13px] text-gray-500">@t.Item9</td>
-                            <td class="px-6 py-4">
-                                <div class="flex items-center justify-center gap-1">
-                                    <button type="button" onclick="openViewModal('Ticket @t.Item1', [{label:'Customer',value:'@t.Item2'},{label:'Order',value:'@t.Item3'},{label:'Subject',value:'@t.Item4'},{label:'Priority',value:'@t.Item5'},{label:'Status',value:'@t.Item7'},{label:'Date',value:'@t.Item9'}])" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="View Ticket">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                    </button>
-                                    <button type="button" onclick="openRespondModal('@t.Item1', '@t.Item2')" class="p-1.5 text-green-600 hover:bg-green-50 rounded-lg transition" title="Respond">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
-                                    </button>
-                                    <button type="button" onclick="openStatusModal('@t.Item1', '@t.Item7')" class="p-1.5 text-purple-600 hover:bg-purple-50 rounded-lg transition" title="Update Status">
+                @if (tickets.Count == 0)
+                {
+                    <tr><td colspan="8" class="px-6 py-12 text-center text-gray-400 text-sm">No support tickets found.</td></tr>
+                }
+                @foreach (var t in tickets)
+                {
+                    var priBadge = t.Priority switch { "High" or "Urgent" => "bg-red-100 text-red-700", "Normal" or "Medium" => "bg-blue-100 text-blue-700", _ => "bg-gray-200 text-gray-700" };
+                    var stsBadge = t.Status switch { "Open" => "bg-blue-100 text-blue-700", "In Progress" => "bg-amber-100 text-amber-700", "Resolved" or "Closed" => "bg-green-100 text-green-700", _ => "bg-gray-200 text-gray-700" };
+                    var custName = t.User?.FullName ?? "N/A";
+                    var orderNum = t.Order?.OrderNumber ?? "N/A";
+                    <tr class="transition hover:bg-gray-50 stkt-row">
+                        <td class="px-6 py-4"><a asp-action="TicketDetails" asp-route-id="@t.Id" class="text-[13px] font-medium text-blue-600 hover:underline">@t.TicketNumber</a></td>
+                        <td class="px-6 py-4 text-[13px] text-gray-900">@custName</td>
+                        <td class="px-6 py-4 text-[13px] @(orderNum == "N/A" ? "italic text-gray-400" : "text-gray-500")">@orderNum</td>
+                        <td class="px-6 py-4 text-[13px] text-gray-600 max-w-[180px] truncate">@t.Subject</td>
+                        <td class="px-6 py-4"><span class="px-2 py-0.5 text-[11px] font-semibold @priBadge rounded-full">@t.Priority</span></td>
+                        <td class="px-6 py-4"><span class="px-2 py-0.5 text-[11px] font-semibold @stsBadge rounded-full">@t.Status</span></td>
+                        <td class="px-6 py-4 text-[13px] text-gray-500">@t.CreatedDate.ToString("MMM dd, yyyy")</td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center justify-center gap-1">
+                                <a asp-action="TicketDetails" asp-route-id="@t.Id" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="View Ticket">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                </a>
+                                <form method="post" asp-action="UpdateTicketStatus" class="inline">
+                                    <input type="hidden" name="ticketId" value="@t.Id" />
+                                    <input type="hidden" name="status" value="In Progress" />
+                                    <button type="submit" class="p-1.5 text-purple-600 hover:bg-purple-50 rounded-lg transition" title="Mark In Progress">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                                     </button>
-                                    <button type="button" onclick="staffEscalate('@t.Item1')" class="p-1.5 text-amber-500 hover:bg-amber-50 rounded-lg transition" title="Escalate to Admin">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                                </form>
+                                <form method="post" asp-action="UpdateTicketStatus" class="inline">
+                                    <input type="hidden" name="ticketId" value="@t.Id" />
+                                    <input type="hidden" name="status" value="Resolved" />
+                                    <button type="submit" class="p-1.5 text-green-600 hover:bg-green-50 rounded-lg transition" title="Mark Resolved">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                     </button>
-                                    <button type="button" onclick="staffCloseTicket('@t.Item1')" class="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition" title="Close Ticket">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    }
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
                 }
             </tbody>
         </table>
     </div>
     <!-- Pagination -->
     <div class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
-        <p class="text-[13px] text-gray-500">Showing 1-8 of 87 tickets</p>
-        <div class="flex gap-1">
-            <button disabled class="px-3 py-1.5 text-[13px] font-medium text-gray-400 bg-gray-100 rounded-lg cursor-not-allowed">Previous</button>
-            <button class="px-3 py-1.5 text-[13px] font-medium text-white bg-blue-600 rounded-lg">1</button>
-            <button class="px-3 py-1.5 text-[13px] font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">2</button>
-            <button class="px-3 py-1.5 text-[13px] font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">3</button>
-            <button class="px-3 py-1.5 text-[13px] font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">Next</button>
-        </div>
+        <p class="text-[13px] text-gray-500" id="stktPageInfo"></p>
+        <div class="flex gap-1" id="stktPageBtns"></div>
     </div>
 </div>
 
@@ -288,5 +312,25 @@
             });
         }
     });
+
+    (function() {
+        var perPage = 10;
+        var rows = document.querySelectorAll('.stkt-row');
+        var total = rows.length;
+        var totalPages = Math.ceil(total / perPage) || 1;
+        var current = 1;
+        function render() {
+            rows.forEach(function(r, i) { r.style.display = (i >= (current - 1) * perPage && i < current * perPage) ? '' : 'none'; });
+            var start = total === 0 ? 0 : (current - 1) * perPage + 1;
+            var end = Math.min(current * perPage, total);
+            document.getElementById('stktPageInfo').textContent = 'Showing ' + start + ' to ' + end + ' of ' + total + ' tickets';
+            var btns = '<button onclick="stktGoPage(' + (current - 1) + ')" ' + (current === 1 ? 'disabled' : '') + ' class="px-3 py-1.5 text-[13px] font-medium ' + (current === 1 ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">Previous</button>';
+            for (var p = 1; p <= totalPages; p++) { btns += '<button onclick="stktGoPage(' + p + ')" class="px-3 py-1.5 text-[13px] font-medium ' + (p === current ? 'text-white bg-blue-600' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">' + p + '</button>'; }
+            btns += '<button onclick="stktGoPage(' + (current + 1) + ')" ' + (current === totalPages ? 'disabled' : '') + ' class="px-3 py-1.5 text-[13px] font-medium ' + (current === totalPages ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">Next</button>';
+            document.getElementById('stktPageBtns').innerHTML = btns;
+        }
+        window.stktGoPage = function(p) { if (p >= 1 && p <= totalPages) { current = p; render(); } };
+        render();
+    })();
 </script>
 }

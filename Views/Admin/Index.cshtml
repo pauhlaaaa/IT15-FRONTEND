@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Admin Management";
+
     Layout = "_AdminLayout";
 }
 
@@ -48,43 +49,44 @@
             </thead>
             <tbody class="bg-white divide-y divide-gray-200" id="adminTableBody">
                 @foreach (var item in Model)
+
                 {
-                    <tr class="hover:bg-gray-50">
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="flex items-center">
-                                <div class="flex items-center justify-center flex-shrink-0 w-10 h-10 text-blue-600 bg-blue-100 rounded-full">
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex items-center justify-center flex-shrink-0 w-10 h-10 text-blue-600 bg-blue-100 rounded-full">
                                     @item.Name.Substring(0, 1).ToUpper()
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">@item.Name</div>
+                                    </div>
                                 </div>
-                                <div class="ml-4">
-                                    <div class="text-sm font-medium text-gray-900">@item.Name</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">
                             @item.Email
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="inline-flex px-2 text-xs font-semibold leading-5 text-green-800 bg-green-100 rounded-full">
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex px-2 text-xs font-semibold leading-5 text-green-800 bg-green-100 rounded-full">
                                 @item.Role
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full @(item.Status == "Active" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800")">
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full @(item.Status == "Active" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800")">
                                 @item.Status
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 text-sm font-medium text-right whitespace-nowrap">
-                            <a asp-action="Details" asp-route-id="@item.Id" class="mr-3 text-blue-600 hover:text-blue-900">
-                                <i class="fas fa-eye"></i>
-                            </a>
-                            <a asp-action="Edit" asp-route-id="@item.Id" class="mr-3 text-yellow-600 hover:text-yellow-900">
-                                <i class="fas fa-edit"></i>
-                            </a>
-                            <a href="#" onclick="confirmDelete('@item.Id', '@item.Name')" class="text-red-600 hover:text-red-900">
-                                <i class="fas fa-trash"></i>
-                            </a>
-                        </td>
-                    </tr>
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-sm font-medium text-right whitespace-nowrap">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="mr-3 text-blue-600 hover:text-blue-900">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="mr-3 text-yellow-600 hover:text-yellow-900">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="#" onclick="confirmDelete('@item.Id', '@item.Name')" class="text-red-600 hover:text-red-900">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
                 }
             </tbody>
         </table>
@@ -128,28 +130,28 @@
 </div>
 
 @section Scripts {
-    <script>
-        // Search functionality
-        document.getElementById('searchInput').addEventListener('keyup', function() {
-            const searchValue = this.value.toLowerCase();
-            const rows = document.querySelectorAll('#adminTableBody tr');
-            
-            rows.forEach(row => {
-                const text = row.textContent.toLowerCase();
-                row.style.display = text.includes(searchValue) ? '' : 'none';
+        <script>
+            // Search functionality
+            document.getElementById('searchInput').addEventListener('keyup', function() {
+                const searchValue = this.value.toLowerCase();
+                const rows = document.querySelectorAll('#adminTableBody tr');
+
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = text.includes(searchValue) ? '' : 'none';
+                });
             });
-        });
 
-        // Delete confirmation modal
-        function confirmDelete(id, name) {
-            document.getElementById('adminId').value = id;
-            document.getElementById('adminName').textContent = name;
-            document.getElementById('deleteForm').action = '/Admin/Delete/' + id;
-            document.getElementById('deleteModal').classList.remove('hidden');
-        }
+            // Delete confirmation modal
+            function confirmDelete(id, name) {
+                document.getElementById('adminId').value = id;
+                document.getElementById('adminName').textContent = name;
+                document.getElementById('deleteForm').action = '/Admin/Delete/' + id;
+                document.getElementById('deleteModal').classList.remove('hidden');
+            }
 
-        function closeModal() {
-            document.getElementById('deleteModal').classList.add('hidden');
-        }
-    </script>
+            function closeModal() {
+                document.getElementById('deleteModal').classList.add('hidden');
+            }
+        </script>
 }

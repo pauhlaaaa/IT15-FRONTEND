@@ -1,6 +1,11 @@
+@using BookEase.Models
 @{
     ViewData["Title"] = "Customer Accounts";
     Layout = "_StaffLayout";
+    var customers = ViewBag.Customers as List<User> ?? new List<User>();
+    var totalCustomers = customers.Count;
+    var activeCount = customers.Count(c => c.Status == "Active");
+    var inactiveCount = customers.Count(c => c.Status != "Active");
 }
 
 <div class="mb-8">
@@ -9,18 +14,33 @@
 </div>
 
 <!-- Stats Row -->
-<div class="grid grid-cols-1 gap-4 mb-6 sm:grid-cols-3">
+<div class="grid grid-cols-1 gap-5 mb-6 sm:grid-cols-3">
     <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <p class="text-sm text-gray-500">Total Customers</p>
-        <h3 class="mt-1 text-2xl font-bold text-gray-900">3,621</h3>
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">@totalCustomers.ToString("N0")</p>
+        <p class="text-xs font-medium text-gray-500">Total Customers</p>
     </div>
     <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <p class="text-sm text-gray-500">Active</p>
-        <h3 class="mt-1 text-2xl font-bold text-green-600">3,412</h3>
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-50">
+                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-green-600">@activeCount.ToString("N0")</p>
+        <p class="text-xs font-medium text-gray-500">Active</p>
     </div>
     <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <p class="text-sm text-gray-500">Inactive</p>
-        <h3 class="mt-1 text-2xl font-bold text-red-600">209</h3>
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50">
+                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-red-600">@inactiveCount.ToString("N0")</p>
+        <p class="text-xs font-medium text-gray-500">Inactive</p>
     </div>
 </div>
 
@@ -29,12 +49,12 @@
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div class="relative flex-1">
             <svg class="absolute left-3 top-1/2 w-5 h-5 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            <input type="text" placeholder="Search by name, email, or username..." class="w-full py-2 pl-10 pr-4 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+            <input type="text" id="custSearch" placeholder="Search by name, email..." class="w-full py-2 pl-10 pr-4 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
         </div>
-        <select class="px-4 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
-            <option>All</option>
-            <option>Active</option>
-            <option>Inactive</option>
+        <select id="custFilter" class="px-4 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+            <option value="">All</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
         </select>
     </div>
 </div>
@@ -42,118 +62,81 @@
 <!-- Customer Table -->
 <div class="overflow-hidden bg-white border border-gray-100 rounded-xl shadow-sm">
     <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-100">
+        <table class="min-w-full divide-y divide-gray-100" id="custTable">
             <thead class="bg-gray-50">
                 <tr>
                     <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Name</th>
                     <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Email</th>
-                    <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Username</th>
                     <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Account Status</th>
-                    <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Total Orders</th>
                     <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Date Registered</th>
-                    <th class="px-6 py-3 text-xs font-medium tracking-wider text-right text-gray-500 uppercase">Actions</th>
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-100">
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 text-sm font-medium text-gray-900">Maria Santos</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">maria.santos@gmail.com</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">maria.santos</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Active</span></td>
-                    <td class="px-6 py-4 text-sm text-gray-600">24</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">Jan 15, 2024</td>
-                    <td class="px-6 py-4 text-right">
-                        <button onclick="openViewModal('Customer Profile - Maria Santos', [{label:'Name',value:'Maria Santos'},{label:'Email',value:'maria.santos@gmail.com'},{label:'Username',value:'maria.santos'},{label:'Status',value:'Active'},{label:'Total Orders',value:'24'},{label:'Date Registered',value:'Jan 15, 2024'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Profile</button>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 text-sm font-medium text-gray-900">Juan Dela Cruz</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">juan.delacruz@yahoo.com</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">juan.delacruz</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Active</span></td>
-                    <td class="px-6 py-4 text-sm text-gray-600">18</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">Feb 3, 2024</td>
-                    <td class="px-6 py-4 text-right">
-                        <button onclick="openViewModal('Customer Profile - Juan Dela Cruz', [{label:'Name',value:'Juan Dela Cruz'},{label:'Email',value:'juan.delacruz@yahoo.com'},{label:'Username',value:'juan.delacruz'},{label:'Status',value:'Active'},{label:'Total Orders',value:'18'},{label:'Date Registered',value:'Feb 3, 2024'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Profile</button>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 text-sm font-medium text-gray-900">Ana Reyes</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">ana.reyes@outlook.com</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">ana.reyes</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Active</span></td>
-                    <td class="px-6 py-4 text-sm text-gray-600">15</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">Mar 10, 2024</td>
-                    <td class="px-6 py-4 text-right">
-                        <button onclick="openViewModal('Customer Profile - Ana Reyes', [{label:'Name',value:'Ana Reyes'},{label:'Email',value:'ana.reyes@outlook.com'},{label:'Username',value:'ana.reyes'},{label:'Status',value:'Active'},{label:'Total Orders',value:'15'},{label:'Date Registered',value:'Mar 10, 2024'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Profile</button>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 text-sm font-medium text-gray-900">Pedro Garcia</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">pedro.garcia@gmail.com</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">pedro.garcia</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-red-800 bg-red-100 rounded-full">Inactive</span></td>
-                    <td class="px-6 py-4 text-sm text-gray-600">12</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">Apr 22, 2024</td>
-                    <td class="px-6 py-4 text-right">
-                        <button onclick="openViewModal('Customer Profile - Pedro Garcia', [{label:'Name',value:'Pedro Garcia'},{label:'Email',value:'pedro.garcia@gmail.com'},{label:'Username',value:'pedro.garcia'},{label:'Status',value:'Inactive'},{label:'Total Orders',value:'12'},{label:'Date Registered',value:'Apr 22, 2024'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Profile</button>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 text-sm font-medium text-gray-900">Liza Mendoza</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">liza.mendoza@gmail.com</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">liza.mendoza</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Active</span></td>
-                    <td class="px-6 py-4 text-sm text-gray-600">10</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">Jun 8, 2024</td>
-                    <td class="px-6 py-4 text-right">
-                        <button onclick="openViewModal('Customer Profile - Liza Mendoza', [{label:'Name',value:'Liza Mendoza'},{label:'Email',value:'liza.mendoza@gmail.com'},{label:'Username',value:'liza.mendoza'},{label:'Status',value:'Active'},{label:'Total Orders',value:'10'},{label:'Date Registered',value:'Jun 8, 2024'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Profile</button>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 text-sm font-medium text-gray-900">Carlos Villanueva</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">carlos.v@outlook.com</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">carlos.v</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Active</span></td>
-                    <td class="px-6 py-4 text-sm text-gray-600">8</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">Aug 12, 2024</td>
-                    <td class="px-6 py-4 text-right">
-                        <button onclick="openViewModal('Customer Profile - Carlos Villanueva', [{label:'Name',value:'Carlos Villanueva'},{label:'Email',value:'carlos.v@outlook.com'},{label:'Username',value:'carlos.v'},{label:'Status',value:'Active'},{label:'Total Orders',value:'8'},{label:'Date Registered',value:'Aug 12, 2024'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Profile</button>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 text-sm font-medium text-gray-900">Sofia Dela Rosa</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">sofia.delarosa@gmail.com</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">sofia.delarosa</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Active</span></td>
-                    <td class="px-6 py-4 text-sm text-gray-600">22</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">Sep 5, 2024</td>
-                    <td class="px-6 py-4 text-right">
-                        <button onclick="openViewModal('Customer Profile - Sofia Dela Rosa', [{label:'Name',value:'Sofia Dela Rosa'},{label:'Email',value:'sofia.delarosa@gmail.com'},{label:'Username',value:'sofia.delarosa'},{label:'Status',value:'Active'},{label:'Total Orders',value:'22'},{label:'Date Registered',value:'Sep 5, 2024'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Profile</button>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 text-sm font-medium text-gray-900">Miguel Torres</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">miguel.torres@yahoo.com</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">miguel.torres</td>
-                    <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold text-red-800 bg-red-100 rounded-full">Inactive</span></td>
-                    <td class="px-6 py-4 text-sm text-gray-600">5</td>
-                    <td class="px-6 py-4 text-sm text-gray-600">Oct 18, 2024</td>
-                    <td class="px-6 py-4 text-right">
-                        <button onclick="openViewModal('Customer Profile - Miguel Torres', [{label:'Name',value:'Miguel Torres'},{label:'Email',value:'miguel.torres@yahoo.com'},{label:'Username',value:'miguel.torres'},{label:'Status',value:'Inactive'},{label:'Total Orders',value:'5'},{label:'Date Registered',value:'Oct 18, 2024'}])" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View Profile</button>
-                    </td>
-                </tr>
+                @if (customers.Count == 0)
+                {
+                    <tr><td colspan="4" class="px-6 py-12 text-center text-gray-400 text-sm">No customer accounts found.</td></tr>
+                }
+                @foreach (var c in customers)
+                {
+                    var statusBadge = c.Status == "Active" ? "text-green-800 bg-green-100" : "text-red-800 bg-red-100";
+                    <tr class="hover:bg-gray-50 cust-row" data-status="@c.Status" data-name="@c.FullName.ToLower()" data-email="@c.Email.ToLower()">
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900">@c.FullName</td>
+                        <td class="px-6 py-4 text-sm text-gray-600">@c.Email</td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold @statusBadge rounded-full">@c.Status</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-600">@c.CreatedAt.ToString("MMM dd, yyyy")</td>
+                    </tr>
+                }
             </tbody>
         </table>
     </div>
     <!-- Pagination -->
     <div class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
-        <p class="text-sm text-gray-600">Showing <span class="font-medium">1</span> to <span class="font-medium">8</span> of <span class="font-medium">3,621</span> results</p>
-        <nav class="flex space-x-2">
-            <a href="#" class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition">Previous</a>
-            <a href="#" class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-white rounded-lg bg-blue-600">1</a>
-            <a href="#" class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition">2</a>
-            <a href="#" class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition">Next</a>
-        </nav>
+        <p class="text-sm text-gray-600" id="custPageInfo"></p>
+        <div class="flex gap-1" id="custPageBtns"></div>
     </div>
 </div>
+
+<script>
+(function() {
+    var perPage = 10;
+    var allRows = Array.from(document.querySelectorAll('#custTable tbody .cust-row'));
+    var visibleRows = allRows;
+    var current = 1;
+
+    function applyFilters() {
+        var search = document.getElementById('custSearch').value.toLowerCase().trim();
+        var status = document.getElementById('custFilter').value;
+        visibleRows = allRows.filter(function(r) {
+            var matchSearch = !search || r.dataset.name.indexOf(search) !== -1 || r.dataset.email.indexOf(search) !== -1;
+            var matchStatus = !status || r.dataset.status === status;
+            return matchSearch && matchStatus;
+        });
+        current = 1;
+        render();
+    }
+
+    function render() {
+        var total = visibleRows.length;
+        var totalPages = Math.ceil(total / perPage) || 1;
+        if (current > totalPages) current = totalPages;
+
+        allRows.forEach(function(r) { r.style.display = 'none'; });
+        visibleRows.forEach(function(r, i) { r.style.display = (i >= (current - 1) * perPage && i < current * perPage) ? '' : 'none'; });
+
+        var start = total === 0 ? 0 : (current - 1) * perPage + 1;
+        var end = Math.min(current * perPage, total);
+        document.getElementById('custPageInfo').textContent = 'Showing ' + start + ' to ' + end + ' of ' + total + ' results';
+
+        var btns = '<button onclick="custGoPage(' + (current - 1) + ')" ' + (current === 1 ? 'disabled' : '') + ' class="px-3 py-1.5 text-sm font-medium ' + (current === 1 ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-600 border border-gray-200 bg-white hover:bg-gray-50') + ' rounded-lg">Previous</button>';
+        for (var p = 1; p <= totalPages; p++) { btns += '<button onclick="custGoPage(' + p + ')" class="px-3 py-1.5 text-sm font-medium ' + (p === current ? 'text-white bg-blue-600' : 'text-gray-600 border border-gray-200 bg-white hover:bg-gray-50') + ' rounded-lg">' + p + '</button>'; }
+        btns += '<button onclick="custGoPage(' + (current + 1) + ')" ' + (current === totalPages ? 'disabled' : '') + ' class="px-3 py-1.5 text-sm font-medium ' + (current === totalPages ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-600 border border-gray-200 bg-white hover:bg-gray-50') + ' rounded-lg">Next</button>';
+        document.getElementById('custPageBtns').innerHTML = btns;
+    }
+
+    window.custGoPage = function(p) { var totalPages = Math.ceil(visibleRows.length / perPage) || 1; if (p >= 1 && p <= totalPages) { current = p; render(); } };
+
+    document.getElementById('custSearch').addEventListener('input', applyFilters);
+    document.getElementById('custFilter').addEventListener('change', applyFilters);
+    render();
+})();
+</script>

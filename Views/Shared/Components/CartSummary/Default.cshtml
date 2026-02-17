@@ -1,2 +1,5 @@
 @model int
-<span class="absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 rounded-full leading-none cart-badge">@(Model > 0 ? Model.ToString() : "0")</span>
+@if (Model > 0)
+{
+<span class="absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 rounded-full leading-none cart-badge">@Model</span>
+}

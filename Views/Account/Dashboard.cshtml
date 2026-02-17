@@ -1,9 +1,24 @@
 @{
     Layout = null;
+
+
+
     ViewData["Title"] = "Dashboard - BookEase";
+
+
+
     ViewData["ActivePage"] = "Dashboard";
 
+
+
+
+
+
+
     var userEmail = Context.Session.GetString("UserEmail") ?? "customer@email.com";
+
+
+
     var displayName = userEmail.Contains("@") ? userEmail.Split('@')[0].Replace(".", " ").Trim() : "Customer";
 }
 
@@ -15,7 +30,7 @@
 <body class="bg-light-bg font-poppins">
 <div class="min-h-screen bg-light-bg">
     <div class="flex">
-        @await Html.PartialAsync("_CustomerSidebar")
+            @await Html.PartialAsync("_CustomerSidebar")
 
         <!-- Main Content -->
         <div class="flex-1 p-8">
@@ -196,6 +211,6 @@
         </div>
     </div>
 </div>
-@await Html.PartialAsync("_SidebarCollapse")
+    @await Html.PartialAsync("_SidebarCollapse")
 </body>
 </html>

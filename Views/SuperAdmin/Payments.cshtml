@@ -1,22 +1,88 @@
+@using BookEase.Models
 @{
     ViewData["Title"] = "Payments Management";
     Layout = "_SuperAdminLayout";
+    var payments = ViewBag.Payments as List<Payment> ?? new List<Payment>();
+    var totalPaid = ViewBag.TotalPaid as decimal? ?? 0m;
+    var totalPending = ViewBag.TotalPending as decimal? ?? 0m;
+    var totalRefunded = ViewBag.TotalRefunded as decimal? ?? 0m;
+    var totalFailed = ViewBag.TotalFailed as decimal? ?? 0m;
+}
+
+<!-- Toast Notification -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div id="successToast" class="fixed top-4 right-4 z-[60] px-4 py-3 text-sm font-medium text-green-800 bg-green-100 border border-green-200 rounded-xl shadow-sm animate-fade-in">
+        @TempData["SuccessMessage"]
+    </div>
 }
 
 <!-- Page Header -->
-<div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-800">Payments Management</h1>
-    <p class="mt-1 text-gray-500">Monitor and verify payment transactions</p>
+<div class="flex flex-col mb-8 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-800">Payments Management</h1>
+        <p class="mt-1 text-gray-500">Monitor and verify payment transactions</p>
+    </div>
+    <div class="flex gap-3 mt-4 sm:mt-0">
+        <a href="#" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-red-600 rounded-xl hover:bg-red-700 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+            Export as PDF
+        </a>
+        <a href="#" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-green-600 rounded-xl hover:bg-green-700 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            Export as Excel
+        </a>
+    </div>
+</div>
+
+<!-- Stat Cards -->
+<div class="grid grid-cols-1 gap-4 mb-8 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="p-5 bg-white rounded-xl border border-gray-100 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-100">
+                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-gray-800">₱@totalPaid.ToString("N2")</p>
+        <p class="text-xs text-gray-500 mt-1">Total Paid</p>
+    </div>
+    <div class="p-5 bg-white rounded-xl border border-gray-100 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-100">
+                <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-gray-800">₱@totalPending.ToString("N2")</p>
+        <p class="text-xs text-gray-500 mt-1">Total Pending</p>
+    </div>
+    <div class="p-5 bg-white rounded-xl border border-gray-100 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-purple-100">
+                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-gray-800">₱@totalRefunded.ToString("N2")</p>
+        <p class="text-xs text-gray-500 mt-1">Total Refunded</p>
+    </div>
+    <div class="p-5 bg-white rounded-xl border border-gray-100 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-100">
+                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-gray-800">₱@totalFailed.ToString("N2")</p>
+        <p class="text-xs text-gray-500 mt-1">Total Failed</p>
+    </div>
 </div>
 
 <!-- Filters Card -->
 <div class="p-5 mb-6 bg-white rounded-xl border border-gray-100 shadow-sm">
     <div class="flex flex-wrap gap-2">
-        <button class="px-4 py-2 text-sm font-semibold text-white rounded-lg bg-blue-600">All</button>
-        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Verified</button>
-        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Pending</button>
-        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Failed</button>
-        <button class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition">Refunded</button>
+        <button type="button" class="filter-tab px-4 py-2 text-sm font-semibold text-white rounded-lg bg-blue-600" data-filter="all">All</button>
+        <button type="button" class="filter-tab px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition" data-filter="Paid">Verified/Paid</button>
+        <button type="button" class="filter-tab px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition" data-filter="Pending">Pending</button>
+        <button type="button" class="filter-tab px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition" data-filter="Failed">Failed</button>
+        <button type="button" class="filter-tab px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition" data-filter="Refunded">Refunded</button>
     </div>
 </div>
 
@@ -29,112 +95,93 @@
                     <th class="px-6 py-4">Payment ID</th>
                     <th class="px-6 py-4">Order ID</th>
                     <th class="px-6 py-4">Customer</th>
-                    <th class="px-6 py-4">Amount (₱)</th>
+                    <th class="px-6 py-4">Amount</th>
                     <th class="px-6 py-4">Payment Method</th>
                     <th class="px-6 py-4">Payment Status</th>
                     <th class="px-6 py-4">Date Paid</th>
                     <th class="px-6 py-4 text-right">Actions</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-50">
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 font-medium text-blue-600">PAY-1087</td>
-                    <td class="px-6 py-4 text-gray-600">ORD-3892</td>
-                    <td class="px-6 py-4 text-gray-800">Maria Cruz</td>
-                    <td class="px-6 py-4 font-semibold text-gray-900">₱1,245.00</td>
-                    <td class="px-6 py-4 text-gray-600">GCash</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Verified</span></td>
-                    <td class="px-6 py-4 text-gray-600">Feb 12, 2026 2:15 PM</td>
-                    <td class="px-6 py-4 text-right">
-                        <div class="flex justify-end space-x-2">
-                            <button class="px-3 py-1.5 text-xs font-medium text-gray-500 bg-gray-100 rounded-lg cursor-not-allowed" disabled>Verify</button>
-                            <button class="px-3 py-1.5 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition">Refund</button>
-                            <button onclick="openPaymentDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 font-medium text-blue-600">PAY-1086</td>
-                    <td class="px-6 py-4 text-gray-600">ORD-3891</td>
-                    <td class="px-6 py-4 text-gray-800">Juan Dela Cruz</td>
-                    <td class="px-6 py-4 font-semibold text-gray-900">₱350.00</td>
-                    <td class="px-6 py-4 text-gray-600">Cash on Delivery</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-700">Pending</span></td>
-                    <td class="px-6 py-4 text-gray-500">—</td>
-                    <td class="px-6 py-4 text-right">
-                        <div class="flex justify-end space-x-2">
-                            <button class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Verify</button>
-                            <button class="px-3 py-1.5 text-xs font-medium text-gray-400 rounded-lg cursor-not-allowed" disabled>Refund</button>
-                            <button onclick="openPaymentDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 font-medium text-blue-600">PAY-1085</td>
-                    <td class="px-6 py-4 text-gray-600">ORD-3890</td>
-                    <td class="px-6 py-4 text-gray-800">Ana Reyes</td>
-                    <td class="px-6 py-4 font-semibold text-gray-900">₱2,890.00</td>
-                    <td class="px-6 py-4 text-gray-600">Maya</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Verified</span></td>
-                    <td class="px-6 py-4 text-gray-600">Feb 11, 2026 4:32 PM</td>
-                    <td class="px-6 py-4 text-right">
-                        <div class="flex justify-end space-x-2">
-                            <button class="px-3 py-1.5 text-xs font-medium text-gray-500 bg-gray-100 rounded-lg cursor-not-allowed" disabled>Verify</button>
-                            <button class="px-3 py-1.5 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition">Refund</button>
-                            <button onclick="openPaymentDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 font-medium text-blue-600">PAY-1084</td>
-                    <td class="px-6 py-4 text-gray-600">ORD-3889</td>
-                    <td class="px-6 py-4 text-gray-800">Pedro Santos</td>
-                    <td class="px-6 py-4 font-semibold text-gray-900">₱780.00</td>
-                    <td class="px-6 py-4 text-gray-600">GCash</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-red-100 text-red-700">Failed</span></td>
-                    <td class="px-6 py-4 text-gray-500">—</td>
-                    <td class="px-6 py-4 text-right">
-                        <div class="flex justify-end space-x-2">
-                            <button class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Verify</button>
-                            <button class="px-3 py-1.5 text-xs font-medium text-gray-400 rounded-lg cursor-not-allowed" disabled>Refund</button>
-                            <button onclick="openPaymentDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 font-medium text-blue-600">PAY-1083</td>
-                    <td class="px-6 py-4 text-gray-600">ORD-3888</td>
-                    <td class="px-6 py-4 text-gray-800">Carmen Villanueva</td>
-                    <td class="px-6 py-4 font-semibold text-gray-900">₱1,520.00</td>
-                    <td class="px-6 py-4 text-gray-600">Credit Card</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-purple-100 text-purple-700">Refunded</span></td>
-                    <td class="px-6 py-4 text-gray-600">Feb 10, 2026 11:20 AM</td>
-                    <td class="px-6 py-4 text-right">
-                        <div class="flex justify-end space-x-2">
-                            <button class="px-3 py-1.5 text-xs font-medium text-gray-500 bg-gray-100 rounded-lg cursor-not-allowed" disabled>Verify</button>
-                            <button class="px-3 py-1.5 text-xs font-medium text-gray-400 rounded-lg cursor-not-allowed" disabled>Refund</button>
-                            <button onclick="openPaymentDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 font-medium text-blue-600">PAY-1082</td>
-                    <td class="px-6 py-4 text-gray-600">ORD-3887</td>
-                    <td class="px-6 py-4 text-gray-800">Rico Magno</td>
-                    <td class="px-6 py-4 font-semibold text-gray-900">₱650.00</td>
-                    <td class="px-6 py-4 text-gray-600">GrabPay</td>
-                    <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">Verified</span></td>
-                    <td class="px-6 py-4 text-gray-600">Feb 10, 2026 9:45 AM</td>
-                    <td class="px-6 py-4 text-right">
-                        <div class="flex justify-end space-x-2">
-                            <button class="px-3 py-1.5 text-xs font-medium text-gray-500 bg-gray-100 rounded-lg cursor-not-allowed" disabled>Verify</button>
-                            <button class="px-3 py-1.5 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition">Refund</button>
-                            <button onclick="openPaymentDetailModal()" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View</button>
-                        </div>
-                    </td>
-                </tr>
+            <tbody class="divide-y divide-gray-50" id="paymentsTableBody">
+                @foreach (var p in payments)
+                {
+                    var customerName = p.Order?.User?.FullName ?? "—";
+                    var orderNumber = p.Order?.OrderNumber ?? $"ORD-{p.OrderId}";
+                    var statusBadgeClass = p.PaymentStatus switch
+                    {
+                        "Paid" => "bg-green-100 text-green-700",
+                        "Pending" => "bg-amber-100 text-amber-700",
+                        "Failed" => "bg-red-100 text-red-700",
+                        "Refunded" => "bg-purple-100 text-purple-700",
+                        _ => "bg-gray-100 text-gray-700"
+                    };
+                    var datePaidDisplay = p.PaymentStatus == "Paid" ? p.PaymentDate.ToString("MMM dd, yyyy h:mm tt") : "—";
+                    var isPaid = p.PaymentStatus == "Paid";
+                    <tr class="pay-row hover:bg-gray-50 transition" data-status="@p.PaymentStatus">
+                        <td class="px-6 py-4 font-medium text-blue-600">PAY-@p.Id</td>
+                        <td class="px-6 py-4 text-gray-600">@orderNumber</td>
+                        <td class="px-6 py-4 text-gray-800">@customerName</td>
+                        <td class="px-6 py-4 font-semibold text-gray-900">₱@p.Amount.ToString("N2")</td>
+                        <td class="px-6 py-4 text-gray-600">@(p.PaymentMethod ?? "—")</td>
+                        <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full @statusBadgeClass">@p.PaymentStatus</span></td>
+                        <td class="px-6 py-4 text-gray-600">@datePaidDisplay</td>
+                        <td class="px-6 py-4 text-right">
+                            <div class="flex justify-end space-x-2">
+                                @if (isPaid)
+                                {
+                                    <button type="button" class="px-3 py-1.5 text-xs font-medium text-gray-500 bg-gray-100 rounded-lg cursor-not-allowed" disabled>Verify</button>
+                                }
+                                else
+                                {
+                                    <form asp-controller="SuperAdmin" asp-action="UpdatePaymentStatus" method="post" class="inline">
+                                        <input type="hidden" name="paymentId" value="@p.Id" />
+                                        <input type="hidden" name="status" value="Paid" />
+                                        <button type="submit" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Verify</button>
+                                    </form>
+                                }
+                                @if (isPaid)
+                                {
+                                    <form asp-controller="SuperAdmin" asp-action="UpdatePaymentStatus" method="post" class="inline">
+                                        <input type="hidden" name="paymentId" value="@p.Id" />
+                                        <input type="hidden" name="status" value="Refunded" />
+                                        <button type="submit" class="px-3 py-1.5 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition">Refund</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <button type="button" class="px-3 py-1.5 text-xs font-medium text-gray-400 rounded-lg cursor-not-allowed" disabled>Refund</button>
+                                }
+                                <button type="button" class="view-payment-btn px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition"
+                                        data-id="@p.Id"
+                                        data-order-id="@p.OrderId"
+                                        data-order-number="@orderNumber"
+                                        data-customer="@customerName"
+                                        data-amount="@p.Amount.ToString("N2")"
+                                        data-method="@(p.PaymentMethod ?? "—")"
+                                        data-status="@p.PaymentStatus"
+                                        data-date="@datePaidDisplay"
+                                        data-transaction="@(p.TransactionId ?? "—")">View</button>
+                            </div>
+                        </td>
+                    </tr>
+                }
             </tbody>
         </table>
+    </div>
+
+    @if (!payments.Any())
+    {
+        <div class="px-6 py-12 text-center text-gray-500">No payments found.</div>
+    }
+
+    <!-- Pagination -->
+    <div id="paginationContainer" class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
+        <p class="text-sm text-gray-500">Showing <span id="paginationInfo" class="font-medium text-gray-700">0</span> of <span id="totalCount" class="font-medium text-gray-700">@payments.Count</span> results</p>
+        <nav class="flex items-center space-x-2" id="paginationNav">
+            <button type="button" id="prevBtn" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition disabled:opacity-50 disabled:cursor-not-allowed">Previous</button>
+            <div id="pageNumbers" class="flex space-x-1"></div>
+            <button type="button" id="nextBtn" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
+        </nav>
     </div>
 </div>
 
@@ -144,46 +191,32 @@
     <div class="flex min-h-screen items-center justify-center p-4">
         <div class="relative w-full max-w-lg overflow-hidden rounded-xl bg-white shadow-xl">
             <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
-                <h3 class="text-lg font-bold text-gray-800">Payment Details - PAY-1087</h3>
+                <h3 id="modalPaymentId" class="text-lg font-bold text-gray-800">Payment Details</h3>
                 <button type="button" id="closePaymentDetailBtn" class="p-2 text-gray-500 transition rounded-lg hover:bg-gray-100 hover:text-gray-700">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
             <div class="p-6 space-y-6">
                 <div>
-                    <h4 class="mb-2 text-sm font-semibold text-gray-800">PayMongo Transaction Reference</h4>
+                    <h4 class="mb-2 text-sm font-semibold text-gray-800">Transaction Reference</h4>
                     <div class="p-4 rounded-lg bg-gray-50">
-                        <p class="text-sm font-mono text-gray-800">pay_bx8k2m3n4p5q6r7s8t9u0v1w2</p>
-                    </div>
-                </div>
-                <div>
-                    <h4 class="mb-2 text-sm font-semibold text-gray-800">Payment Breakdown</h4>
-                    <div class="border border-gray-100 rounded-lg divide-y divide-gray-50">
-                        <div class="flex justify-between px-4 py-3">
-                            <span class="text-sm text-gray-600">Order Subtotal</span>
-                            <span class="text-sm font-medium text-gray-900">₱1,195.00</span>
-                        </div>
-                        <div class="flex justify-between px-4 py-3">
-                            <span class="text-sm text-gray-600">Shipping Fee</span>
-                            <span class="text-sm font-medium text-gray-900">₱50.00</span>
-                        </div>
-                        <div class="flex justify-between px-4 py-3">
-                            <span class="text-sm text-gray-600">Tax</span>
-                            <span class="text-sm font-medium text-gray-900">₱0.00</span>
-                        </div>
-                        <div class="flex justify-between px-4 py-3 border-t border-gray-200">
-                            <span class="font-semibold text-gray-800">Total Paid</span>
-                            <span class="font-bold text-green-600">₱1,245.00</span>
-                        </div>
+                        <p id="modalTransactionId" class="text-sm font-mono text-gray-800">—</p>
                     </div>
                 </div>
                 <div>
                     <h4 class="mb-2 text-sm font-semibold text-gray-800">Transaction Info</h4>
                     <div class="p-4 rounded-lg bg-gray-50 space-y-2">
-                        <p class="text-sm text-gray-700"><span class="font-medium">Payment Method:</span> GCash</p>
-                        <p class="text-sm text-gray-700"><span class="font-medium">Status:</span> Verified</p>
-                        <p class="text-sm text-gray-700"><span class="font-medium">Date Paid:</span> Feb 12, 2026 2:15 PM</p>
-                        <p class="text-sm text-gray-700"><span class="font-medium">Customer:</span> Maria Cruz</p>
+                        <p class="text-sm text-gray-700"><span class="font-medium">Payment Method:</span> <span id="modalPaymentMethod">—</span></p>
+                        <p class="text-sm text-gray-700"><span class="font-medium">Status:</span> <span id="modalStatus">—</span></p>
+                        <p class="text-sm text-gray-700"><span class="font-medium">Date Paid:</span> <span id="modalDatePaid">—</span></p>
+                        <p class="text-sm text-gray-700"><span class="font-medium">Customer:</span> <span id="modalCustomer">—</span></p>
+                        <p class="text-sm text-gray-700"><span class="font-medium">Order:</span> <span id="modalOrderNumber">—</span></p>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="mb-2 text-sm font-semibold text-gray-800">Amount</h4>
+                    <div class="p-4 rounded-lg bg-gray-50">
+                        <p class="text-lg font-bold text-green-600"><span id="modalAmount">₱0.00</span></p>
                     </div>
                 </div>
             </div>
@@ -195,12 +228,111 @@
 </div>
 
 @section Scripts {
+<style>
+    .animate-fade-in { animation: fadeIn 0.3s ease-out; }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
 <script>
-function openPaymentDetailModal() {
-    document.getElementById('paymentDetailModal').classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
-}
-document.addEventListener('DOMContentLoaded', function() {
+(function() {
+    var ITEMS_PER_PAGE = 10;
+    var currentFilter = 'all';
+    var currentPage = 1;
+
+    // Toast auto-dismiss
+    var toast = document.getElementById('successToast');
+    if (toast) {
+        setTimeout(function() {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.3s';
+            setTimeout(function() { toast.remove(); }, 300);
+        }, 4000);
+    }
+
+    // Filter tabs
+    document.querySelectorAll('.filter-tab').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.filter-tab').forEach(function(b) {
+                b.classList.remove('bg-blue-600', 'text-white', 'font-semibold');
+                b.classList.add('font-medium', 'text-gray-600');
+            });
+            btn.classList.add('bg-blue-600', 'text-white', 'font-semibold');
+            btn.classList.remove('font-medium', 'text-gray-600');
+            currentFilter = btn.getAttribute('data-filter');
+            currentPage = 1;
+            applyFilterAndPagination();
+        });
+    });
+
+    function getVisibleRows() {
+        var rows = document.querySelectorAll('.pay-row');
+        return Array.from(rows).filter(function(row) {
+            if (currentFilter === 'all') return true;
+            return row.getAttribute('data-status') === currentFilter;
+        });
+    }
+
+    function applyFilterAndPagination() {
+        var allRows = document.querySelectorAll('.pay-row');
+        var visible = getVisibleRows();
+        var total = visible.length;
+        var totalPages = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE));
+        currentPage = Math.min(currentPage, totalPages);
+        var start = (currentPage - 1) * ITEMS_PER_PAGE;
+        var end = Math.min(start + ITEMS_PER_PAGE, total);
+
+        allRows.forEach(function(row) { row.style.display = 'none'; });
+        for (var i = start; i < end && i < visible.length; i++) {
+            visible[i].style.display = '';
+        }
+
+        document.getElementById('paginationInfo').textContent = total === 0 ? '0' : (start + 1) + ' to ' + end;
+        document.getElementById('totalCount').textContent = total;
+
+        document.getElementById('prevBtn').disabled = currentPage <= 1;
+        document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+
+        document.getElementById('prevBtn').onclick = function() {
+            if (currentPage > 1) { currentPage--; applyFilterAndPagination(); }
+        };
+        document.getElementById('nextBtn').onclick = function() {
+            if (currentPage < totalPages) { currentPage++; applyFilterAndPagination(); }
+        };
+
+        var pageNumbers = document.getElementById('pageNumbers');
+        pageNumbers.innerHTML = '';
+        for (var p = 1; p <= totalPages; p++) {
+            var pageBtn = document.createElement('button');
+            pageBtn.type = 'button';
+            pageBtn.className = 'inline-flex items-center justify-center min-w-[2rem] px-3 py-2 text-sm font-medium rounded-lg transition ' + (p === currentPage ? 'text-white bg-blue-600' : 'text-gray-600 border border-gray-200 bg-white hover:bg-gray-50');
+            pageBtn.textContent = p;
+            (function(page) {
+                pageBtn.addEventListener('click', function() {
+                    currentPage = page;
+                    applyFilterAndPagination();
+                });
+            })(p);
+            pageNumbers.appendChild(pageBtn);
+        }
+    }
+
+    applyFilterAndPagination();
+
+    // View modal
+    document.querySelectorAll('.view-payment-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.getElementById('modalPaymentId').textContent = 'Payment Details - PAY-' + btn.getAttribute('data-id');
+            document.getElementById('modalTransactionId').textContent = btn.getAttribute('data-transaction') || '—';
+            document.getElementById('modalPaymentMethod').textContent = btn.getAttribute('data-method') || '—';
+            document.getElementById('modalStatus').textContent = btn.getAttribute('data-status') || '—';
+            document.getElementById('modalDatePaid').textContent = btn.getAttribute('data-date') || '—';
+            document.getElementById('modalCustomer').textContent = btn.getAttribute('data-customer') || '—';
+            document.getElementById('modalOrderNumber').textContent = btn.getAttribute('data-order-number') || '—';
+            document.getElementById('modalAmount').textContent = '₱' + (btn.getAttribute('data-amount') || '0.00');
+            document.getElementById('paymentDetailModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        });
+    });
+
     var modal = document.getElementById('paymentDetailModal');
     var closeBtn = document.getElementById('closePaymentDetailBtn');
     var closeBtn2 = document.getElementById('paymentDetailCloseBtn');
@@ -211,9 +343,9 @@ document.addEventListener('DOMContentLoaded', function() {
         document.body.style.overflow = '';
     }
 
-    closeBtn.addEventListener('click', closeModal);
-    closeBtn2.addEventListener('click', closeModal);
-    backdrop.addEventListener('click', closeModal);
-});
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (closeBtn2) closeBtn2.addEventListener('click', closeModal);
+    if (backdrop) backdrop.addEventListener('click', closeModal);
+})();
 </script>
 }

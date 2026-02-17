@@ -10,11 +10,115 @@ namespace BookEase.Data
         {
         }
 
+        public DbSet<User> Users { get; set; }
         public DbSet<Book> Books { get; set; }
+        public DbSet<Inventory> Inventory { get; set; }
+        public DbSet<CartItem> CartItems { get; set; }
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderItem> OrderItems { get; set; }
+        public DbSet<Invoice> Invoices { get; set; }
+        public DbSet<Payment> Payments { get; set; }
+        public DbSet<SupportTicket> SupportRequests { get; set; }
+        public DbSet<TicketReply> TicketReplies { get; set; }
+        public DbSet<SystemSetting> SystemSettings { get; set; }
+        public DbSet<AuditLog> AuditLogs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            // Seed initial data
+            // ── User ──
+            modelBuilder.Entity<User>(entity =>
+            {
+                entity.HasIndex(u => u.Email).IsUnique();
+            });
+
+            // ── Inventory → Book (1:1) ──
+            modelBuilder.Entity<Inventory>(entity =>
+            {
+                entity.HasOne(i => i.Book)
+                      .WithOne()
+                      .HasForeignKey<Inventory>(i => i.BookId)
+                      .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // ── CartItem → User ──
+            modelBuilder.Entity<CartItem>(entity =>
+            {
+                entity.HasOne(c => c.User)
+                      .WithMany()
+                      .HasForeignKey(c => c.UserId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(c => c.Book)
+                      .WithMany()
+                      .HasForeignKey(c => c.BookId)
+                      .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // ── Order → User ──
+            modelBuilder.Entity<Order>(entity =>
+            {
+                entity.HasOne(o => o.User)
+                      .WithMany()
+                      .HasForeignKey(o => o.UserId)
+                      .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // ── OrderItem → Order, Book ──
+            modelBuilder.Entity<OrderItem>(entity =>
+            {
+                entity.HasOne(oi => oi.Order)
+                      .WithMany(o => o.Items)
+                      .HasForeignKey(oi => oi.OrderId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(oi => oi.Book)
+                      .WithMany()
+                      .HasForeignKey(oi => oi.BookId)
+                      .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // ── Invoice → Order ──
+            modelBuilder.Entity<Invoice>(entity =>
+            {
+                entity.HasOne(inv => inv.Order)
+                      .WithMany()
+                      .HasForeignKey(inv => inv.OrderId)
+                      .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // ── Payment → Order ──
+            modelBuilder.Entity<Payment>(entity =>
+            {
+                entity.HasOne(p => p.Order)
+                      .WithMany(o => o.Payments)
+                      .HasForeignKey(p => p.OrderId)
+                      .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // ── SupportRequest → User, Order ──
+            modelBuilder.Entity<SupportTicket>(entity =>
+            {
+                entity.HasOne(s => s.User)
+                      .WithMany()
+                      .HasForeignKey(s => s.UserId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(s => s.Order)
+                      .WithMany()
+                      .HasForeignKey(s => s.OrderId)
+                      .OnDelete(DeleteBehavior.NoAction);
+            });
+
+            // ── TicketReply → SupportTicket ──
+            modelBuilder.Entity<TicketReply>(entity =>
+            {
+                entity.HasOne(r => r.Ticket)
+                      .WithMany(t => t.Replies)
+                      .HasForeignKey(r => r.TicketId)
+                      .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // ── Seed initial book data ──
             modelBuilder.Entity<Book>().HasData(
                 new Book
                 {

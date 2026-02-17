@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Notification Bell Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="p-8">
+    <h1 class="text-2xl font-bold mb-4">Notification Bell Test</h1>
+    
+    <div class="mb-4">
+        <button id="runTest" class="bg-blue-600 text-white px-4 py-2 rounded">Run Test</button>
+        <button id="clearLog" class="bg-gray-600 text-white px-4 py-2 rounded ml-2">Clear Log</button>
+    </div>
+    
+    <div id="testLog" class="bg-gray-100 p-4 rounded font-mono text-sm"></div>
+    
+    <script>
+        const log = [];
+        const logEl = document.getElementById('testLog');
+        
+        function addLog(msg, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? 'text-red-600' : type === 'success' ? 'text-green-600' : 'text-blue-600';
+            log.push(`[${timestamp}] ${msg}`);
+            logEl.innerHTML = log.map(l => `<div class="${color}">${l}</div>`).join('');
+        }
+        
+        document.getElementById('clearLog').addEventListener('click', () => {
+            log.length = 0;
+            logEl.innerHTML = '';
+        });
+        
+        document.getElementById('runTest').addEventListener('click', async () => {
+            addLog('Starting notification bell test...');
+            
+            // Open the Customer Orders page
+            addLog('Opening http://localhost:5240/Customer/Orders in new window...');
+            const win = window.open('http://localhost:5240/Customer/Orders', '_blank');
+            
+            if (!win) {
+                addLog('Failed to open window - popup blocked?', 'error');
+                return;
+            }
+            
+            // Wait for page to load
+            await new Promise(resolve => setTimeout(resolve, 3000));
+            
+            try {
+                // Try to access the notification bell
+                const bellBtn = win.document.getElementById('cuNotifBellBtn');
+                const dropdown = win.document.getElementById('cuNotifDropdown');
+                const container = win.document.getElementById('cuNotifContainer');
+                
+                addLog(`Bell button found: ${!!bellBtn}`, bellBtn ? 'success' : 'error');
+                addLog(`Dropdown found: ${!!dropdown}`, dropdown ? 'success' : 'error');
+                addLog(`Container found: ${!!container}`, container ? 'success' : 'error');
+                
+                if (bellBtn) {
+                    addLog(`Bell button classes: ${bellBtn.className}`);
+                    addLog(`Bell button display: ${window.getComputedStyle(bellBtn).display}`);
+                    addLog(`Bell button visibility: ${window.getComputedStyle(bellBtn).visibility}`);
+                    addLog(`Bell button z-index: ${window.getComputedStyle(bellBtn).zIndex}`);
+                    
+                    const rect = bellBtn.getBoundingClientRect();
+                    addLog(`Bell button position: top=${rect.top}, left=${rect.left}, width=${rect.width}, height=${rect.height}`);
+                    
+                    // Check if anything is overlapping
+                    const elementAtPoint = win.document.elementFromPoint(rect.left + rect.width/2, rect.top + rect.height/2);
+                    addLog(`Element at bell button center: ${elementAtPoint?.tagName} ${elementAtPoint?.id || ''} ${elementAtPoint?.className || ''}`);
+                    
+                    if (elementAtPoint !== bellBtn && !bellBtn.contains(elementAtPoint)) {
+                        addLog('WARNING: Bell button is being overlapped by another element!', 'error');
+                    }
+                }
+                
+                if (dropdown) {
+                    addLog(`Dropdown display before click: ${dropdown.style.display}`);
+                    addLog(`Dropdown computed display: ${window.getComputedStyle(dropdown).display}`);
+                }
+                
+                // Try to click the bell
+                if (bellBtn) {
+                    addLog('Attempting to click bell button...');
+                    bellBtn.click();
+                    
+                    // Wait a bit
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                    
+                    if (dropdown) {
+                        addLog(`Dropdown display after click: ${dropdown.style.display}`, dropdown.style.display === 'block' ? 'success' : 'error');
+                        addLog(`Dropdown computed display after click: ${window.getComputedStyle(dropdown).display}`);
+                        
+                        if (dropdown.style.display === 'block') {
+                            addLog('✓ SUCCESS: Dropdown appeared!', 'success');
+                        } else {
+                            addLog('✗ FAILURE: Dropdown did not appear', 'error');
+                        }
+                    }
+                }
+                
+                // Check for JS errors
+                addLog('Checking console for errors...');
+                // Note: Can't easily access console errors from another window
+                
+            } catch (error) {
+                addLog(`Error during test: ${error.message}`, 'error');
+            }
+        });
+    </script>
+</body>
+</html>

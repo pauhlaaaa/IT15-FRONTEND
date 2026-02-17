@@ -98,75 +98,41 @@
         <!-- Right - Books Grid -->
         <div class="flex-1 min-w-0">
             @{
-                var allBooks = new[]
-                {
-                    new { Title = "Noli Me Tangere", Author = "Jose Rizal", Price = 299, Category = "Fiction", Img = "https://picsum.photos/seed/noli/300/400" },
-                    new { Title = "El Filibusterismo", Author = "Jose Rizal", Price = 349, Category = "Fiction", Img = "https://picsum.photos/seed/elfili/300/400" },
-                    new { Title = "The Little Prince", Author = "Antoine de Saint-Exupery", Price = 450, Category = "Fiction", Img = "https://picsum.photos/seed/prince/300/400" },
-                    new { Title = "The Alchemist", Author = "Paulo Coelho", Price = 399, Category = "Fiction", Img = "https://picsum.photos/seed/alchemist/300/400" },
-                    new { Title = "Florante at Laura", Author = "Francisco Balagtas", Price = 199, Category = "Fiction", Img = "https://picsum.photos/seed/florante/300/400" },
-                    new { Title = "Atomic Habits", Author = "James Clear", Price = 650, Category = "Self-Help", Img = "https://picsum.photos/seed/atomic/300/400" },
-                    new { Title = "Rich Dad Poor Dad", Author = "Robert Kiyosaki", Price = 550, Category = "Business", Img = "https://picsum.photos/seed/richdad/300/400" },
-                    new { Title = "Think and Grow Rich", Author = "Napoleon Hill", Price = 599, Category = "Business", Img = "https://picsum.photos/seed/think/300/400" },
-                    new { Title = "Sapiens", Author = "Yuval Noah Harari", Price = 680, Category = "Non-Fiction", Img = "https://picsum.photos/seed/sapiens/300/400" },
-                    new { Title = "Introduction to Algorithms", Author = "Thomas Cormen", Price = 1200, Category = "Academic", Img = "https://picsum.photos/seed/algorithms/300/400" },
-                    new { Title = "The Art of War", Author = "Sun Tzu", Price = 250, Category = "Non-Fiction", Img = "https://picsum.photos/seed/artofwar/300/400" },
-                    new { Title = "How to Win Friends", Author = "Dale Carnegie", Price = 480, Category = "Self-Help", Img = "https://picsum.photos/seed/winfriends/300/400" },
-                };
-
-                var filtered = allBooks.AsEnumerable();
-                if (!string.IsNullOrWhiteSpace(category))
-                {
-                    filtered = filtered.Where(b => b.Category == category);
-                }
-                var searchBooks = filtered.ToArray();
+                var books = ViewBag.Books as List<BookEase.Models.GoogleBookResult> ?? new List<BookEase.Models.GoogleBookResult>();
+                var defaultThumb = "https://via.placeholder.com/300x400?text=No+Cover";
             }
 
-            <p class="text-[13px] text-gray-500 mb-4">@searchBooks.Length results found</p>
+            <p class="text-[13px] text-gray-500 mb-4">@books.Count results found</p>
             <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-                @foreach (var book in searchBooks)
+                @foreach (var book in books)
                 {
+                    var thumb = !string.IsNullOrEmpty(book.ThumbnailUrl) ? book.ThumbnailUrl : defaultThumb;
                     <div class="book-card bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                        <div class="relative h-44 overflow-hidden">
-                            <img src="@book.Img" alt="@book.Title" class="w-full h-full object-cover" loading="lazy" />
+                        <div class="relative h-44 overflow-hidden bg-gray-50 flex items-center justify-center">
+                            <img src="@thumb" alt="@book.Title" class="h-full object-contain" loading="lazy" />
                         </div>
                         <div class="p-3">
-                            <h3 class="font-semibold text-[13px] text-gray-800 truncate">@book.Title</h3>
-                            <p class="text-[12px] text-gray-500">@book.Author</p>
+                            <h3 class="font-semibold text-[13px] text-gray-800 truncate" title="@book.Title">@book.Title</h3>
+                            <p class="text-[12px] text-gray-500 truncate">@book.AuthorsDisplay</p>
                             <span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-medium text-blue-600 bg-blue-50 rounded-full">@book.Category</span>
-                            <div class="flex items-center gap-1 my-1">
-                                @for (int i = 0; i < 5; i++) { <svg class="w-3.5 h-3.5 text-amber-400 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg> }
-                            </div>
-                            <p class="text-[13px] font-bold text-blue-600 mb-2">₱@book.Price</p>
-                            <div class="flex gap-2">
-                                <a asp-controller="Cart" asp-action="AddToCart" asp-route-bookTitle="@book.Title" asp-route-price="@book.Price" asp-route-imageUrl="@book.Img" class="flex-1 py-2 text-center text-[12px] font-medium border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition">Add to Cart</a>
-                                <a asp-controller="Customer" asp-action="Checkout" class="flex-1 py-2 text-center text-[12px] font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Buy Now</a>
+                            <p class="text-[11px] text-gray-400 mt-1 line-clamp-2">@book.Description</p>
+                            <p class="text-[11px] text-gray-400 mt-1">@book.PublishedDate</p>
+                            <div class="flex gap-2 mt-2">
+                                <a asp-controller="Cart" asp-action="AddToCart" asp-route-bookTitle="@book.Title" asp-route-price="0" asp-route-imageUrl="@thumb" class="flex-1 py-2 text-center text-[12px] font-medium border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition">Add to Cart</a>
+                                <a asp-controller="Customer" asp-action="BookDetails" asp-route-id="@book.Id" class="flex-1 py-2 text-center text-[12px] font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">View Details</a>
                             </div>
                         </div>
                     </div>
                 }
             </div>
 
-            @if (searchBooks.Length == 0)
+            @if (books.Count == 0)
             {
                 <div class="text-center py-16">
                     <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                    <p class="text-gray-500 text-[13px]">No books found in this category.</p>
+                    <p class="text-gray-500 text-[13px]">No books found. Try a different search term.</p>
                     <a asp-controller="Customer" asp-action="Search" class="inline-block mt-3 text-blue-600 hover:underline text-[13px] font-medium">Browse all books</a>
                 </div>
-            }
-
-            <!-- Pagination -->
-            @if (searchBooks.Length > 0)
-            {
-                <nav class="mt-8 flex justify-center">
-                    <ul class="flex items-center gap-2">
-                        <li><a href="#" class="px-3 py-2 text-[13px] text-gray-500 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">Previous</a></li>
-                        <li><a href="#" class="px-3 py-2 text-[13px] font-medium bg-blue-600 text-white rounded-lg">1</a></li>
-                        <li><a href="#" class="px-3 py-2 text-[13px] text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-blue-50">2</a></li>
-                        <li><a href="#" class="px-3 py-2 text-[13px] text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-blue-50">Next</a></li>
-                    </ul>
-                </nav>
             }
         </div>
     </div>

@@ -16,7 +16,7 @@
     <title>@ViewData["Title"] - BookEase</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -26,7 +26,7 @@
                         'cream': 'rgb(254,243,199)',
                         'cream-dark': '#fde68a',
                     },
-                    fontFamily: { 'inter': ['Inter', 'sans-serif'] },
+                    fontFamily: { 'poppins': ['Poppins', 'sans-serif'] },
                     fontSize: { 'base': ['12px', '1.5'] },
                 }
             }
@@ -34,7 +34,7 @@
     </script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <style>
-        * { font-family: 'Inter', sans-serif; }
+        * { font-family: 'Poppins', sans-serif; }
         .cu-navbar { background: rgb(254, 243, 199); border-bottom: 1px solid #fde68a; }
         .cu-search:focus { box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
         .cu-profile-dd { display: none; }
@@ -52,13 +52,13 @@
         .cu-main-bg table tbody tr:hover { background-color: #f9fafb; }
     </style>
 </head>
-<body class="font-inter bg-white text-base">
+<body class="font-poppins bg-white text-base">
     <div class="min-h-screen bg-white">
 
         <!-- ═══════════ TOP NAVBAR (cream, same as homepage) ═══════════ -->
-        <header class="fixed top-0 left-0 right-0 z-50 cu-navbar">
-            <div class="max-w-[1800px] mx-auto px-4">
-                <div class="flex items-center justify-between h-14">
+        <header class="fixed top-0 left-0 right-0 z-50 cu-navbar" style="overflow:visible;">
+            <div class="max-w-[1800px] mx-auto px-4" style="overflow:visible;">
+                <div class="flex items-center justify-between h-14" style="overflow:visible;">
                     <!-- Left: Logo -->
                     <a href="/" class="flex items-center space-x-2 flex-shrink-0">
                         <img src="~/images/logo.png" alt="BookEase" class="w-8 h-8 object-contain rounded-full" />
@@ -76,15 +76,29 @@
                     </div>
 
                     <!-- Right: Cart + Notifications + Profile -->
-                    <div class="flex items-center space-x-2 flex-shrink-0">
+                    <div class="flex items-center space-x-2 flex-shrink-0" style="overflow:visible;">
                         <a href="/Cart" class="relative text-gray-700 hover:text-blue-700 transition p-1.5" title="Cart">
                             <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                             <span class="absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 rounded-full leading-none">0</span>
                         </a>
-                        <button class="relative text-gray-700 hover:text-blue-700 transition p-1.5" title="Notifications">
-                            <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
-                            <span class="absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 rounded-full leading-none">3</span>
-                        </button>
+                        <div class="relative" id="cuNotifContainer">
+                            <button id="cuNotifBellBtn" class="relative text-gray-700 hover:text-blue-700 transition p-1.5" title="Notifications">
+                                <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                                <span id="cuNotifBadge" class="absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 rounded-full leading-none" style="display:none;">0</span>
+                            </button>
+                            <div id="cuNotifDropdown" class="absolute right-0 top-full mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-100 z-[999]" style="display:none;">
+                                <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+                                    <h4 class="text-[13px] font-semibold text-gray-800">Notifications</h4>
+                                    <span id="cuNotifCountLabel" class="text-[11px] text-gray-400"></span>
+                                </div>
+                                <div id="cuNotifList" class="max-h-72 overflow-y-auto">
+                                    <div class="px-4 py-6 text-center text-[12px] text-gray-400">Loading...</div>
+                                </div>
+                                <div class="px-4 py-2.5 border-t border-gray-100 text-center">
+                                    <a href="/Customer/Orders" class="text-[12px] font-medium text-blue-600 hover:text-blue-700">View all orders</a>
+                                </div>
+                            </div>
+                        </div>
 
                         <div class="w-px h-6 bg-gray-300/60 mx-1"></div>
 
@@ -223,6 +237,94 @@
     @await Html.PartialAsync("_ActionModals")
     @await Html.PartialAsync("_SidebarCollapse")
     <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var bellBtn = document.getElementById('cuNotifBellBtn');
+            var dropdown = document.getElementById('cuNotifDropdown');
+            var badge = document.getElementById('cuNotifBadge');
+            var notifList = document.getElementById('cuNotifList');
+            var notifCountLabel = document.getElementById('cuNotifCountLabel');
+            var isDropdownOpen = false;
+
+            function showDropdown() {
+                dropdown.style.display = 'block';
+                isDropdownOpen = true;
+                loadCuNotifications();
+            }
+
+            function hideDropdown() {
+                dropdown.style.display = 'none';
+                isDropdownOpen = false;
+            }
+
+            if (bellBtn && dropdown) {
+                dropdown.style.display = 'none';
+
+                bellBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (isDropdownOpen) {
+                        hideDropdown();
+                    } else {
+                        showDropdown();
+                    }
+                });
+
+                document.addEventListener('click', function (e) {
+                    var container = document.getElementById('cuNotifContainer');
+                    if (container && !container.contains(e.target) && isDropdownOpen) {
+                        hideDropdown();
+                    }
+                });
+            }
+
+            function getCuNotifIcon(type) {
+                var colors = { info: 'bg-blue-100 text-blue-600', success: 'bg-green-100 text-green-600', warning: 'bg-amber-100 text-amber-600', danger: 'bg-red-100 text-red-600' };
+                var cls = colors[type] || colors.info;
+                var icons = {
+                    order: '<path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>',
+                    success: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+                    info: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+                    warning: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>'
+                };
+                return '<div class="flex-shrink-0 w-9 h-9 rounded-full ' + cls + ' flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">' + (icons[type] || icons.order) + '</svg></div>';
+            }
+
+            function loadCuNotifications() {
+                fetch('/Home/GetCustomerNotifications')
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (data.count > 0) {
+                            badge.textContent = data.count > 9 ? '9+' : data.count;
+                            badge.style.display = 'flex';
+                        } else {
+                            badge.style.display = 'none';
+                        }
+                        notifCountLabel.textContent = data.count + ' notification' + (data.count !== 1 ? 's' : '');
+                        if (data.notifications.length === 0) {
+                            notifList.innerHTML = '<div class="px-4 py-8 text-center"><svg class="w-10 h-10 mx-auto text-gray-200 mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg><p class="text-[12px] text-gray-400">No new notifications</p></div>';
+                        } else {
+                            var html = '';
+                            data.notifications.forEach(function (n) {
+                                html += '<a href="' + n.link + '" class="flex items-start gap-3 px-4 py-3 hover:bg-gray-50 transition border-b border-gray-50 last:border-0">';
+                                html += getCuNotifIcon(n.icon);
+                                html += '<div class="min-w-0 flex-1"><p class="text-[12px] text-gray-700 leading-snug">' + n.message + '</p><p class="text-[10px] text-gray-400 mt-0.5">' + n.time + '</p></div>';
+                                html += '</a>';
+                            });
+                            notifList.innerHTML = html;
+                        }
+                    })
+                    .catch(function () {
+                        notifList.innerHTML = '<div class="px-4 py-6 text-center text-[12px] text-gray-400">Unable to load notifications</div>';
+                        badge.style.display = 'none';
+                    });
+            }
+
+            loadCuNotifications();
+        });
+    </script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

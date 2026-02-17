@@ -1,11 +1,42 @@
+@using BookEase.Models
 @{
     Layout = "_AdminLayout";
     ViewData["Title"] = "Invoice Management";
+    var invoices = ViewBag.Invoices as List<Invoice> ?? new List<Invoice>();
+    var totalCount = invoices.Count;
+    var paidCount = invoices.Count(i => string.Equals(i.Order?.PaymentStatus, "Paid", StringComparison.OrdinalIgnoreCase));
+    var unpaidCount = totalCount - paidCount;
+    var totalAmount = invoices.Sum(i => i.Amount);
+    var invMsg = TempData["InvMsg"] as string;
 }
 
-<div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-800">Invoice Management</h1>
-    <p class="mt-1 text-gray-500">Generate and manage order invoices</p>
+<!-- Toast notification -->
+@if (!string.IsNullOrEmpty(invMsg))
+{
+    <div id="invToast" class="fixed top-4 right-4 z-50 flex items-center gap-3 px-5 py-3 bg-green-600 text-white rounded-lg shadow-lg text-sm font-medium animate-slide-in">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        @invMsg
+    </div>
+}
+
+<div class="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-900">Invoice Management</h1>
+        <p class="mt-1 text-[13px] text-gray-500">Manage invoices and billing</p>
+    </div>
+    <div class="flex items-center gap-3">
+        <a href="@Url.Action("ExportInvoicesExcel", "Admin")"
+           class="inline-flex items-center px-4 py-2.5 text-[13px] font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition shrink-0">
+            <svg class="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            Export Excel
+        </a>
+        <a href="@Url.Action("ExportInvoicesPdf", "Admin")"
+           class="inline-flex items-center px-5 py-2.5 text-[13px] font-semibold text-white rounded-lg hover:opacity-90 transition shrink-0"
+           style="background-color: #2D60FF; border-radius: 8px;">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            Generate Monthly Report
+        </a>
+    </div>
 </div>
 
 <!-- Stats Row (4 cards) -->
@@ -18,7 +49,7 @@
                 </svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">1,523</p>
+        <p class="text-2xl font-bold text-gray-900">@totalCount</p>
         <p class="text-xs font-medium text-gray-500">Total Invoices</p>
     </div>
     <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
@@ -29,7 +60,7 @@
                 </svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">1,367</p>
+        <p class="text-2xl font-bold text-gray-900">@paidCount</p>
         <p class="text-xs font-medium text-gray-500">Paid</p>
     </div>
     <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
@@ -40,7 +71,7 @@
                 </svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">156</p>
+        <p class="text-2xl font-bold text-gray-900">@unpaidCount</p>
         <p class="text-xs font-medium text-gray-500">Unpaid</p>
     </div>
     <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
@@ -51,33 +82,8 @@
                 </svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">₱248,574</p>
+        <p class="text-2xl font-bold text-gray-900">₱@totalAmount.ToString("N2")</p>
         <p class="text-xs font-medium text-gray-500">Total Amount</p>
-    </div>
-</div>
-
-<!-- Filter Bar -->
-<div class="p-4 mb-6 bg-white border border-gray-100 rounded-xl shadow-sm">
-    <div class="flex flex-wrap items-center gap-4">
-        <div class="flex-1 min-w-[200px]">
-            <input type="search" placeholder="Search invoices..." class="w-full px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-        </div>
-        <select class="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" aria-label="Payment Status">
-            <option>All</option>
-            <option>Paid</option>
-            <option>Unpaid</option>
-        </select>
-        <div class="flex items-center gap-2">
-            <input type="date" class="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-            <span class="text-gray-400">to</span>
-            <input type="date" class="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-        </div>
-        <button type="button" onclick="alert('Generate Bulk Invoices triggered')" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-            </svg>
-            Generate Bulk Invoices
-        </button>
     </div>
 </div>
 
@@ -87,271 +93,151 @@
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Invoice ID</th>
-                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Order ID</th>
-                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Customer Name</th>
-                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Invoice Date</th>
-                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Amount (₱)</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Invoice #</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Order #</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Customer</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Date</th>
+                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Amount</th>
                     <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Payment Status</th>
                     <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-right text-gray-500 uppercase">Actions</th>
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">INV-2026-001</a>
-                    </td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">#ORD-2026-1842</td>
-                    <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">Juan Dela Cruz</td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Feb 14, 2026</td>
-                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱1,249.00</td>
-                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Paid</span></td>
-                    <td class="px-6 py-4 text-right whitespace-nowrap">
-                        <div class="flex flex-wrap justify-end gap-1.5">
-                            <button type="button" onclick="openViewModal('Invoice INV-2026-001', [{label:'Invoice ID',value:'INV-2026-001'},{label:'Order ID',value:'#ORD-2026-1842'},{label:'Customer',value:'Juan Dela Cruz'},{label:'Invoice Date',value:'Feb 14, 2026'},{label:'Amount',value:'₱1,249.00'},{label:'Payment Status',value:'Paid'}])" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition" title="View Invoice">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                View
-                            </button>
-                            <button type="button" onclick="downloadInvoicePDF('INV-2026-001', '#ORD-2026-1842', 'Juan Dela Cruz', 'Feb 14, 2026', '₱1,249.00', 'Paid')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition" title="Download PDF">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                PDF
-                            </button>
-                            <button type="button" onclick="alert('Regenerate triggered')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition" title="Regenerate">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                                Regenerate
-                            </button>
-                            <button type="button" onclick="alert('Email to Customer triggered')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition" title="Email to Customer">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                Email
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">INV-2026-002</a>
-                    </td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">#ORD-2026-1841</td>
-                    <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">Maria Santos</td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Feb 13, 2026</td>
-                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱589.00</td>
-                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">Unpaid</span></td>
-                    <td class="px-6 py-4 text-right whitespace-nowrap">
-                        <div class="flex flex-wrap justify-end gap-1.5">
-                            <button type="button" onclick="openViewModal('Invoice INV-2026-002', [{label:'Invoice ID',value:'INV-2026-002'},{label:'Order ID',value:'#ORD-2026-1841'},{label:'Customer',value:'Maria Santos'},{label:'Invoice Date',value:'Feb 13, 2026'},{label:'Amount',value:'₱589.00'},{label:'Payment Status',value:'Unpaid'}])" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition" title="View Invoice">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                View
-                            </button>
-                            <button type="button" onclick="downloadInvoicePDF('INV-2026-002', '#ORD-2026-1841', 'Maria Santos', 'Feb 13, 2026', '₱589.00', 'Unpaid')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition" title="Download PDF">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                PDF
-                            </button>
-                            <button type="button" onclick="alert('Regenerate triggered')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition" title="Regenerate">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                                Regenerate
-                            </button>
-                            <button type="button" onclick="alert('Email to Customer triggered')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition" title="Email to Customer">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                Email
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">INV-2026-003</a>
-                    </td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">#ORD-2026-1840</td>
-                    <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">Pedro Reyes</td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Feb 12, 2026</td>
-                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱2,150.00</td>
-                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Paid</span></td>
-                    <td class="px-6 py-4 text-right whitespace-nowrap">
-                        <div class="flex flex-wrap justify-end gap-1.5">
-                            <button type="button" onclick="openViewModal('Invoice INV-2026-003', [{label:'Invoice ID',value:'INV-2026-003'},{label:'Order ID',value:'#ORD-2026-1840'},{label:'Customer',value:'Pedro Reyes'},{label:'Invoice Date',value:'Feb 12, 2026'},{label:'Amount',value:'₱2,150.00'},{label:'Payment Status',value:'Paid'}])" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition" title="View Invoice">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                View
-                            </button>
-                            <button type="button" onclick="downloadInvoicePDF('INV-2026-003', '#ORD-2026-1840', 'Pedro Reyes', 'Feb 12, 2026', '₱2,150.00', 'Paid')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition" title="Download PDF">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                PDF
-                            </button>
-                            <button type="button" onclick="alert('Regenerate triggered')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition" title="Regenerate">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                                Regenerate
-                            </button>
-                            <button type="button" onclick="alert('Email to Customer triggered')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition" title="Email to Customer">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                Email
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">INV-2026-004</a>
-                    </td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">#ORD-2026-1839</td>
-                    <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">Ana Garcia</td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Feb 12, 2026</td>
-                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱350.00</td>
-                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">Unpaid</span></td>
-                    <td class="px-6 py-4 text-right whitespace-nowrap">
-                        <div class="flex flex-wrap justify-end gap-1.5">
-                            <button type="button" onclick="openViewModal('Invoice INV-2026-004', [{label:'Invoice ID',value:'INV-2026-004'},{label:'Order ID',value:'#ORD-2026-1839'},{label:'Customer',value:'Ana Garcia'},{label:'Invoice Date',value:'Feb 12, 2026'},{label:'Amount',value:'₱350.00'},{label:'Payment Status',value:'Unpaid'}])" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition" title="View Invoice">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                View
-                            </button>
-                            <button type="button" onclick="downloadInvoicePDF('INV-2026-004', '#ORD-2026-1839', 'Ana Garcia', 'Feb 12, 2026', '₱350.00', 'Unpaid')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition" title="Download PDF">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                PDF
-                            </button>
-                            <button type="button" onclick="alert('Regenerate triggered')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition" title="Regenerate">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                                Regenerate
-                            </button>
-                            <button type="button" onclick="alert('Email to Customer triggered')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition" title="Email to Customer">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                Email
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">INV-2026-005</a>
-                    </td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">#ORD-2026-1838</td>
-                    <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">Jose Rizal Jr.</td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Feb 11, 2026</td>
-                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱899.00</td>
-                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Paid</span></td>
-                    <td class="px-6 py-4 text-right whitespace-nowrap">
-                        <div class="flex flex-wrap justify-end gap-1.5">
-                            <button type="button" onclick="openViewModal('Invoice INV-2026-005', [{label:'Invoice ID',value:'INV-2026-005'},{label:'Order ID',value:'#ORD-2026-1838'},{label:'Customer',value:'Jose Rizal Jr.'},{label:'Invoice Date',value:'Feb 11, 2026'},{label:'Amount',value:'₱899.00'},{label:'Payment Status',value:'Paid'}])" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition" title="View Invoice">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                View
-                            </button>
-                            <button type="button" onclick="downloadInvoicePDF('INV-2026-005', '#ORD-2026-1838', 'Jose Rizal Jr.', 'Feb 11, 2026', '₱899.00', 'Paid')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition" title="Download PDF">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                PDF
-                            </button>
-                            <button type="button" onclick="alert('Regenerate triggered')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition" title="Regenerate">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                                Regenerate
-                            </button>
-                            <button type="button" onclick="alert('Email to Customer triggered')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition" title="Email to Customer">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                Email
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">INV-2026-006</a>
-                    </td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">#ORD-2026-1837</td>
-                    <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">Carmen Villanueva</td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Feb 11, 2026</td>
-                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱1,520.00</td>
-                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Paid</span></td>
-                    <td class="px-6 py-4 text-right whitespace-nowrap">
-                        <div class="flex flex-wrap justify-end gap-1.5">
-                            <button type="button" onclick="openViewModal('Invoice INV-2026-006', [{label:'Invoice ID',value:'INV-2026-006'},{label:'Order ID',value:'#ORD-2026-1837'},{label:'Customer',value:'Carmen Villanueva'},{label:'Invoice Date',value:'Feb 11, 2026'},{label:'Amount',value:'₱1,520.00'},{label:'Payment Status',value:'Paid'}])" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition" title="View Invoice">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                View
-                            </button>
-                            <button type="button" onclick="downloadInvoicePDF('INV-2026-006', '#ORD-2026-1837', 'Carmen Villanueva', 'Feb 11, 2026', '₱1,520.00', 'Paid')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition" title="Download PDF">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                PDF
-                            </button>
-                            <button type="button" onclick="alert('Regenerate triggered')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition" title="Regenerate">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                                Regenerate
-                            </button>
-                            <button type="button" onclick="alert('Email to Customer triggered')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition" title="Email to Customer">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                Email
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">INV-2026-007</a>
-                    </td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">#ORD-2026-1836</td>
-                    <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">Rico Magno</td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Feb 10, 2026</td>
-                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱2,890.00</td>
-                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Paid</span></td>
-                    <td class="px-6 py-4 text-right whitespace-nowrap">
-                        <div class="flex flex-wrap justify-end gap-1.5">
-                            <button type="button" onclick="openViewModal('Invoice INV-2026-007', [{label:'Invoice ID',value:'INV-2026-007'},{label:'Order ID',value:'#ORD-2026-1836'},{label:'Customer',value:'Rico Magno'},{label:'Invoice Date',value:'Feb 10, 2026'},{label:'Amount',value:'₱2,890.00'},{label:'Payment Status',value:'Paid'}])" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition" title="View Invoice">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                View
-                            </button>
-                            <button type="button" onclick="downloadInvoicePDF('INV-2026-007', '#ORD-2026-1836', 'Rico Magno', 'Feb 10, 2026', '₱2,890.00', 'Paid')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition" title="Download PDF">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                PDF
-                            </button>
-                            <button type="button" onclick="alert('Regenerate triggered')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition" title="Regenerate">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                                Regenerate
-                            </button>
-                            <button type="button" onclick="alert('Email to Customer triggered')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition" title="Email to Customer">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                Email
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">INV-2026-008</a>
-                    </td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">#ORD-2026-1835</td>
-                    <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">Liza Fernandez</td>
-                    <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">Feb 10, 2026</td>
-                    <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱675.00</td>
-                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">Unpaid</span></td>
-                    <td class="px-6 py-4 text-right whitespace-nowrap">
-                        <div class="flex flex-wrap justify-end gap-1.5">
-                            <button type="button" onclick="openViewModal('Invoice INV-2026-008', [{label:'Invoice ID',value:'INV-2026-008'},{label:'Order ID',value:'#ORD-2026-1835'},{label:'Customer',value:'Liza Fernandez'},{label:'Invoice Date',value:'Feb 10, 2026'},{label:'Amount',value:'₱675.00'},{label:'Payment Status',value:'Unpaid'}])" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition" title="View Invoice">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                View
-                            </button>
-                            <button type="button" onclick="downloadInvoicePDF('INV-2026-008', '#ORD-2026-1835', 'Liza Fernandez', 'Feb 10, 2026', '₱675.00', 'Unpaid')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition" title="Download PDF">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                PDF
-                            </button>
-                            <button type="button" onclick="alert('Regenerate triggered')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition" title="Regenerate">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                                Regenerate
-                            </button>
-                            <button type="button" onclick="alert('Email to Customer triggered')" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition" title="Email to Customer">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                Email
-                            </button>
-                        </div>
-                    </td>
-                </tr>
+                @if (invoices.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="px-6 py-12 text-center text-gray-400">
+                            <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            <p class="text-sm">No invoices found.</p>
+                        </td>
+                    </tr>
+                }
+                @foreach (var inv in invoices)
+                {
+                    var status = inv.Order?.PaymentStatus ?? "Pending";
+                    var statusBadge = status switch
+                    {
+                        "Paid" => "text-green-700 bg-green-100",
+                        "Pending" => "text-amber-700 bg-amber-100",
+                        "Failed" => "text-red-700 bg-red-100",
+                        "Refunded" => "text-purple-700 bg-purple-100",
+                        _ => "text-gray-700 bg-gray-100"
+                    };
+                    var customerName = inv.Order?.User?.FullName ?? "Unknown";
+                    var orderNumber = inv.Order?.OrderNumber ?? "#" + inv.OrderId;
+                    var viewData = new
+                    {
+                        title = "Invoice " + inv.InvoiceNumber,
+                        rows = new[]
+                        {
+                            new { label = "Invoice #", value = inv.InvoiceNumber },
+                            new { label = "Order #", value = orderNumber },
+                            new { label = "Customer", value = customerName },
+                            new { label = "Email", value = inv.Order?.User?.Email ?? "-" },
+                            new { label = "Date", value = inv.InvoiceDate.ToString("MMM dd, yyyy") },
+                            new { label = "Amount", value = "₱" + inv.Amount.ToString("N2") },
+                            new { label = "Payment Status", value = status }
+                        }
+                    };
+                    <tr class="invoice-row hover:bg-gray-50" data-index="@(invoices.IndexOf(inv))">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="text-sm font-medium text-blue-600">@inv.InvoiceNumber</span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">@orderNumber</td>
+                        <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">@customerName</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">@inv.InvoiceDate.ToString("MMM dd, yyyy")</td>
+                        <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱@inv.Amount.ToString("N2")</td>
+                        <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold @statusBadge rounded-full">@status</span></td>
+                        <td class="px-6 py-4 text-right whitespace-nowrap">
+                            <div class="flex flex-wrap justify-end gap-1.5">
+                                <button type="button" data-view='@Html.Raw(System.Text.Json.JsonSerializer.Serialize(viewData).Replace("'", "&#39;"))' onclick="var d=JSON.parse(this.getAttribute('data-view'));openViewModal(d.title,d.rows);" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition" title="View Invoice">
+                                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                    View
+                                </button>
+                                <form method="post" asp-controller="Admin" asp-action="DeleteInvoice" class="inline" onsubmit="return confirm('Delete this invoice? This action cannot be undone.');">
+                                    <input type="hidden" name="invoiceId" value="@inv.Id" />
+                                    <button type="submit" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-red-600 border border-red-600 rounded-lg hover:bg-red-50 transition" title="Delete Invoice">
+                                        <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
             </tbody>
         </table>
     </div>
 </div>
 
 <!-- Pagination -->
-<div class="flex items-center justify-between mt-6">
-    <p class="text-sm text-gray-500">Showing 1 to 8 of 1,523 invoices</p>
-    <div class="flex items-center gap-2">
-        <button type="button" disabled class="px-3 py-1.5 text-sm font-medium text-gray-400 bg-gray-100 rounded-lg cursor-not-allowed">Previous</button>
-        <button type="button" class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg">1</button>
-        <button type="button" class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">2</button>
-        <button type="button" class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">3</button>
-        <span class="px-2 text-gray-400">...</span>
-        <button type="button" class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">191</button>
-        <button type="button" class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">Next</button>
+@if (invoices.Count > 0)
+{
+    <div class="flex items-center justify-between mt-6" id="paginationContainer">
+        <p class="text-sm text-gray-500" id="paginationInfo">Showing <span id="pageStart">1</span> to <span id="pageEnd">0</span> of @invoices.Count invoice(s)</p>
+        <div class="flex items-center gap-2" id="paginationControls">
+            <button type="button" id="prevBtn" class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white">Previous</button>
+            <div id="pageNumbers" class="flex items-center gap-1"></div>
+            <button type="button" id="nextBtn" class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white">Next</button>
+        </div>
     </div>
-</div>
+}
+
+<style>
+    @@keyframes slide-in { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .animate-slide-in { animation: slide-in 0.3s ease-out; }
+</style>
+
+@section Scripts {
+<script>
+    (function() {
+        var ITEMS_PER_PAGE = 10;
+        var rows = document.querySelectorAll('.invoice-row');
+        var total = rows.length;
+        if (total === 0) return;
+
+        var currentPage = 1;
+        var totalPages = Math.ceil(total / ITEMS_PER_PAGE);
+
+        function showPage(page) {
+            currentPage = Math.max(1, Math.min(page, totalPages));
+            var start = (currentPage - 1) * ITEMS_PER_PAGE;
+            var end = start + ITEMS_PER_PAGE;
+
+            rows.forEach(function(row, idx) {
+                row.style.display = (idx >= start && idx < end) ? '' : 'none';
+            });
+
+            document.getElementById('pageStart').textContent = start + 1;
+            document.getElementById('pageEnd').textContent = Math.min(end, total);
+            document.getElementById('prevBtn').disabled = currentPage === 1;
+            document.getElementById('nextBtn').disabled = currentPage === totalPages;
+
+            var pageNumbers = document.getElementById('pageNumbers');
+            pageNumbers.innerHTML = '';
+            for (var i = 1; i <= totalPages; i++) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = i;
+                btn.className = 'px-3 py-1.5 text-sm font-medium rounded-lg transition ' + (i === currentPage ? 'text-white bg-blue-600' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50');
+                btn.onclick = function() { showPage(parseInt(this.textContent, 10)); };
+                pageNumbers.appendChild(btn);
+            }
+        }
+
+        document.getElementById('prevBtn').onclick = function() { showPage(currentPage - 1); };
+        document.getElementById('nextBtn').onclick = function() { showPage(currentPage + 1); };
+
+        showPage(1);
+    })();
+
+    var invToast = document.getElementById('invToast');
+    if (invToast) {
+        setTimeout(function() {
+            invToast.style.transition = 'opacity 0.5s';
+            invToast.style.opacity = '0';
+            setTimeout(function() { invToast.remove(); }, 500);
+        }, 4000);
+    }
+</script>
+}

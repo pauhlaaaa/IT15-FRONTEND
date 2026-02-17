@@ -3,21 +3,30 @@
     Layout = "_SuperAdminLayout";
 }
 
+<!-- Toast -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div id="settingsToast" class="fixed top-6 right-6 z-50 flex items-center px-5 py-3 text-sm font-medium text-white bg-green-600 rounded-xl shadow-lg">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        @TempData["SuccessMessage"]
+    </div>
+}
+
 <div class="space-y-6">
     <div>
         <h1 class="text-2xl font-bold text-gray-900">General Settings</h1>
         <p class="mt-1 text-sm text-gray-500">Configure system-wide settings</p>
     </div>
 
-    <form method="post" asp-controller="SuperAdmin" asp-action="GeneralSettings" class="space-y-6">
+    <form method="post" asp-controller="SuperAdmin" asp-action="SaveGeneralSettings" class="space-y-6">
         <!-- Card 1: Site Information -->
         <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
             <h2 class="text-lg font-semibold text-gray-900 mb-4">Site Information</h2>
             <div class="space-y-4">
                 <div>
                     <label for="websiteName" class="block text-sm font-medium text-gray-700">Website Name</label>
-                    <input type="text" id="websiteName" name="websiteName" value="BookEase"
-                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 sm:text-sm" />
+                    <input type="text" id="websiteName" name="websiteName" value="@ViewBag.WebsiteName"
+                        class="mt-1 block w-full rounded-lg border border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 sm:text-sm" />
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Logo Upload</label>
@@ -34,12 +43,11 @@
                             <p class="text-xs text-gray-500">PNG, JPG up to 2MB</p>
                         </div>
                     </div>
-                    <p class="mt-1 text-xs text-gray-500">Logo preview will appear here after upload</p>
                 </div>
                 <div>
                     <label for="tagline" class="block text-sm font-medium text-gray-700">Tagline</label>
-                    <input type="text" id="tagline" name="tagline" placeholder="Your bookstore tagline"
-                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 sm:text-sm" />
+                    <input type="text" id="tagline" name="tagline" value="@ViewBag.Tagline" placeholder="Your bookstore tagline"
+                        class="mt-1 block w-full rounded-lg border border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 sm:text-sm" />
                 </div>
             </div>
         </div>
@@ -50,22 +58,22 @@
             <div class="space-y-4">
                 <div>
                     <label for="currency" class="block text-sm font-medium text-gray-700">Currency</label>
-                    <select id="currency" name="currency" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 sm:text-sm">
-                        <option value="PHP" selected>PHP</option>
-                        <option value="USD">USD</option>
-                        <option value="EUR">EUR</option>
+                    <select id="currency" name="currency" class="mt-1 block w-full rounded-lg border border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 sm:text-sm">
+                        <!option value="PHP" @(ViewBag.Currency == "PHP" ? "selected" : "")>PHP</!option>
+                        <!option value="USD" @(ViewBag.Currency == "USD" ? "selected" : "")>USD</!option>
+                        <!option value="EUR" @(ViewBag.Currency == "EUR" ? "selected" : "")>EUR</!option>
                     </select>
                 </div>
                 <div>
                     <label for="taxRate" class="block text-sm font-medium text-gray-700">Tax Rate %</label>
-                    <input type="number" id="taxRate" name="taxRate" value="12" step="0.01" min="0" max="100"
-                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 sm:text-sm" />
+                    <input type="number" id="taxRate" name="taxRate" value="@ViewBag.TaxRate" step="0.01" min="0" max="100"
+                        class="mt-1 block w-full rounded-lg border border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 sm:text-sm" />
                 </div>
                 <div>
                     <label for="defaultOrderStatus" class="block text-sm font-medium text-gray-700">Default Order Status</label>
-                    <select id="defaultOrderStatus" name="defaultOrderStatus" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 sm:text-sm">
-                        <option value="Pending" selected>Pending</option>
-                        <option value="Processing">Processing</option>
+                    <select id="defaultOrderStatus" name="defaultOrderStatus" class="mt-1 block w-full rounded-lg border border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 sm:text-sm">
+                        <!option value="Pending" @(ViewBag.DefaultOrderStatus == "Pending" ? "selected" : "")>Pending</!option>
+                        <!option value="Processing" @(ViewBag.DefaultOrderStatus == "Processing" ? "selected" : "")>Processing</!option>
                     </select>
                 </div>
             </div>
@@ -81,7 +89,8 @@
                         <p class="text-xs text-amber-600 mt-1">Enabling will make the site inaccessible to customers</p>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer mt-1">
-                        <input type="checkbox" id="maintenanceMode" name="maintenanceMode" class="sr-only peer" value="true" />
+                        <input type="checkbox" id="maintenanceModeCheck" class="sr-only peer" @(ViewBag.MaintenanceMode == "true" ? "checked" : "") />
+                        <input type="hidden" id="maintenanceMode" name="maintenanceMode" value="@ViewBag.MaintenanceMode" />
                         <div class="w-11 h-6 bg-gray-200 peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                     </label>
                 </div>
@@ -89,14 +98,15 @@
                     <label for="systemAnnouncement" class="block text-sm font-medium text-gray-700">System Announcement</label>
                     <p class="text-xs text-gray-500">Broadcast message shown to users (optional)</p>
                     <textarea id="systemAnnouncement" name="systemAnnouncement" rows="3"
-                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 sm:text-sm"
-                        placeholder="e.g., Scheduled maintenance on Saturday 2AM-4AM"></textarea>
+                        class="mt-1 block w-full rounded-lg border border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 sm:text-sm"
+                        placeholder="e.g., Scheduled maintenance on Saturday 2AM-4AM">@ViewBag.SystemAnnouncement</textarea>
                 </div>
             </div>
         </div>
 
         <div>
-            <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+            <button type="submit" class="inline-flex items-center px-6 py-2.5 border border-transparent text-sm font-semibold rounded-xl shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                 Save All Settings
             </button>
         </div>
@@ -105,9 +115,16 @@
 
 @section Scripts {
 <script>
-    document.querySelector('form[asp-action="GeneralSettings"]')?.addEventListener('submit', function(e) {
-        e.preventDefault();
-        if (typeof showActionToast === 'function') showActionToast('Settings saved successfully!', 'success');
-    });
+document.addEventListener('DOMContentLoaded', function() {
+    var chk = document.getElementById('maintenanceModeCheck');
+    var hidden = document.getElementById('maintenanceMode');
+    if (chk && hidden) {
+        chk.addEventListener('change', function() {
+            hidden.value = chk.checked ? 'true' : 'false';
+        });
+    }
+    var toast = document.getElementById('settingsToast');
+    if (toast) { setTimeout(function() { toast.style.transition = 'opacity 0.5s'; toast.style.opacity = '0'; setTimeout(function() { toast.remove(); }, 500); }, 4000); }
+});
 </script>
 }

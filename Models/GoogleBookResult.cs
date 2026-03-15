@@ -18,6 +18,7 @@ namespace BookEase.Models
         public string Publisher { get; set; } = string.Empty;
         public int PageCount { get; set; }
         public string InfoLink { get; set; } = string.Empty;
+        public string ISBN { get; set; } = string.Empty;
 
         /// <summary>Comma-separated authors for display.</summary>
         public string AuthorsDisplay => Authors.Count > 0 ? string.Join(", ", Authors) : "Unknown Author";
@@ -70,6 +71,18 @@ namespace BookEase.Models
 
         [JsonPropertyName("infoLink")]
         public string? InfoLink { get; set; }
+
+        [JsonPropertyName("industryIdentifiers")]
+        public List<IndustryIdentifier>? IndustryIdentifiers { get; set; }
+    }
+
+    public class IndustryIdentifier
+    {
+        [JsonPropertyName("type")]
+        public string Type { get; set; } = string.Empty;
+
+        [JsonPropertyName("identifier")]
+        public string Identifier { get; set; } = string.Empty;
     }
 
     public class GoogleBooksImageLinks

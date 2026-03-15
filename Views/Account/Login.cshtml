@@ -1,6 +1,7 @@
 @{
     ViewData["Title"] = "Login - BookEase";
-
+    var panel = Context.Request.Query["panel"].ToString();
+    var openRegister = string.Equals(panel, "register", StringComparison.OrdinalIgnoreCase);
     ViewData["HideLayout"] = true;
 }
 
@@ -23,6 +24,14 @@
                 </div>
         }
 
+        @if (TempData["ResetPasswordError"] != null)
+
+        {
+                <div class="p-3 mb-4 text-red-700 bg-red-100 border border-red-400 rounded-lg text-[13px]">
+                @TempData["ResetPasswordError"]
+                </div>
+        }
+
         @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
 
         {
@@ -34,24 +43,24 @@
                 </div>
         }
 
-        <!-- Login Form -->
+        <!-- Login Form ni dre -->
         <div id="panel-login">
-            <h2 class="mb-6 text-2xl font-bold text-blue-700">Sign In</h2>
+            <h2 class="mb-6 text-2xl font-bold text-amber-700">Sign In</h2>
 
             <form method="post" asp-action="Login" asp-controller="Account" class="space-y-4">
                 <input type="hidden" name="returnUrl" value="@(ViewData["ReturnUrl"] ?? "/Customer/Account")" />
 
-                <!-- Username/Email Field -->
+                <!-- Username/Email Field ni dre-->
                 <div class="relative">
                     <input id="login-email" name="email" type="email" required
-                        class="w-full py-3 px-4 text-gray-700 placeholder-gray-400 border border-gray-200 rounded-full focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                        class="w-full py-3 px-4 text-gray-700 placeholder-gray-400 border border-gray-200 rounded-full focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
                         placeholder="Username or email" />
                 </div>
 
-                <!-- Password Field -->
+                <!-- Password Field ni dre -->
                 <div class="relative">
                     <input id="login-password" name="password" type="password" required
-                        class="w-full py-3 px-4 pr-12 text-gray-700 placeholder-gray-400 border border-gray-200 rounded-full focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                        class="w-full py-3 px-4 pr-12 text-gray-700 placeholder-gray-400 border border-gray-200 rounded-full focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
                         placeholder="Password" />
                     <button type="button" onclick="togglePassword('login-password', this)" class="absolute inset-y-0 right-0 flex items-center pr-4 text-gray-400 hover:text-gray-600 transition">
                         <svg class="w-5 h-5 eye-off" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L6.59 6.59m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>
@@ -59,36 +68,36 @@
                     </button>
                 </div>
 
-                <!-- Remember Me & Forgot Password -->
+                <!-- Remember Me & Forgot Password ni dre -->
                 <div class="flex items-center justify-between text-sm">
                     <label class="flex items-center">
-                        <input type="checkbox" class="w-4 h-4 border-gray-300 rounded text-blue-600 focus:ring-blue-500">
+                        <input type="checkbox" class="w-4 h-4 border-gray-300 rounded text-amber-600 focus:ring-amber-500">
                         <span class="ml-2 text-gray-600">Remember me</span>
                     </label>
-                    <a href="#" class="text-gray-500 hover:text-blue-600">Forgot password?</a>
+                    <a href="@Url.Action("ForgotPassword", "Account")" class="text-gray-500 hover:text-amber-600">Forgot password?</a>
                 </div>
 
-                <!-- Sign In Button -->
+                <!-- Sign In Button ni dre -->
                 <button type="submit"
-                    class="w-full py-3 font-semibold text-white transition rounded-full bg-blue-600 hover:bg-blue-700 shadow-md">
+                    class="w-full py-3 font-semibold text-white transition rounded-full be-btn-primary shadow-md">
                     Sign In
                 </button>
             </form>
 
-            <!-- Create Account Link -->
+            <!-- Create Account Link ni dre -->
             <p class="mt-6 text-center text-gray-600">
-                New here? <a href="#" id="show-register" class="font-medium text-blue-600 hover:text-blue-700">Create an Account</a>
+                New here? <a href="#" id="show-register" class="font-medium text-amber-600 hover:text-amber-700">Create an Account</a>
             </p>
 
-            <!-- Divider -->
+            <!-- Divider ni dre -->
             <div class="flex items-center my-6">
                 <div class="flex-1 border-t border-gray-200"></div>
                 <span class="px-4 text-sm text-gray-400">or</span>
                 <div class="flex-1 border-t border-gray-200"></div>
             </div>
 
-            <!-- Continue with Google -->
-            <a href="@Url.Action("GoogleLogin", "Account")"
+            <!-- Continue with Google ni dre -->
+            <a href="@Url.Action("GoogleLogin", "Account", new { returnUrl = ViewData["ReturnUrl"] })"
                 class="flex items-center justify-center w-full py-3 font-medium text-gray-700 transition bg-white border border-gray-200 rounded-full hover:bg-gray-50 shadow-sm no-underline">
                 <svg class="w-5 h-5 mr-3" viewBox="0 0 24 24">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -100,37 +109,37 @@
             </a>
         </div>
 
-        <!-- Register Form -->
+        <!-- Register Form ni dre -->
         <div id="panel-register" class="hidden">
-            <h2 class="mb-6 text-2xl font-bold text-blue-700">Create Account</h2>
+            <h2 class="mb-6 text-2xl font-bold text-amber-700">Create Account</h2>
 
             <form method="post" asp-action="Register" asp-controller="Account" class="space-y-4">
 
-                <!-- Name Fields -->
+                <!-- Name Fields ni dre -->
                 <div class="grid grid-cols-2 gap-3">
                     <div class="relative">
                         <input id="register-firstname" name="firstName" type="text" required
-                            class="w-full py-3 px-4 text-gray-700 placeholder-gray-400 border border-gray-200 rounded-full focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            class="w-full py-3 px-4 text-gray-700 placeholder-gray-400 border border-gray-200 rounded-full focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
                             placeholder="First name" />
                     </div>
                     <div class="relative">
                         <input id="register-lastname" name="lastName" type="text" required
-                            class="w-full py-3 px-4 text-gray-700 placeholder-gray-400 border border-gray-200 rounded-full focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            class="w-full py-3 px-4 text-gray-700 placeholder-gray-400 border border-gray-200 rounded-full focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
                             placeholder="Last name" />
                     </div>
                 </div>
 
-                <!-- Email Field -->
+                <!-- Email Field ni dre-->
                 <div class="relative">
                     <input id="register-email" name="email" type="email" required
-                        class="w-full py-3 px-4 text-gray-700 placeholder-gray-400 border border-gray-200 rounded-full focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                        class="w-full py-3 px-4 text-gray-700 placeholder-gray-400 border border-gray-200 rounded-full focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
                         placeholder="Email address" />
                 </div>
 
-                <!-- Password Field -->
+                <!-- Password Field  ni dre-->
                 <div class="relative">
                     <input id="register-password" name="password" type="password" required
-                        class="w-full py-3 px-4 pr-12 text-gray-700 placeholder-gray-400 border border-gray-200 rounded-full focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                        class="w-full py-3 px-4 pr-12 text-gray-700 placeholder-gray-400 border border-gray-200 rounded-full focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
                         placeholder="Password" />
                     <button type="button" onclick="togglePassword('register-password', this)" class="absolute inset-y-0 right-0 flex items-center pr-4 text-gray-400 hover:text-gray-600 transition">
                         <svg class="w-5 h-5 eye-off" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L6.59 6.59m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>
@@ -141,7 +150,7 @@
                 <!-- Confirm Password Field -->
                 <div class="relative">
                     <input id="register-confirm-password" name="confirmPassword" type="password" required
-                        class="w-full py-3 px-4 pr-12 text-gray-700 placeholder-gray-400 border border-gray-200 rounded-full focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                        class="w-full py-3 px-4 pr-12 text-gray-700 placeholder-gray-400 border border-gray-200 rounded-full focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
                         placeholder="Confirm password" />
                     <button type="button" onclick="togglePassword('register-confirm-password', this)" class="absolute inset-y-0 right-0 flex items-center pr-4 text-gray-400 hover:text-gray-600 transition">
                         <svg class="w-5 h-5 eye-off" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L6.59 6.59m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>
@@ -151,11 +160,13 @@
 
                 <!-- Terms Checkbox -->
                 <div class="flex items-start">
-                    <input type="checkbox" required
-                        class="w-4 h-4 mt-1 border-gray-300 rounded text-blue-600 focus:ring-blue-500">
+                    <input id="register-agree-terms" name="acceptedTerms" value="true" type="checkbox" required
+                        class="w-4 h-4 mt-1 border-gray-300 rounded text-amber-600 focus:ring-amber-500">
                     <span class="ml-2 text-sm text-gray-600">
-                        I agree to the <a href="#" class="text-blue-600 hover:text-blue-700">Terms of Service</a> and
-                        <a href="#" class="text-blue-600 hover:text-blue-700">Privacy Policy</a>
+                        I agree to the
+                        <button type="button" id="open-terms-modal-link" class="text-amber-600 hover:text-amber-700 underline underline-offset-2">Terms of Service</button>
+                        and
+                        <button type="button" id="open-privacy-modal-link" class="text-amber-600 hover:text-amber-700 underline underline-offset-2">Privacy Policy</button>
                     </span>
                 </div>
 
@@ -171,14 +182,15 @@
 
                 <!-- Create Account Button -->
                 <button type="submit" id="register-submit-btn"
-                    class="w-full py-3 font-semibold text-white transition rounded-full bg-blue-600 hover:bg-blue-700 shadow-md">
+                    class="w-full py-3 font-semibold text-white transition rounded-full be-btn-primary shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled>
                     Create Account
                 </button>
             </form>
 
             <!-- Sign In Link -->
             <p class="mt-6 text-center text-gray-600">
-                Already have an account? <a href="#" id="show-login" class="font-medium text-blue-600 hover:text-blue-700">Sign In</a>
+                Already have an account? <a href="#" id="show-login" class="font-medium text-amber-600 hover:text-amber-700">Sign In</a>
             </p>
 
             <!-- Divider -->
@@ -189,7 +201,7 @@
             </div>
 
             <!-- Continue with Google -->
-            <a href="@Url.Action("GoogleLogin", "Account")"
+            <a href="@Url.Action("GoogleLogin", "Account", new { returnUrl = ViewData["ReturnUrl"] })"
                 class="flex items-center justify-center w-full py-3 font-medium text-gray-700 transition bg-white border border-gray-200 rounded-full hover:bg-gray-50 shadow-sm no-underline">
                 <svg class="w-5 h-5 mr-3" viewBox="0 0 24 24">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -201,6 +213,28 @@
             </a>
         </div>
 
+    </div>
+</div>
+
+<!-- Terms and Privacy Modal -->
+<div id="terms-privacy-modal" class="fixed inset-0 z-50 hidden">
+    <div id="terms-privacy-backdrop" class="absolute inset-0 bg-black/50"></div>
+    <div class="relative z-10 flex items-center justify-center min-h-screen px-4 py-6">
+        <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+                <h3 id="terms-privacy-title" class="text-lg font-bold text-amber-700">Terms of Service</h3>
+                <button type="button" id="close-terms-privacy-modal" class="p-1 text-gray-500 hover:text-gray-700">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="terms-privacy-content" class="max-h-[70vh] overflow-y-auto px-6 py-5 text-sm text-gray-700 space-y-3">
+            </div>
+            <div class="px-6 py-4 border-t border-gray-200 bg-gray-50">
+                <button type="button" id="close-terms-privacy-modal-footer" class="px-4 py-2 text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition">
+                    Close
+                </button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -247,14 +281,92 @@
                     activateLogin();
                 });
 
-                // Initialize with login panel active
-                activateLogin();
+                // Initialize panel based on query string (?panel=register)
+                @if (openRegister)
+                {
+                    <text>activateRegister();</text>
+                }
+                else
+                {
+                    <text>activateLogin();</text>
+                }
 
                 // Password validation
                 var regPwd = document.getElementById('register-password');
                 var regConfirm = document.getElementById('register-confirm-password');
                 var rulesBox = document.getElementById('password-rules');
                 var submitBtn = document.getElementById('register-submit-btn');
+                var agreeTerms = document.getElementById('register-agree-terms');
+
+                var termsModal = document.getElementById('terms-privacy-modal');
+                var termsBackdrop = document.getElementById('terms-privacy-backdrop');
+                var termsClose = document.getElementById('close-terms-privacy-modal');
+                var termsCloseFooter = document.getElementById('close-terms-privacy-modal-footer');
+                var termsTitle = document.getElementById('terms-privacy-title');
+                var termsContent = document.getElementById('terms-privacy-content');
+                var openTermsLink = document.getElementById('open-terms-modal-link');
+                var openPrivacyLink = document.getElementById('open-privacy-modal-link');
+
+                var termsHtml = `
+                    <p><strong>Welcome to BookEase.</strong> By creating an account, you agree to use this platform for lawful bookstore transactions only.</p>
+                    <p><strong>Account Responsibility:</strong> You are responsible for keeping your login credentials secure and accurate.</p>
+                    <p><strong>Order and Payment Usage:</strong> All purchases are subject to stock validation, payment verification, and applicable return/cancellation policies.</p>
+                    <p><strong>SSMS Data Storage:</strong> Account, order, invoice, and support data are stored in our SQL Server database managed through SSMS and application-level data models.</p>
+                    <p><strong>Service Integrity:</strong> Abuse, fraudulent transactions, or unauthorized access attempts may result in account restriction.</p>
+                `;
+
+                var privacyHtml = `
+                    <p><strong>Privacy Commitment:</strong> BookEase collects only the data required to manage your account, orders, payments, and support requests.</p>
+                    <p><strong>Stored Data:</strong> Your profile, order history, invoice records, and support details are stored in SQL Server (managed via SSMS).</p>
+                    <p><strong>Password Security:</strong> Passwords are not stored in plain text and are protected using secure hashing.</p>
+                    <p><strong>Audit Log Security:</strong> Important system actions (e.g., login events, updates, and role operations) are recorded in Audit Logs for monitoring and accountability.</p>
+                    <p><strong>Access Control:</strong> Data access is protected through role-based authorization and module-level access controls.</p>
+                `;
+
+                function openTermsModal(mode) {
+                    if (!termsModal) return;
+                    if (mode === 'privacy') {
+                        termsTitle.textContent = 'Privacy Policy';
+                        termsContent.innerHTML = privacyHtml;
+                    } else {
+                        termsTitle.textContent = 'Terms of Service';
+                        termsContent.innerHTML = termsHtml;
+                    }
+                    termsModal.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                }
+
+                function closeTermsModal() {
+                    if (!termsModal) return;
+                    termsModal.classList.add('hidden');
+                    document.body.style.overflow = '';
+                }
+
+                function updateRegisterButtonState() {
+                    if (!submitBtn || !agreeTerms) return;
+                    submitBtn.disabled = !agreeTerms.checked;
+                }
+
+                if (openTermsLink) {
+                    openTermsLink.addEventListener('click', function () {
+                        openTermsModal('terms');
+                    });
+                }
+
+                if (openPrivacyLink) {
+                    openPrivacyLink.addEventListener('click', function () {
+                        openTermsModal('privacy');
+                    });
+                }
+
+                if (termsBackdrop) termsBackdrop.addEventListener('click', closeTermsModal);
+                if (termsClose) termsClose.addEventListener('click', closeTermsModal);
+                if (termsCloseFooter) termsCloseFooter.addEventListener('click', closeTermsModal);
+                if (agreeTerms) agreeTerms.addEventListener('change', updateRegisterButtonState);
+
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') closeTermsModal();
+                });
 
                 function validatePassword() {
                     var pwd = regPwd.value;
@@ -293,6 +405,11 @@
                 var regForm = document.querySelector('#panel-register form');
                 if (regForm) {
                     regForm.addEventListener('submit', function (e) {
+                        if (!agreeTerms || !agreeTerms.checked) {
+                            e.preventDefault();
+                            alert('Please agree to the Terms of Service and Privacy Policy first.');
+                            return;
+                        }
                         if (!validatePassword()) {
                             e.preventDefault();
                             alert('Please make sure your password meets all the requirements.');
@@ -305,6 +422,8 @@
                         }
                     });
                 }
+
+                updateRegisterButtonState();
             });
         </script>
 }

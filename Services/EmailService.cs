@@ -129,5 +129,71 @@ namespace BookEase.Services
                     await client.DisconnectAsync(true);
             }
         }
+
+        public async Task SendPasswordResetEmailAsync(string toEmail, string fullName, string resetUrl)
+        {
+            var smtpHost = _configuration["SmtpSettings:Host"]?.Trim()
+                ?? throw new InvalidOperationException("SMTP Host is not configured in appsettings.json.");
+            var smtpPort = int.Parse(_configuration["SmtpSettings:Port"] ?? "587");
+            var senderEmail = _configuration["SmtpSettings:SenderEmail"]?.Trim()
+                ?? throw new InvalidOperationException("SMTP SenderEmail is not configured in appsettings.json.");
+            var appPassword = (_configuration["SmtpSettings:AppPassword"]
+                ?? throw new InvalidOperationException("SMTP AppPassword is not configured in appsettings.json."))
+                .Replace(" ", "");
+            var senderName = _configuration["SmtpSettings:SenderName"]?.Trim() ?? "BookEase";
+
+            var fromAddress = new MailboxAddress(senderName, senderEmail);
+
+            var message = new MimeMessage();
+            message.From.Add(fromAddress);
+            message.Sender = fromAddress;
+            message.To.Add(new MailboxAddress(fullName, toEmail));
+            message.Subject = "BookEase Password Reset Request";
+
+            var bodyBuilder = new BodyBuilder
+            {
+                HtmlBody = $@"
+                <style>
+                    @@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+                </style>
+                <div style='font-family: Poppins, Arial, Helvetica, sans-serif; max-width: 600px; margin: 0 auto; background-color: #fef3c7; padding: 32px; border-radius: 12px;'>
+                    <div style='background-color: #ffffff; padding: 32px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);'>
+                        <h1 style='font-family: Poppins, Arial, Helvetica, sans-serif; color: #1e40af; font-size: 22px; font-weight: 700; margin: 0 0 8px 0;'>Reset Your Password</h1>
+                        <p style='font-family: Poppins, Arial, Helvetica, sans-serif; color: #6b7280; font-size: 14px; margin: 0 0 20px 0;'>Hi {fullName}, we received a request to reset your BookEase password.</p>
+
+                        <a href='{resetUrl}' style='display: inline-block; background-color: #2563eb; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-size: 14px; font-weight: 600; font-family: Poppins, Arial, Helvetica, sans-serif;'>
+                            Reset Password
+                        </a>
+
+                        <p style='font-family: Poppins, Arial, Helvetica, sans-serif; color: #6b7280; font-size: 13px; margin: 20px 0 0 0;'>This link will expire in 30 minutes. If you did not request this, you can safely ignore this email.</p>
+
+                        <hr style='border: none; border-top: 1px solid #e5e7eb; margin: 28px 0 16px 0;' />
+                        <p style='font-family: Poppins, Arial, Helvetica, sans-serif; color: #9ca3af; font-size: 11px; margin: 0;'>This is an automated message from BookEase. Please do not reply to this email.</p>
+                    </div>
+                </div>"
+            };
+
+            message.Body = bodyBuilder.ToMessageBody();
+
+            using var client = new SmtpClient();
+            client.Timeout = 30000;
+
+            try
+            {
+                await client.ConnectAsync(smtpHost, smtpPort, SecureSocketOptions.StartTls);
+                await client.AuthenticateAsync(senderEmail, appPassword);
+                await client.SendAsync(message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to send password reset email to {Email}", toEmail);
+                throw;
+            }
+            finally
+            {
+                if (client.IsConnected)
+                    await client.DisconnectAsync(true);
+            }
+        }
     }
 }

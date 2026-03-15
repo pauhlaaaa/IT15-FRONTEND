@@ -1,11 +1,12 @@
 @using BookEase.Models
 @{
-    ViewData["Title"] = "Order Inquiry";
+    ViewData["Title"] = "Order Management";
     Layout = "_StaffLayout";
     var orders = ViewBag.Orders as List<Order> ?? new List<Order>();
     var totalOrders = (int)(ViewBag.TotalOrders ?? 0);
     var pendingOrders = (int)(ViewBag.PendingOrders ?? 0);
     var processingOrders = (int)(ViewBag.ProcessingOrders ?? 0);
+    var shippedOrders = (int)(ViewBag.ShippedOrders ?? 0);
     var deliveredOrders = (int)(ViewBag.DeliveredOrders ?? 0);
     var cancelledOrders = (int)(ViewBag.CancelledOrders ?? 0);
     var orderMsg = TempData["OrderMsg"] as string;
@@ -19,169 +20,483 @@
     </div>
 }
 
-<div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-900">Order Inquiry</h1>
-    <p class="mt-1 text-gray-500">View and manage order statuses</p>
+<div class="be-page-header flex items-center justify-between">
+    <div>
+        <h1 class="text-3xl font-bold text-stone-800">Order Management</h1>
+        <p class="mt-1 text-stone-600/70">Manage and update customer order statuses</p>
+    </div>
 </div>
 
 <!-- Stats Row -->
-<div class="grid grid-cols-2 gap-4 mb-6 lg:grid-cols-5">
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+<div class="st-stats-grid st-stats-6 mb-6">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Total Orders</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
                 <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">@totalOrders</p>
-        <p class="text-xs font-medium text-gray-500">Total Orders</p>
+        <p class="st-stat-value">@totalOrders</p>
+        <p class="st-stat-note text-blue-700">All records</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Pending</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-50">
                 <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-amber-600">@pendingOrders</p>
-        <p class="text-xs font-medium text-gray-500">Pending</p>
+        <p class="st-stat-value">@pendingOrders</p>
+        <p class="st-stat-note text-amber-700">Awaiting process</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-indigo-50">
-                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Processing</p>
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-indigo-600">@processingOrders</p>
-        <p class="text-xs font-medium text-gray-500">Processing</p>
+        <p class="st-stat-value">@processingOrders</p>
+        <p class="st-stat-note text-sky-700">In progress</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Shipped</p>
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-indigo-50">
+                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"></path></svg>
+            </div>
+        </div>
+        <p class="st-stat-value">@shippedOrders</p>
+        <p class="st-stat-note text-indigo-700">In transit</p>
+    </div>
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Delivered</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-50">
                 <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-green-600">@deliveredOrders</p>
-        <p class="text-xs font-medium text-gray-500">Delivered</p>
+        <p class="st-stat-value">@deliveredOrders</p>
+        <p class="st-stat-note text-green-700">Completed</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Cancelled</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50">
                 <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-red-600">@cancelledOrders</p>
-        <p class="text-xs font-medium text-gray-500">Cancelled</p>
+        <p class="st-stat-value">@cancelledOrders</p>
+        <p class="st-stat-note text-red-700">Cancelled orders</p>
     </div>
 </div>
 
-<!-- Orders Table -->
-<div class="bg-white border border-gray-100 rounded-xl shadow-sm" style="overflow: visible;">
-    <div style="overflow-x: auto; overflow-y: visible;">
-        <table class="min-w-full divide-y divide-gray-200" id="staffOrdersTable">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="px-5 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Order #</th>
-                    <th class="px-5 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Customer</th>
-                    <th class="px-5 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Date</th>
-                    <th class="px-5 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Items</th>
-                    <th class="px-5 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Total</th>
-                    <th class="px-5 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Payment</th>
-                    <th class="px-5 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Shipping</th>
-                    <th class="px-5 py-3 text-xs font-medium tracking-wider text-right text-gray-500 uppercase">Actions</th>
-                </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-                @if (orders.Count == 0)
-                {
-                    <tr><td colspan="8" class="px-6 py-12 text-center text-gray-400 text-sm">No orders found.</td></tr>
-                }
-                @foreach (var order in orders)
-                {
-                    var payBadge = order.PaymentStatus switch { "Paid" => "text-green-700 bg-green-100", "Pending" => "text-amber-700 bg-amber-100", "Refunded" => "text-purple-700 bg-purple-100", _ => "text-red-700 bg-red-100" };
-                    var shipBadge = order.ShippingStatus switch { "Delivered" => "text-green-700 bg-green-100", "Shipped" => "text-indigo-700 bg-indigo-100", "Processing" => "text-blue-700 bg-blue-100", "Pending" => "text-amber-700 bg-amber-100", _ => "text-red-700 bg-red-100" };
-                    var customerName = order.User?.FullName ?? "Unknown";
-                    var itemCount = order.Items?.Count ?? 0;
-                    <tr class="hover:bg-gray-50 sorder-row">
-                        <td class="px-5 py-4 whitespace-nowrap"><span class="text-sm font-medium text-blue-600">@order.OrderNumber</span></td>
-                        <td class="px-5 py-4 text-sm text-gray-700 whitespace-nowrap">@customerName</td>
-                        <td class="px-5 py-4 text-sm text-gray-600 whitespace-nowrap">@order.OrderDate.ToString("MMM dd, yyyy")</td>
-                        <td class="px-5 py-4 text-sm text-gray-600 whitespace-nowrap">@itemCount item(s)</td>
-                        <td class="px-5 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱@order.TotalAmount.ToString("N2")</td>
-                        <td class="px-5 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold @payBadge rounded-full">@order.PaymentStatus</span></td>
-                        <td class="px-5 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold @shipBadge rounded-full">@order.ShippingStatus</span></td>
-                        <td class="px-5 py-4 text-right whitespace-nowrap">
-                            <div class="relative inline-block text-left">
-                                <button type="button" onclick="event.stopPropagation(); toggleOrderMenu(this)" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
-                                    Actions <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                                </button>
-                                <div class="absolute right-0 z-20 mt-1 w-52 py-1 bg-white border border-gray-200 rounded-lg shadow-lg hidden order-menu max-h-60 overflow-y-auto" onclick="event.stopPropagation()">
-                                    <p class="px-4 py-1.5 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Change Shipping Status</p>
-                                    @foreach (var status in new[] { "Pending", "Processing", "Shipped", "Delivered" })
-                                    {
-                                        if (order.ShippingStatus != status && order.ShippingStatus != "Cancelled")
-                                        {
-                                            <form method="post" asp-controller="Staff" asp-action="UpdateOrderStatus" class="inline">
-                                                <input type="hidden" name="orderId" value="@order.Id" />
-                                                <input type="hidden" name="shippingStatus" value="@status" />
-                                                <button type="submit" class="block w-full px-4 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-50">Mark as @status</button>
-                                            </form>
-                                        }
-                                    }
-                                    @if (order.ShippingStatus != "Cancelled" && order.ShippingStatus != "Delivered")
-                                    {
-                                        <div class="my-1 border-t border-gray-100"></div>
-                                        <form method="post" asp-controller="Staff" asp-action="CancelOrder" class="inline">
-                                            <input type="hidden" name="orderId" value="@order.Id" />
-                                            <button type="submit" onclick="return confirm('Cancel this order?')" class="block w-full px-4 py-1.5 text-left text-sm text-red-600 hover:bg-red-50 font-medium">Cancel Order</button>
-                                        </form>
-                                    }
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+<!-- Search Bar -->
+<div class="mb-5">
+    <div class="relative st-search-wrap">
+        <svg class="absolute w-4 h-4 text-gray-400 -translate-y-1/2 left-3 top-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <input type="text" id="orderSearch" placeholder="Search by Order ID, Customer, or Book Title..." class="st-filter-control w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition" />
     </div>
 </div>
+
+<!-- Tabs -->
+<div class="flex gap-0 mb-5 overflow-x-auto be-card rounded-t-xl">
+    <button type="button" data-tab="all" class="tab-btn px-6 py-3 text-[13px] whitespace-nowrap transition focus:outline-none be-tab-active border-b-2 border-amber-500">All (@totalOrders)</button>
+    <button type="button" data-tab="pending" class="tab-btn px-6 py-3 text-[13px] font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap transition focus:outline-none border-b-2 border-transparent">Pending (@pendingOrders)</button>
+    <button type="button" data-tab="processing" class="tab-btn px-6 py-3 text-[13px] font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap transition focus:outline-none border-b-2 border-transparent">Processing (@processingOrders)</button>
+    <button type="button" data-tab="shipped" class="tab-btn px-6 py-3 text-[13px] font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap transition focus:outline-none border-b-2 border-transparent">Shipped (@shippedOrders)</button>
+    <button type="button" data-tab="delivered" class="tab-btn px-6 py-3 text-[13px] font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap transition focus:outline-none border-b-2 border-transparent">Delivered (@deliveredOrders)</button>
+    <button type="button" data-tab="cancelled" class="tab-btn px-6 py-3 text-[13px] font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap transition focus:outline-none border-b-2 border-transparent">Cancelled (@cancelledOrders)</button>
+</div>
+
+<!-- All Orders (card view) -->
+<div id="tab-all" class="space-y-4 tab-content">
+    @if (orders.Count == 0)
+    {
+        <div class="p-12 be-card text-center">
+            <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+            <p class="text-sm text-gray-400">No orders found.</p>
+        </div>
+    }
+    @foreach (var order in orders)
+    {
+        var payBadge = order.PaymentStatus switch { "Paid" => "text-green-700 font-semibold", "Pending" => "text-amber-700 font-semibold", "Refunded" => "text-orange-700 font-semibold", "Voided" => "text-red-700 font-semibold", _ => "text-red-700 font-semibold" };
+        var shipBadge = order.ShippingStatus switch { "Delivered" => "text-green-700 font-semibold", "Returned" => "text-orange-700 font-semibold", "Shipped" => "text-indigo-700 font-semibold", "Processing" => "text-blue-700 font-semibold", "Pending" => "text-amber-700 font-semibold", _ => "text-red-700 font-semibold" };
+        var tabKey = order.ShippingStatus?.ToLower() ?? "pending";
+        var customerName = order.User?.FullName ?? "Unknown";
+        var orderItems = order.Items ?? new List<OrderItem>();
+        var totalItems = orderItems.Sum(i => i.Quantity);
+
+        <div class="be-order-card order-card" data-status="@tabKey">
+            <!-- Order header -->
+            <div class="flex items-center justify-between be-order-header">
+                <div class="flex items-center gap-3">
+                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    <span class="font-bold text-gray-900 text-[13px]">@order.OrderNumber</span>
+                    <span class="text-gray-500 text-[12px]">@order.OrderDate.ToString("MMM dd, yyyy")</span>
+                    <span class="text-gray-400 text-[12px]">&middot;</span>
+                    <span class="text-gray-700 text-[12px] font-medium">@customerName</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[12px] @payBadge">@order.PaymentStatus</span>
+                    <span class="text-[12px] @shipBadge">@order.ShippingStatus</span>
+                </div>
+            </div>
+
+            <!-- All items in this order -->
+            <div class="divide-y divide-gray-50">
+                @foreach (var item in orderItems)
+                {
+                    var unitPrice = item.Quantity > 0 ? (item.Subtotal / item.Quantity) : item.Subtotal;
+                    <div class="flex items-center gap-4 px-5 py-4">
+                        <div class="w-16 h-20 bg-gray-50 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden border border-gray-100">
+                            @if (!string.IsNullOrEmpty(item.ImageUrl))
+                            {
+                                <img src="@item.ImageUrl" alt="@item.BookTitle" class="object-cover w-full h-full" />
+                            }
+                            else
+                            {
+                                <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                            }
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-semibold text-gray-900 text-[13px] truncate">@item.BookTitle</p>
+                            <p class="text-[12px] text-gray-400 mt-0.5">Qty: @item.Quantity &times; ₱@unitPrice.ToString("N2")</p>
+                        </div>
+                        <div class="text-right flex-shrink-0">
+                            <p class="font-bold text-[14px] text-blue-600">₱@item.Subtotal.ToString("N2")</p>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Order footer with total + action buttons -->
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-t border-gray-100 bg-[#faf7f2]">
+                <div class="flex items-center gap-2">
+                    <span class="text-[12px] text-gray-500">@totalItems item@(totalItems == 1 ? "" : "s") &middot; Order Total:</span>
+                    <span class="font-bold text-[16px] text-blue-600">₱@order.TotalAmount.ToString("N2")</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" class="check-stock-btn px-3.5 py-1.5 text-[12px] font-medium text-amber-700 border border-amber-200 bg-amber-50 rounded-lg hover:bg-amber-100 transition">
+                        Check Stock
+                    </button>
+                    @if (order.ShippingStatus == "Pending")
+                    {
+                        <form method="post" asp-controller="Staff" asp-action="UpdateOrderStatus" class="inline">
+                            <input type="hidden" name="orderId" value="@order.Id" />
+                            <input type="hidden" name="shippingStatus" value="Processing" />
+                            <button type="submit" class="px-4 py-1.5 text-[12px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition shadow-sm">
+                                <svg class="inline w-3.5 h-3.5 mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                Mark Processing
+                            </button>
+                        </form>
+                    }
+                    else if (order.ShippingStatus == "Processing")
+                    {
+                        <form method="post" asp-controller="Staff" asp-action="UpdateOrderStatus" class="inline">
+                            <input type="hidden" name="orderId" value="@order.Id" />
+                            <input type="hidden" name="shippingStatus" value="Shipped" />
+                            <button type="submit" class="px-4 py-1.5 text-[12px] font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition shadow-sm">
+                                <svg class="inline w-3.5 h-3.5 mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"></path></svg>
+                                Mark Shipped
+                            </button>
+                        </form>
+                    }
+                    else if (order.ShippingStatus == "Shipped")
+                    {
+                        <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-indigo-700">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Awaiting Customer Confirmation
+                        </span>
+                    }
+                    else if (order.ShippingStatus == "Delivered")
+                    {
+                        <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-green-700">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            Delivered &amp; Confirmed
+                        </span>
+                    }
+                    else if (order.ShippingStatus == "Cancelled")
+                    {
+                        <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-red-700">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            Cancelled
+                        </span>
+                    }
+
+                    @if (order.ShippingStatus != "Cancelled" && order.ShippingStatus != "Delivered")
+                    {
+                        <form method="post" asp-controller="Staff" asp-action="CancelOrder" class="inline" onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                            <input type="hidden" name="orderId" value="@order.Id" />
+                            <button type="submit" class="px-3.5 py-1.5 text-[12px] font-medium text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition">Cancel</button>
+                        </form>
+                    }
+
+                    @if (order.ShippingStatus == "Delivered" || order.ShippingStatus == "Cancelled" || order.ShippingStatus == "Returned")
+                    {
+                        <form method="post" asp-controller="Staff" asp-action="ArchiveOrder" class="inline" onsubmit="return confirm('Archive this order?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="orderId" value="@order.Id" />
+                            <button type="submit" class="inline-flex items-center justify-center w-8 h-8 text-red-600 border border-red-200 rounded-full hover:bg-red-50 transition" title="Archive">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"></path></svg>
+                            </button>
+                        </form>
+                    }
+
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Filtered tabs -->
+<div id="tab-pending" class="hidden space-y-4 tab-content"></div>
+<div id="tab-processing" class="hidden space-y-4 tab-content"></div>
+<div id="tab-shipped" class="hidden space-y-4 tab-content"></div>
+<div id="tab-delivered" class="hidden space-y-4 tab-content"></div>
+<div id="tab-cancelled" class="hidden space-y-4 tab-content"></div>
 
 <!-- Pagination -->
 <div class="flex items-center justify-between mt-6">
     <p class="text-sm text-gray-500" id="soPageInfo"></p>
-    <div class="flex items-center gap-1" id="soPageBtns"></div>
+    <div class="be-pagination-shell" id="soPageBtns"></div>
+</div>
+
+<!-- Check Stock Modal -->
+<div id="checkStockModal" class="fixed inset-0 z-50 hidden">
+    <div id="checkStockBackdrop" class="absolute inset-0 bg-black/40"></div>
+    <div class="relative flex items-center justify-center min-h-full p-4">
+        <div class="w-full max-w-lg overflow-hidden bg-white shadow-2xl rounded-2xl">
+            <div class="px-5 py-4 border-b border-gray-100">
+                <h3 class="text-base font-semibold text-gray-900">Inventory Lookup</h3>
+                <p class="mt-1 text-xs text-gray-500">Search by book title or ISBN to check current quantity and stock status.</p>
+            </div>
+            <div class="p-5">
+                <div class="flex gap-2">
+                    <input type="text" id="checkStockInput" placeholder="Enter title or ISBN..." class="st-filter-control flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
+                    <button type="button" id="checkStockSearchBtn" class="px-4 py-2 text-sm font-semibold text-white rounded-lg be-btn-primary">Search</button>
+                </div>
+                <p id="checkStockHint" class="mt-2 text-xs text-gray-500">Tip: type at least 2 characters.</p>
+
+                <div id="checkStockResults" class="mt-4 space-y-2 max-h-72 overflow-auto"></div>
+            </div>
+            <div class="flex justify-end px-5 py-3 border-t border-gray-100 bg-gray-50">
+                <button type="button" id="checkStockCloseBtn" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 transition">Close</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <style>
     @@keyframes slide-in { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
     .animate-slide-in { animation: slide-in 0.3s ease-out; }
 </style>
-<script>
-    function toggleOrderMenu(btn) {
-        var menu = btn.nextElementSibling;
-        document.querySelectorAll('.order-menu').forEach(function(m) { if (m !== menu) m.classList.add('hidden'); });
-        menu.classList.toggle('hidden');
-    }
-    document.addEventListener('click', function() { document.querySelectorAll('.order-menu').forEach(function(m) { m.classList.add('hidden'); }); });
 
-    (function() {
-        var perPage = 10;
-        var rows = document.querySelectorAll('#staffOrdersTable tbody .sorder-row');
-        var total = rows.length;
-        var totalPages = Math.ceil(total / perPage) || 1;
-        var current = 1;
-        function render() {
-            rows.forEach(function(r, i) { r.style.display = (i >= (current - 1) * perPage && i < current * perPage) ? '' : 'none'; });
-            var start = total === 0 ? 0 : (current - 1) * perPage + 1;
-            var end = Math.min(current * perPage, total);
-            document.getElementById('soPageInfo').textContent = 'Showing ' + start + ' to ' + end + ' of ' + total + ' orders';
-            var btns = '<button onclick="soGoPage(' + (current - 1) + ')" ' + (current === 1 ? 'disabled' : '') + ' class="px-3 py-1.5 text-sm font-medium ' + (current === 1 ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">Previous</button>';
-            for (var p = 1; p <= totalPages; p++) { btns += '<button onclick="soGoPage(' + p + ')" class="px-3 py-1.5 text-sm font-medium ' + (p === current ? 'text-white bg-blue-600' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">' + p + '</button>'; }
-            btns += '<button onclick="soGoPage(' + (current + 1) + ')" ' + (current === totalPages ? 'disabled' : '') + ' class="px-3 py-1.5 text-sm font-medium ' + (current === totalPages ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">Next</button>';
-            document.getElementById('soPageBtns').innerHTML = btns;
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var tabBtns = document.querySelectorAll('.tab-btn');
+        var tabContents = document.querySelectorAll('.tab-content');
+        var allCards = document.querySelectorAll('#tab-all .order-card');
+        var stockModal = document.getElementById('checkStockModal');
+        var stockBackdrop = document.getElementById('checkStockBackdrop');
+        var stockCloseBtn = document.getElementById('checkStockCloseBtn');
+        var stockInput = document.getElementById('checkStockInput');
+        var stockSearchBtn = document.getElementById('checkStockSearchBtn');
+        var stockResults = document.getElementById('checkStockResults');
+        var stockHint = document.getElementById('checkStockHint');
+
+        allCards.forEach(function (card) {
+            var status = card.getAttribute('data-status');
+            var target = document.getElementById('tab-' + status);
+            if (target) target.appendChild(card.cloneNode(true));
+        });
+
+        tabBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var targetTab = this.getAttribute('data-tab');
+                tabBtns.forEach(function (b) {
+                    b.classList.remove('be-tab-active');
+                    b.classList.add('text-gray-500', 'font-medium');
+                    b.style.borderBottomColor = 'transparent';
+                });
+                this.classList.remove('text-gray-500', 'font-medium');
+                this.classList.add('be-tab-active');
+                this.style.borderBottomColor = '#3b82f6';
+                tabContents.forEach(function (c) { c.classList.add('hidden'); });
+                var t = document.getElementById('tab-' + targetTab);
+                if (t) t.classList.remove('hidden');
+                initPagination();
+            });
+        });
+
+        document.getElementById('orderSearch').addEventListener('input', function () {
+            var q = this.value.toLowerCase();
+            document.querySelectorAll('.tab-content:not(.hidden) .order-card').forEach(function (card) {
+                card.style.display = card.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        });
+
+        function initPagination() {
+            var perPage = 5;
+            var visibleContainer = document.querySelector('.tab-content:not(.hidden)');
+            var cards = visibleContainer ? visibleContainer.querySelectorAll('.order-card') : [];
+            var total = cards.length;
+            var totalPages = Math.ceil(total / perPage) || 1;
+            var current = 1;
+            function buildPager(currentPage, totalPages) {
+                var pages = [1, totalPages, currentPage - 1, currentPage, currentPage + 1]
+                    .filter(function(p) { return p >= 1 && p <= totalPages; })
+                    .filter(function(p, i, arr) { return arr.indexOf(p) === i; })
+                    .sort(function(a, b) { return a - b; });
+
+                var html = '';
+                html += '<button onclick="soGoPage(' + (currentPage - 1) + ')" class="be-page-btn is-nav" ' + (currentPage === 1 ? 'disabled' : '') + '>Previous</button>';
+                var last = 0;
+                pages.forEach(function(p) {
+                    if (last && p - last > 1) html += '<span class="be-page-ellipsis">...</span>';
+                    html += '<button onclick="soGoPage(' + p + ')" class="be-page-btn' + (p === currentPage ? ' is-current' : '') + '">' + p + '</button>';
+                    last = p;
+                });
+                html += '<button onclick="soGoPage(' + (currentPage + 1) + ')" class="be-page-btn is-nav is-next" ' + (currentPage === totalPages ? 'disabled' : '') + '>Next</button>';
+                return html;
+            }
+
+            function render() {
+                cards.forEach(function (c, i) { c.style.display = (i >= (current - 1) * perPage && i < current * perPage) ? '' : 'none'; });
+                var start = total === 0 ? 0 : (current - 1) * perPage + 1;
+                var end = Math.min(current * perPage, total);
+                document.getElementById('soPageInfo').textContent = 'Showing ' + start + ' to ' + end + ' of ' + total + ' orders';
+                document.getElementById('soPageBtns').innerHTML = buildPager(current, totalPages);
+            }
+            window.soGoPage = function (p) { if (p >= 1 && p <= totalPages) { current = p; render(); } };
+            render();
         }
-        window.soGoPage = function(p) { if (p >= 1 && p <= totalPages) { current = p; render(); } };
-        render();
-    })();
+        initPagination();
+
+        function openStockModal() {
+            stockModal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            stockInput.focus();
+            fetch('/Staff/LogInventoryLookupUsage', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                body: 'term=' + encodeURIComponent('Check Stock Modal Opened')
+            }).catch(function() { });
+        }
+        function closeStockModal() {
+            stockModal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+            stockInput.value = '';
+            stockResults.innerHTML = '';
+            stockHint.textContent = 'Tip: type at least 2 characters.';
+            stockHint.className = 'mt-2 text-xs text-gray-500';
+        }
+
+        document.querySelectorAll('.check-stock-btn').forEach(function(btn) {
+            btn.addEventListener('click', openStockModal);
+        });
+        stockBackdrop.addEventListener('click', closeStockModal);
+        stockCloseBtn.addEventListener('click', closeStockModal);
+
+        async function performStockLookup() {
+            var term = (stockInput.value || '').trim();
+            if (term.length < 2) {
+                stockHint.textContent = 'Please enter at least 2 characters.';
+                stockHint.className = 'mt-2 text-xs text-red-600';
+                return;
+            }
+
+            stockSearchBtn.disabled = true;
+            stockSearchBtn.textContent = 'Searching...';
+            stockResults.innerHTML = '';
+            stockHint.textContent = '';
+
+            try {
+                var res = await fetch('/Staff/LookupInventoryStock?term=' + encodeURIComponent(term));
+                var data = await res.json();
+                var items = data && data.items ? data.items : [];
+                if (!items.length) {
+                    stockResults.innerHTML = '<div class="px-3 py-2 text-sm text-gray-500 bg-gray-50 border border-gray-100 rounded-lg">No matching books found.</div>';
+                    return;
+                }
+
+                stockResults.innerHTML = items.map(function(item) {
+                    var isOut = item.status === 'Out of Stock';
+                    var badgeClass = isOut
+                        ? 'text-red-700 bg-red-50 border-red-200'
+                        : 'text-green-700 bg-green-50 border-green-200';
+                    var qtyColor = isOut ? 'text-red-600' : 'text-amber-700';
+                    return '' +
+                        '<div class="p-3 border border-gray-100 rounded-lg bg-white">' +
+                            '<div class="flex items-center justify-between gap-2">' +
+                                '<p class="text-sm font-semibold text-gray-900">' + item.title + '</p>' +
+                                '<span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-semibold ' + badgeClass + '">' + item.status + '</span>' +
+                            '</div>' +
+                            '<p class="mt-1 text-xs text-gray-500 font-mono">ISBN: ' + (item.isbn || 'N/A') + '</p>' +
+                            '<p class="mt-1 text-sm font-medium text-gray-700">QTY: <span id="qty-value-' + item.id + '" class="' + qtyColor + '">' + item.qty + '</span></p>' +
+                            '<div class="mt-2 flex items-center gap-2">' +
+                                '<input id="qty-input-' + item.id + '" type="number" min="0" value="' + item.qty + '" class="w-24 px-2 py-1 text-xs border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400" />' +
+                                '<button type="button" onclick="updateInventoryQty(' + item.id + ', \'' + (item.title || '').replace(/'/g, "\\'") + '\', \'' + term.replace(/'/g, "\\'") + '\')" class="px-2.5 py-1 text-xs font-semibold text-white rounded-md be-btn-primary">Update Qty</button>' +
+                            '</div>' +
+                        '</div>';
+                }).join('');
+            } catch (e) {
+                stockResults.innerHTML = '<div class="px-3 py-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg">Lookup failed. Please try again.</div>';
+            } finally {
+                stockSearchBtn.disabled = false;
+                stockSearchBtn.textContent = 'Search';
+            }
+        }
+
+        stockSearchBtn.addEventListener('click', performStockLookup);
+        stockInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                performStockLookup();
+            }
+        });
+
+        window.updateInventoryQty = async function(bookId, title, lookupTerm) {
+            var input = document.getElementById('qty-input-' + bookId);
+            var qtyValueEl = document.getElementById('qty-value-' + bookId);
+            if (!input) return;
+            var qty = parseInt(input.value, 10);
+            if (isNaN(qty) || qty < 0) {
+                stockHint.textContent = 'Quantity must be 0 or higher.';
+                stockHint.className = 'mt-2 text-xs text-red-600';
+                return;
+            }
+
+            try {
+                var body = 'bookId=' + encodeURIComponent(bookId) +
+                    '&quantity=' + encodeURIComponent(qty) +
+                    '&term=' + encodeURIComponent(lookupTerm || title || '');
+
+                var res = await fetch('/Staff/UpdateInventoryFromLookup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                    body: body
+                });
+                var data = await res.json();
+                if (!data || !data.success) {
+                    stockHint.textContent = data && data.message ? data.message : 'Update failed.';
+                    stockHint.className = 'mt-2 text-xs text-red-600';
+                    return;
+                }
+
+                if (qtyValueEl) {
+                    qtyValueEl.textContent = data.qty;
+                    qtyValueEl.className = (data.status === 'Out of Stock') ? 'text-red-600' : 'text-amber-700';
+                }
+                stockHint.textContent = 'Quantity updated successfully for ' + title + '.';
+                stockHint.className = 'mt-2 text-xs text-green-700';
+            } catch (e) {
+                stockHint.textContent = 'Unable to update quantity right now.';
+                stockHint.className = 'mt-2 text-xs text-red-600';
+            }
+        };
+    });
 
     var toast = document.getElementById('orderToast');
-    if (toast) { setTimeout(function() { toast.style.transition = 'opacity 0.5s'; toast.style.opacity = '0'; setTimeout(function() { toast.remove(); }, 500); }, 4000); }
+    if (toast) { setTimeout(function () { toast.style.transition = 'opacity 0.5s'; toast.style.opacity = '0'; setTimeout(function () { toast.remove(); }, 500); }, 4000); }
 </script>

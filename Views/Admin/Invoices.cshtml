@@ -4,10 +4,12 @@
     ViewData["Title"] = "Invoice Management";
     var invoices = ViewBag.Invoices as List<Invoice> ?? new List<Invoice>();
     var totalCount = invoices.Count;
-    var paidCount = invoices.Count(i => string.Equals(i.Order?.PaymentStatus, "Paid", StringComparison.OrdinalIgnoreCase));
-    var unpaidCount = totalCount - paidCount;
+    var paidCount = invoices.Count(i => i.InvoiceStatus == "Issued" && string.Equals(i.Order?.PaymentStatus, "Paid", StringComparison.OrdinalIgnoreCase));
+    var refundedCount = invoices.Count(i => i.InvoiceStatus == "Refunded");
+    var voidedCount = invoices.Count(i => i.InvoiceStatus == "Voided" || i.InvoiceStatus == "Cancelled");
     var totalAmount = invoices.Sum(i => i.Amount);
     var invMsg = TempData["InvMsg"] as string;
+    var invoiceStatusFilter = (ViewBag.InvoiceStatusFilter as string) ?? string.Empty;
 }
 
 <!-- Toast notification -->
@@ -19,76 +21,102 @@
     </div>
 }
 
-<div class="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between">
+<div class="flex flex-col gap-4 mb-8 be-page-header sm:flex-row sm:items-center sm:justify-between">
     <div>
         <h1 class="text-2xl font-bold text-gray-900">Invoice Management</h1>
         <p class="mt-1 text-[13px] text-gray-500">Manage invoices and billing</p>
     </div>
-    <div class="flex items-center gap-3">
-        <a href="@Url.Action("ExportInvoicesExcel", "Admin")"
-           class="inline-flex items-center px-4 py-2.5 text-[13px] font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition shrink-0">
+    <div class="flex flex-wrap items-center gap-3">
+        <input type="date" id="dateFrom" class="px-3 py-2 text-[13px] border border-stone-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
+        <span class="text-xs text-stone-500">to</span>
+        <input type="date" id="dateTo" class="px-3 py-2 text-[13px] border border-stone-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
+        <a id="exportInvoicesExcel" href="@Url.Action("ExportInvoicesExcel", "Admin")"
+           class="inline-flex items-center px-4 py-2.5 text-[13px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full hover:bg-amber-100 transition shrink-0">
             <svg class="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
             Export Excel
         </a>
-        <a href="@Url.Action("ExportInvoicesPdf", "Admin")"
-           class="inline-flex items-center px-5 py-2.5 text-[13px] font-semibold text-white rounded-lg hover:opacity-90 transition shrink-0"
-           style="background-color: #2D60FF; border-radius: 8px;">
+        <a id="exportInvoicesPdf" href="@Url.Action("ExportInvoicesPdf", "Admin")"
+           class="inline-flex items-center px-5 py-2.5 text-[13px] font-semibold rounded-full be-btn-primary transition shrink-0">
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
             Generate Monthly Report
         </a>
     </div>
 </div>
 
+@if (!string.IsNullOrWhiteSpace(invoiceStatusFilter))
+{
+    <div class="mb-5 flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-800">
+        <span>Filtered by status: <span class="font-semibold">@invoiceStatusFilter</span></span>
+        <a asp-action="Invoices" class="font-semibold text-blue-600 hover:underline">Clear filter</a>
+    </div>
+}
+
 <!-- Stats Row (4 cards) -->
-<div class="grid grid-cols-1 gap-5 mb-8 sm:grid-cols-2 lg:grid-cols-4">
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+<div class="ad-stats-grid ad-stats-5 mb-8">
+    <div class="be-stat-card ad-stat-card border-l-4 border-blue-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Total Invoices</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
                 <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                 </svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">@totalCount</p>
-        <p class="text-xs font-medium text-gray-500">Total Invoices</p>
+        <p class="ad-stat-value text-gray-900">@totalCount</p>
+        <p class="ad-stat-note text-blue-700">All invoices</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+    <div class="be-stat-card ad-stat-card border-l-4 border-green-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Paid</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-50">
                 <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">@paidCount</p>
-        <p class="text-xs font-medium text-gray-500">Paid</p>
+        <p class="ad-stat-value text-green-600">@paidCount</p>
+        <p class="ad-stat-note text-green-700">Settled</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+    <div class="be-stat-card ad-stat-card border-l-4 border-orange-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Refunded</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50">
                 <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">@unpaidCount</p>
-        <p class="text-xs font-medium text-gray-500">Unpaid</p>
+        <p class="ad-stat-value text-orange-600">@refundedCount</p>
+        <p class="ad-stat-note text-orange-700">Refund status</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+    <div class="be-stat-card ad-stat-card border-l-4 border-red-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Voided</p>
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50">
+                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </div>
+        </div>
+        <p class="ad-stat-value text-red-600">@voidedCount</p>
+        <p class="ad-stat-note text-red-700">Cancelled/voided</p>
+    </div>
+    <div class="be-stat-card ad-stat-card border-l-4 border-emerald-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Total Amount</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-50">
                 <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">₱@totalAmount.ToString("N2")</p>
-        <p class="text-xs font-medium text-gray-500">Total Amount</p>
+        <p class="ad-stat-value text-emerald-600">₱@totalAmount.ToString("N0")</p>
+        <p class="ad-stat-note text-emerald-700">Invoice value</p>
     </div>
 </div>
 
 <!-- Invoice Table -->
-<div class="overflow-hidden bg-white border border-gray-100 rounded-xl shadow-sm">
+<div class="overflow-hidden be-card">
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
@@ -114,14 +142,17 @@
                 }
                 @foreach (var inv in invoices)
                 {
-                    var status = inv.Order?.PaymentStatus ?? "Pending";
+                    var status = inv.InvoiceStatus == "Issued" ? (inv.Order?.PaymentStatus ?? "Pending") : inv.InvoiceStatus;
+                    var canArchive = status == "Cancelled" || status == "Refunded" || status == "Voided";
                     var statusBadge = status switch
                     {
-                        "Paid" => "text-green-700 bg-green-100",
-                        "Pending" => "text-amber-700 bg-amber-100",
-                        "Failed" => "text-red-700 bg-red-100",
-                        "Refunded" => "text-purple-700 bg-purple-100",
-                        _ => "text-gray-700 bg-gray-100"
+                        "Paid" => "text-green-700",
+                        "Refunded" => "text-orange-700",
+                        "Voided" => "text-red-700",
+                        "Cancelled" => "text-red-700",
+                        "Pending" => "text-amber-700",
+                        "Failed" => "text-red-700",
+                        _ => "text-gray-700"
                     };
                     var customerName = inv.Order?.User?.FullName ?? "Unknown";
                     var orderNumber = inv.Order?.OrderNumber ?? "#" + inv.OrderId;
@@ -147,20 +178,24 @@
                         <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">@customerName</td>
                         <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">@inv.InvoiceDate.ToString("MMM dd, yyyy")</td>
                         <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱@inv.Amount.ToString("N2")</td>
-                        <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold @statusBadge rounded-full">@status</span></td>
+                        <td class="px-6 py-4 whitespace-nowrap"><span class="text-xs font-semibold @statusBadge">@status</span></td>
                         <td class="px-6 py-4 text-right whitespace-nowrap">
                             <div class="flex flex-wrap justify-end gap-1.5">
-                                <button type="button" data-view='@Html.Raw(System.Text.Json.JsonSerializer.Serialize(viewData).Replace("'", "&#39;"))' onclick="var d=JSON.parse(this.getAttribute('data-view'));openViewModal(d.title,d.rows);" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition" title="View Invoice">
-                                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                <button type="button" data-view='@Html.Raw(System.Text.Json.JsonSerializer.Serialize(viewData).Replace("'", "&#39;"))' onclick="var d=JSON.parse(this.getAttribute('data-view'));openViewModal(d.title,d.rows);" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-200 rounded-full hover:bg-blue-50 transition" title="View Invoice">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                                     View
                                 </button>
-                                <form method="post" asp-controller="Admin" asp-action="DeleteInvoice" class="inline" onsubmit="return confirm('Delete this invoice? This action cannot be undone.');">
-                                    <input type="hidden" name="invoiceId" value="@inv.Id" />
-                                    <button type="submit" class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-red-600 border border-red-600 rounded-lg hover:bg-red-50 transition" title="Delete Invoice">
-                                        <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                        Delete
-                                    </button>
-                                </form>
+                                @if (canArchive)
+                                {
+                                    <form asp-controller="Admin" asp-action="DeleteInvoice" method="post" class="inline" onsubmit="return confirm('Archive this invoice?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="invoiceId" value="@inv.Id" />
+                                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-600 border border-red-200 rounded-full hover:bg-red-50 transition" title="Archive">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8l1-3h12l1 3M4 8h16v10a2 2 0 01-2 2H6a2 2 0 01-2-2V8zm6 4h4"></path></svg>
+                                            Archive
+                                        </button>
+                                    </form>
+                                }
                             </div>
                         </td>
                     </tr>
@@ -175,11 +210,7 @@
 {
     <div class="flex items-center justify-between mt-6" id="paginationContainer">
         <p class="text-sm text-gray-500" id="paginationInfo">Showing <span id="pageStart">1</span> to <span id="pageEnd">0</span> of @invoices.Count invoice(s)</p>
-        <div class="flex items-center gap-2" id="paginationControls">
-            <button type="button" id="prevBtn" class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white">Previous</button>
-            <div id="pageNumbers" class="flex items-center gap-1"></div>
-            <button type="button" id="nextBtn" class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white">Next</button>
-        </div>
+        <div class="be-pagination-shell" id="paginationControls"></div>
     </div>
 }
 
@@ -191,7 +222,7 @@
 @section Scripts {
 <script>
     (function() {
-        var ITEMS_PER_PAGE = 10;
+        var ITEMS_PER_PAGE = 5;
         var rows = document.querySelectorAll('.invoice-row');
         var total = rows.length;
         if (total === 0) return;
@@ -210,23 +241,10 @@
 
             document.getElementById('pageStart').textContent = start + 1;
             document.getElementById('pageEnd').textContent = Math.min(end, total);
-            document.getElementById('prevBtn').disabled = currentPage === 1;
-            document.getElementById('nextBtn').disabled = currentPage === totalPages;
-
-            var pageNumbers = document.getElementById('pageNumbers');
-            pageNumbers.innerHTML = '';
-            for (var i = 1; i <= totalPages; i++) {
-                var btn = document.createElement('button');
-                btn.type = 'button';
-                btn.textContent = i;
-                btn.className = 'px-3 py-1.5 text-sm font-medium rounded-lg transition ' + (i === currentPage ? 'text-white bg-blue-600' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50');
-                btn.onclick = function() { showPage(parseInt(this.textContent, 10)); };
-                pageNumbers.appendChild(btn);
-            }
+            document.getElementById('paginationControls').innerHTML = window.beBuildCompactPagination(currentPage, totalPages, 'adminInvGoPage');
         }
 
-        document.getElementById('prevBtn').onclick = function() { showPage(currentPage - 1); };
-        document.getElementById('nextBtn').onclick = function() { showPage(currentPage + 1); };
+        window.adminInvGoPage = function(page) { showPage(page); };
 
         showPage(1);
     })();
@@ -239,5 +257,29 @@
             setTimeout(function() { invToast.remove(); }, 500);
         }, 4000);
     }
+
+    var dateFrom = document.getElementById('dateFrom');
+    var dateTo = document.getElementById('dateTo');
+    var exportInvoicesExcel = document.getElementById('exportInvoicesExcel');
+    var exportInvoicesPdf = document.getElementById('exportInvoicesPdf');
+
+    function updateExportLinks() {
+        var from = dateFrom && dateFrom.value ? dateFrom.value : '';
+        var to = dateTo && dateTo.value ? dateTo.value : '';
+        setExportUrl(exportInvoicesExcel, '@Url.Action("ExportInvoicesExcel", "Admin")', from, to);
+        setExportUrl(exportInvoicesPdf, '@Url.Action("ExportInvoicesPdf", "Admin")', from, to);
+    }
+
+    function setExportUrl(el, base, from, to) {
+        if (!el) return;
+        var qs = [];
+        if (from) qs.push('from=' + encodeURIComponent(from));
+        if (to) qs.push('to=' + encodeURIComponent(to));
+        el.href = base + (qs.length ? ('?' + qs.join('&')) : '');
+    }
+
+    if (dateFrom) dateFrom.addEventListener('change', updateExportLinks);
+    if (dateTo) dateTo.addEventListener('change', updateExportLinks);
+    updateExportLinks();
 </script>
 }

@@ -19,20 +19,22 @@
     </div>
 }
 
-<div class="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between">
+<div class="flex flex-col gap-4 mb-8 be-page-header xl:flex-row xl:items-center xl:justify-between">
     <div>
         <h1 class="text-2xl font-bold text-gray-900">Payments Management</h1>
         <p class="mt-1 text-[13px] text-gray-500">Verify and manage customer payments</p>
     </div>
-    <div class="flex items-center gap-3">
-        <a href="@Url.Action("ExportPaymentsExcel", "Admin")"
-           class="inline-flex items-center px-4 py-2.5 text-[13px] font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition shrink-0">
+    <div class="flex flex-wrap items-center gap-3 xl:flex-nowrap">
+        <input type="date" id="dateFrom" class="w-40 px-3 py-2 text-[13px] border border-stone-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
+        <span class="text-xs text-stone-500">to</span>
+        <input type="date" id="dateTo" class="w-40 px-3 py-2 text-[13px] border border-stone-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
+        <a id="exportPaymentsExcel" href="@Url.Action("ExportPaymentsExcel", "Admin")"
+           class="inline-flex items-center px-4 py-2.5 text-[13px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full hover:bg-amber-100 transition shrink-0 whitespace-nowrap">
             <svg class="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
             Export Excel
         </a>
-        <a href="@Url.Action("ExportPaymentsPdf", "Admin")"
-           class="inline-flex items-center px-5 py-2.5 text-[13px] font-semibold text-white rounded-lg hover:opacity-90 transition shrink-0"
-           style="background-color: #2D60FF; border-radius: 8px;">
+        <a id="exportPaymentsPdf" href="@Url.Action("ExportPaymentsPdf", "Admin")"
+           class="inline-flex items-center px-5 py-2.5 text-[13px] font-semibold rounded-full be-btn-primary transition shrink-0 whitespace-nowrap">
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
             Generate Monthly Report
         </a>
@@ -40,55 +42,59 @@
 </div>
 
 <!-- Stats Row (4 cards) -->
-<div class="grid grid-cols-1 gap-5 mb-8 sm:grid-cols-2 lg:grid-cols-4">
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+<div class="ad-stats-grid ad-stats-4 mb-8">
+    <div class="be-stat-card ad-stat-card border-l-4 border-green-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Total Paid</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-50">
                 <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-green-600">₱@totalPaid.ToString("N2")</p>
-        <p class="text-xs font-medium text-gray-500">Total Paid</p>
+        <p class="ad-stat-value text-green-600">₱@totalPaid.ToString("N0")</p>
+        <p class="ad-stat-note text-green-700">Completed payments</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+    <div class="be-stat-card ad-stat-card border-l-4 border-amber-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Pending</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-50">
                 <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-amber-600">₱@totalPending.ToString("N2")</p>
-        <p class="text-xs font-medium text-gray-500">Pending</p>
+        <p class="ad-stat-value text-amber-600">₱@totalPending.ToString("N0")</p>
+        <p class="ad-stat-note text-amber-700">Awaiting verification</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-purple-50">
-                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div class="be-stat-card ad-stat-card border-l-4 border-orange-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Refunded</p>
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-orange-50">
+                <svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                 </svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-purple-600">₱@totalRefunded.ToString("N2")</p>
-        <p class="text-xs font-medium text-gray-500">Refunded</p>
+        <p class="ad-stat-value text-orange-600">₱@totalRefunded.ToString("N0")</p>
+        <p class="ad-stat-note text-orange-700">Refunded amount</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+    <div class="be-stat-card ad-stat-card border-l-4 border-red-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Failed</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50">
                 <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-red-600">₱@totalFailed.ToString("N2")</p>
-        <p class="text-xs font-medium text-gray-500">Failed</p>
+        <p class="ad-stat-value text-red-600">₱@totalFailed.ToString("N0")</p>
+        <p class="ad-stat-note text-red-700">Failed payments</p>
     </div>
 </div>
 
 <!-- Payments Table -->
-<div class="overflow-hidden bg-white border border-gray-100 rounded-xl shadow-sm">
+<div class="overflow-hidden be-card">
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
@@ -100,7 +106,6 @@
                     <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Method</th>
                     <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Status</th>
                     <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Date</th>
-                    <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Transaction ID</th>
                     <th scope="col" class="px-6 py-3 text-xs font-medium tracking-wider text-right text-gray-500 uppercase">Actions</th>
                 </tr>
             </thead>
@@ -108,7 +113,7 @@
                 @if (payments.Count == 0)
                 {
                     <tr>
-                        <td colspan="9" class="px-6 py-12 text-center text-gray-400">
+                        <td colspan="8" class="px-6 py-12 text-center text-gray-400">
                             <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
                             <p class="text-sm">No payments found.</p>
                         </td>
@@ -118,11 +123,11 @@
                 {
                     var statusBadge = payment.PaymentStatus switch
                     {
-                        "Paid" => "text-green-700 bg-green-100",
-                        "Pending" => "text-amber-700 bg-amber-100",
-                        "Failed" => "text-red-700 bg-red-100",
-                        "Refunded" => "text-purple-700 bg-purple-100",
-                        _ => "text-gray-700 bg-gray-100"
+                        "Paid" => "text-green-700",
+                        "Pending" => "text-amber-700",
+                        "Failed" => "text-red-700",
+                        "Refunded" => "text-orange-700",
+                        _ => "text-gray-700"
                     };
                     var customerName = payment.Order?.User?.FullName ?? "Unknown";
                     var orderNumber = payment.Order?.OrderNumber ?? "#" + payment.OrderId;
@@ -139,8 +144,7 @@
                             new { label = "Amount", value = "₱" + payment.Amount.ToString("N2") },
                             new { label = "Payment Method", value = payment.PaymentMethod ?? "-" },
                             new { label = "Status", value = payment.PaymentStatus },
-                            new { label = "Date Paid", value = payment.PaymentDate.ToString("MMM dd, yyyy") },
-                            new { label = "Transaction ID", value = payment.TransactionId ?? "-" }
+                            new { label = "Date Paid", value = payment.PaymentDate.ToString("MMM dd, yyyy") }
                         }
                     };
                     <tr class="payment-row hover:bg-gray-50" data-index="@(payments.IndexOf(payment))">
@@ -151,33 +155,33 @@
                         <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">@customerName</td>
                         <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱@payment.Amount.ToString("N2")</td>
                         <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">@(payment.PaymentMethod ?? "-")</td>
-                        <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold @statusBadge rounded-full">@payment.PaymentStatus</span></td>
+                        <td class="px-6 py-4 whitespace-nowrap"><span class="text-xs font-semibold @statusBadge">@payment.PaymentStatus</span></td>
                         <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">@payment.PaymentDate.ToString("MMM dd, yyyy")</td>
-                        <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap font-mono">@(payment.TransactionId ?? "-")</td>
                         <td class="px-6 py-4 text-right whitespace-nowrap">
-                            <div class="flex flex-wrap justify-end gap-1">
+                            <div class="flex flex-wrap justify-end gap-1.5">
                                 @if (isPending)
                                 {
                                     <form method="post" asp-controller="Admin" asp-action="UpdatePaymentStatus" class="inline">
                                         <input type="hidden" name="paymentId" value="@payment.Id" />
                                         <input type="hidden" name="status" value="Paid" />
-                                        <button type="submit" class="px-2 py-1 text-xs font-medium text-green-600 bg-green-50 rounded hover:bg-green-100 transition">Verify</button>
+                                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-green-600 border border-green-200 rounded-full hover:bg-green-50 transition">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                            Verify
+                                        </button>
                                     </form>
                                     <form method="post" asp-controller="Admin" asp-action="UpdatePaymentStatus" class="inline">
                                         <input type="hidden" name="paymentId" value="@payment.Id" />
                                         <input type="hidden" name="status" value="Failed" />
-                                        <button type="submit" class="px-2 py-1 text-xs font-medium text-red-600 bg-red-50 rounded hover:bg-red-100 transition">Mark Failed</button>
+                                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-600 border border-red-200 rounded-full hover:bg-red-50 transition">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                            Mark Failed
+                                        </button>
                                     </form>
                                 }
-                                @if (isPaid)
-                                {
-                                    <form method="post" asp-controller="Admin" asp-action="UpdatePaymentStatus" class="inline">
-                                        <input type="hidden" name="paymentId" value="@payment.Id" />
-                                        <input type="hidden" name="status" value="Refunded" />
-                                        <button type="submit" class="px-2 py-1 text-xs font-medium text-purple-600 bg-purple-50 rounded hover:bg-purple-100 transition">Refund</button>
-                                    </form>
-                                }
-                                <button type="button" data-view='@Html.Raw(System.Text.Json.JsonSerializer.Serialize(viewData).Replace("'", "&#39;"))' onclick="var d=JSON.parse(this.getAttribute('data-view'));openViewModal(d.title,d.rows);" class="px-2 py-1 text-xs font-medium text-gray-600 bg-gray-100 rounded hover:bg-gray-200 transition">View Details</button>
+                                <button type="button" data-view='@Html.Raw(System.Text.Json.JsonSerializer.Serialize(viewData).Replace("'", "&#39;"))' onclick="var d=JSON.parse(this.getAttribute('data-view'));openViewModal(d.title,d.rows);" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-200 rounded-full hover:bg-blue-50 transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                    View
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -192,11 +196,7 @@
 {
     <div class="flex items-center justify-between mt-6" id="paginationContainer">
         <p class="text-sm text-gray-500" id="paginationInfo">Showing <span id="pageStart">1</span> to <span id="pageEnd">0</span> of @payments.Count payment(s)</p>
-        <div class="flex items-center gap-2" id="paginationControls">
-            <button type="button" id="prevBtn" class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white">Previous</button>
-            <div id="pageNumbers" class="flex items-center gap-1"></div>
-            <button type="button" id="nextBtn" class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white">Next</button>
-        </div>
+        <div class="be-pagination-shell" id="paginationControls"></div>
     </div>
 }
 
@@ -208,7 +208,7 @@
 @section Scripts {
 <script>
     (function() {
-        var ITEMS_PER_PAGE = 10;
+        var ITEMS_PER_PAGE = 5;
         var rows = document.querySelectorAll('.payment-row');
         var total = rows.length;
         if (total === 0) return;
@@ -227,23 +227,10 @@
 
             document.getElementById('pageStart').textContent = start + 1;
             document.getElementById('pageEnd').textContent = Math.min(end, total);
-            document.getElementById('prevBtn').disabled = currentPage === 1;
-            document.getElementById('nextBtn').disabled = currentPage === totalPages;
-
-            var pageNumbers = document.getElementById('pageNumbers');
-            pageNumbers.innerHTML = '';
-            for (var i = 1; i <= totalPages; i++) {
-                var btn = document.createElement('button');
-                btn.type = 'button';
-                btn.textContent = i;
-                btn.className = 'px-3 py-1.5 text-sm font-medium rounded-lg transition ' + (i === currentPage ? 'text-white bg-blue-600' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50');
-                btn.onclick = function() { showPage(parseInt(this.textContent, 10)); };
-                pageNumbers.appendChild(btn);
-            }
+            document.getElementById('paginationControls').innerHTML = window.beBuildCompactPagination(currentPage, totalPages, 'adminPayGoPage');
         }
 
-        document.getElementById('prevBtn').onclick = function() { showPage(currentPage - 1); };
-        document.getElementById('nextBtn').onclick = function() { showPage(currentPage + 1); };
+        window.adminPayGoPage = function(page) { showPage(page); };
 
         showPage(1);
     })();
@@ -256,5 +243,29 @@
             setTimeout(function() { payToast.remove(); }, 500);
         }, 4000);
     }
+
+    var dateFrom = document.getElementById('dateFrom');
+    var dateTo = document.getElementById('dateTo');
+    var exportPaymentsExcel = document.getElementById('exportPaymentsExcel');
+    var exportPaymentsPdf = document.getElementById('exportPaymentsPdf');
+
+    function updateExportLinks() {
+        var from = dateFrom && dateFrom.value ? dateFrom.value : '';
+        var to = dateTo && dateTo.value ? dateTo.value : '';
+        setExportUrl(exportPaymentsExcel, '@Url.Action("ExportPaymentsExcel", "Admin")', from, to);
+        setExportUrl(exportPaymentsPdf, '@Url.Action("ExportPaymentsPdf", "Admin")', from, to);
+    }
+
+    function setExportUrl(el, base, from, to) {
+        if (!el) return;
+        var qs = [];
+        if (from) qs.push('from=' + encodeURIComponent(from));
+        if (to) qs.push('to=' + encodeURIComponent(to));
+        el.href = base + (qs.length ? ('?' + qs.join('&')) : '');
+    }
+
+    if (dateFrom) dateFrom.addEventListener('change', updateExportLinks);
+    if (dateTo) dateTo.addEventListener('change', updateExportLinks);
+    updateExportLinks();
 </script>
 }

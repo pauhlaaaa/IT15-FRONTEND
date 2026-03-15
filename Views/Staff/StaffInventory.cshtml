@@ -1,0 +1,182 @@
+@model List<BookEase.Models.InventoryStatusView>
+@{
+    ViewData["Title"] = "Staff Inventory";
+    Layout = "_StaffLayout";
+
+    var totalBooks = Model.Count;
+    var inStockCount = Model.Count(i => i.StocksLeft > 0);
+    var lowStockCount = Model.Count(i => i.Status == "Low Stock");
+    var outOfStockCount = Model.Count(i => i.Status == "Out of Stock");
+}
+
+<div class="font-poppins">
+    <div class="be-page-header mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Staff Inventory</h1>
+            <p class="mt-1 text-[13px] text-gray-500">Read-only inventory reference for staff operations</p>
+        </div>
+    </div>
+
+    <div class="st-stats-grid st-stats-4 mb-8">
+        <div class="be-stat-card st-stat-card">
+            <div class="st-stat-head">
+                <p class="st-stat-label">Total Books</p>
+                <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
+                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                </div>
+            </div>
+            <p class="st-stat-value">@totalBooks</p>
+            <p class="st-stat-note text-blue-700">Tracked items</p>
+        </div>
+
+        <div class="be-stat-card st-stat-card">
+            <div class="st-stat-head">
+                <p class="st-stat-label">In Stock</p>
+                <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-50">
+                    <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+            </div>
+            <p class="st-stat-value">@inStockCount</p>
+            <p class="st-stat-note text-green-700">Available titles</p>
+        </div>
+
+        <div class="be-stat-card st-stat-card">
+            <div class="st-stat-head">
+                <p class="st-stat-label">Low Stock</p>
+                <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-50">
+                    <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                </div>
+            </div>
+            <p class="st-stat-value">@lowStockCount</p>
+            <p class="st-stat-note text-amber-700">Needs monitoring</p>
+        </div>
+
+        <div class="be-stat-card st-stat-card">
+            <div class="st-stat-head">
+                <p class="st-stat-label">Out of Stock</p>
+                <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50">
+                    <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </div>
+            </div>
+            <p class="st-stat-value">@outOfStockCount</p>
+            <p class="st-stat-note text-red-700">Replenish soon</p>
+        </div>
+    </div>
+
+    <div class="p-4 mb-6 be-card">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div class="relative w-full lg:max-w-md">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+                <input type="text" id="staffInvSearch" placeholder="Search by title or ISBN..." class="st-filter-control w-full pl-10 pr-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400" />
+            </div>
+            <select id="staffInvStatus" class="st-filter-control lg:w-44 px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400">
+                <option value="">All Status</option>
+                <option value="instock">In Stock</option>
+                <option value="low">Low Stock</option>
+                <option value="out">Out of Stock</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="overflow-hidden be-card">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="text-left bg-gray-50">
+                        <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Book Title</th>
+                        <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">ISBN</th>
+                        <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Category</th>
+                        <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase text-right">QTY</th>
+                        <th class="px-6 py-3.5 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100" id="staffInvBody">
+                    @foreach (var item in Model)
+                    {
+                        var statusClass = item.Status == "Out of Stock" ? "text-red-700 bg-red-50 border-red-200"
+                                        : item.Status == "Low Stock" ? "text-amber-700 bg-amber-50 border-amber-200"
+                                        : "text-green-700 bg-green-50 border-green-200";
+                        var qtyClass = item.Status == "Out of Stock" ? "text-red-600 font-bold"
+                                     : item.Status == "Low Stock" ? "text-amber-600 font-semibold"
+                                     : "text-gray-900 font-semibold";
+                        var statusData = item.Status == "Out of Stock" ? "out" : item.Status == "Low Stock" ? "low" : "instock";
+                        <tr class="transition hover:bg-gray-50" data-status="@statusData" data-title="@item.Title.ToLowerInvariant()" data-isbn="@((item.ISBN ?? string.Empty).ToLowerInvariant())">
+                            <td class="px-6 py-4 text-[13px] font-medium text-gray-900">@item.Title</td>
+                            <td class="px-6 py-4 text-[13px] text-gray-600 font-mono">@(item.ISBN ?? "N/A")</td>
+                            <td class="px-6 py-4 text-[13px] text-gray-600">@(item.Category ?? "—")</td>
+                            <td class="px-6 py-4 text-[13px] @qtyClass text-right font-mono">@item.StocksLeft</td>
+                            <td class="px-6 py-4">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full border text-[12px] font-semibold @statusClass">@item.Status</span>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="px-6 py-12 text-center text-[13px] text-gray-400">No inventory data found.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
+            <p class="text-[12px] text-gray-500" id="staffInvInfo">Showing 0 of 0</p>
+            <div class="be-pagination-shell" id="staffInvBtns"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    (function() {
+        var ROWS_PER_PAGE = 5;
+        var currentPage = 1;
+
+        function getFilteredRows() {
+            var q = (document.getElementById('staffInvSearch').value || '').toLowerCase();
+            var s = document.getElementById('staffInvStatus').value;
+            var rows = Array.from(document.querySelectorAll('#staffInvBody tr[data-status]'));
+            return rows.filter(function(r) {
+                var title = r.getAttribute('data-title') || '';
+                var isbn = r.getAttribute('data-isbn') || '';
+                var matchSearch = !q || title.indexOf(q) >= 0 || isbn.indexOf(q) >= 0;
+                var matchStatus = !s || r.getAttribute('data-status') === s;
+                return matchSearch && matchStatus;
+            });
+        }
+
+        function render() {
+            var allRows = Array.from(document.querySelectorAll('#staffInvBody tr[data-status]'));
+            var filtered = getFilteredRows();
+            var totalPages = Math.max(1, Math.ceil(filtered.length / ROWS_PER_PAGE));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            allRows.forEach(function(r) { r.style.display = 'none'; });
+            var start = (currentPage - 1) * ROWS_PER_PAGE;
+            var end = start + ROWS_PER_PAGE;
+            filtered.slice(start, end).forEach(function(r) { r.style.display = ''; });
+
+            document.getElementById('staffInvInfo').textContent =
+                'Showing ' + (filtered.length > 0 ? start + 1 : 0) + '-' + Math.min(end, filtered.length) + ' of ' + filtered.length;
+
+            if (typeof window.beBuildCompactPagination === 'function') {
+                document.getElementById('staffInvBtns').innerHTML = window.beBuildCompactPagination(currentPage, totalPages, 'staffInvGoPage');
+            }
+        }
+
+        window.staffInvGoPage = function(page) {
+            var totalPages = Math.max(1, Math.ceil(getFilteredRows().length / ROWS_PER_PAGE));
+            if (page >= 1 && page <= totalPages) {
+                currentPage = page;
+                render();
+            }
+        };
+
+        document.getElementById('staffInvSearch').addEventListener('input', function() { currentPage = 1; render(); });
+        document.getElementById('staffInvStatus').addEventListener('change', function() { currentPage = 1; render(); });
+        render();
+    })();
+</script>
+}

@@ -31,5 +31,12 @@ namespace BookEase.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public bool IsFirstLogin { get; set; } = true;
+        public bool IsActive { get; set; } = true;
+
+        [StringLength(120)]
+        public string? PasswordResetToken { get; set; }
+
+        public DateTime? PasswordResetRequestedAt { get; set; }
+        public DateTime? PasswordResetTokenExpiresAt { get; set; }
     }
 }

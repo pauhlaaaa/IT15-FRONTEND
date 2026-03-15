@@ -1,16 +1,8 @@
 {
   "ExpandedNodes": [
     "",
-    "\\Views",
-    "\\Views\\Account",
-    "\\Views\\Admin",
-    "\\Views\\Book",
-    "\\Views\\Cart",
-    "\\Views\\Home",
-    "\\Views\\Shared",
-    "\\wwwroot",
-    "\\wwwroot\\images"
+    "\\Controllers"
   ],
-  "SelectedNode": "\\wwwroot",
+  "SelectedNode": "\\BookEase.sln",
   "PreviewInSolutionExplorer": false
 }

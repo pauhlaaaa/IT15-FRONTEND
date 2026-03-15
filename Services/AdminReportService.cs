@@ -1,6 +1,7 @@
 using BookEase.Data;
 using BookEase.Models;
 using ClosedXML.Excel;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -11,10 +12,12 @@ namespace BookEase.Services
     public class AdminReportService
     {
         private readonly ApplicationDbContext _context;
+        private readonly byte[]? _logoBytes;
 
-        public AdminReportService(ApplicationDbContext context)
+        public AdminReportService(ApplicationDbContext context, IWebHostEnvironment environment)
         {
             _context = context;
+            _logoBytes = LoadLogoBytes(environment.WebRootPath);
         }
 
         // ═══════════════════════════════════════════════════
@@ -42,11 +45,7 @@ namespace BookEase.Services
                     {
                         col.Item().Row(row =>
                         {
-                            row.RelativeItem().Column(c =>
-                            {
-                                c.Item().Text("BookEase").Bold().FontSize(22).FontColor("#1e40af");
-                                c.Item().Text("Monthly Orders Report").FontSize(12).FontColor("#6b7280");
-                            });
+                            row.RelativeItem().Element(c => BrandHeader(c, "Monthly Orders Report"));
                             row.ConstantItem(160).AlignRight().Column(c =>
                             {
                                 c.Item().Text(reportDate.ToString("MMMM dd, yyyy")).FontSize(11).Bold().FontColor("#1f2937");
@@ -179,11 +178,7 @@ namespace BookEase.Services
                     {
                         col.Item().Row(row =>
                         {
-                            row.RelativeItem().Column(c =>
-                            {
-                                c.Item().Text("BookEase").Bold().FontSize(22).FontColor("#1e40af");
-                                c.Item().Text("Monthly Payments Report").FontSize(12).FontColor("#6b7280");
-                            });
+                            row.RelativeItem().Element(c => BrandHeader(c, "Monthly Payments Report"));
                             row.ConstantItem(160).AlignRight().Column(c =>
                             {
                                 c.Item().Text(reportDate.ToString("MMMM dd, yyyy")).FontSize(11).Bold().FontColor("#1f2937");
@@ -313,11 +308,7 @@ namespace BookEase.Services
                     {
                         col.Item().Row(row =>
                         {
-                            row.RelativeItem().Column(c =>
-                            {
-                                c.Item().Text("BookEase").Bold().FontSize(22).FontColor("#1e40af");
-                                c.Item().Text("Monthly Customer Report").FontSize(12).FontColor("#6b7280");
-                            });
+                            row.RelativeItem().Element(c => BrandHeader(c, "Monthly Customer Report"));
                             row.ConstantItem(160).AlignRight().Column(c =>
                             {
                                 c.Item().Text(reportDate.ToString("MMMM dd, yyyy")).FontSize(11).Bold().FontColor("#1f2937");
@@ -437,11 +428,7 @@ namespace BookEase.Services
                     {
                         col.Item().Row(row =>
                         {
-                            row.RelativeItem().Column(c =>
-                            {
-                                c.Item().Text("BookEase").Bold().FontSize(22).FontColor("#1e40af");
-                                c.Item().Text("Monthly Book Catalog Report").FontSize(12).FontColor("#6b7280");
-                            });
+                            row.RelativeItem().Element(c => BrandHeader(c, "Monthly Book Catalog Report"));
                             row.ConstantItem(160).AlignRight().Column(c =>
                             {
                                 c.Item().Text(reportDate.ToString("MMMM dd, yyyy")).FontSize(11).Bold().FontColor("#1f2937");
@@ -567,11 +554,7 @@ namespace BookEase.Services
                     {
                         col.Item().Row(row =>
                         {
-                            row.RelativeItem().Column(c =>
-                            {
-                                c.Item().Text("BookEase").Bold().FontSize(22).FontColor("#1e40af");
-                                c.Item().Text("Monthly Invoice Report").FontSize(12).FontColor("#6b7280");
-                            });
+                            row.RelativeItem().Element(c => BrandHeader(c, "Monthly Invoice Report"));
                             row.ConstantItem(160).AlignRight().Column(c =>
                             {
                                 c.Item().Text(reportDate.ToString("MMMM dd, yyyy")).FontSize(11).Bold().FontColor("#1f2937");
@@ -692,11 +675,7 @@ namespace BookEase.Services
                     {
                         col.Item().Row(row =>
                         {
-                            row.RelativeItem().Column(c =>
-                            {
-                                c.Item().Text("BookEase").Bold().FontSize(22).FontColor("#1e40af");
-                                c.Item().Text("Monthly Support Report").FontSize(12).FontColor("#6b7280");
-                            });
+                            row.RelativeItem().Element(c => BrandHeader(c, "Monthly Support Report"));
                             row.ConstantItem(160).AlignRight().Column(c =>
                             {
                                 c.Item().Text(reportDate.ToString("MMMM dd, yyyy")).FontSize(11).Bold().FontColor("#1f2937");
@@ -815,12 +794,46 @@ namespace BookEase.Services
                 });
         }
 
+        private void BrandHeader(IContainer container, string subtitle)
+        {
+            container.Row(row =>
+            {
+                if (_logoBytes != null)
+                {
+                    row.ConstantItem(46).Height(46).AlignMiddle().Image(_logoBytes).FitArea();
+                }
+
+                row.RelativeItem().PaddingLeft(_logoBytes != null ? 8 : 0).Column(c =>
+                {
+                    c.Item().Text("BookEase").Bold().FontSize(22).FontColor("#1e40af");
+                    c.Item().Text(subtitle).FontSize(12).FontColor("#6b7280");
+                });
+            });
+        }
+
+        private static byte[]? LoadLogoBytes(string? webRootPath)
+        {
+            if (string.IsNullOrWhiteSpace(webRootPath))
+            {
+                return null;
+            }
+
+            var logoPath = Path.Combine(webRootPath, "logo.png");
+            if (!File.Exists(logoPath))
+            {
+                return null;
+            }
+
+            return File.ReadAllBytes(logoPath);
+        }
+
         private static string StatusColor(string status) => status switch
         {
             "Paid" => "#059669",
             "Pending" => "#d97706",
             "Failed" => "#dc2626",
-            "Refunded" => "#7c3aed",
+            "Refunded" => "#f97316",
+            "Voided" => "#dc2626",
             _ => "#6b7280"
         };
 

@@ -1,68 +1,261 @@
+@using BookEase.Models
 @{
     ViewData["Title"] = "Staff Dashboard";
     Layout = "_StaffLayout";
-}
 
-<!-- Page Header -->
-<div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-800">Staff Dashboard</h1>
-    <p class="mt-1 text-gray-500">Monitor your support workload and performance</p>
-</div>
-
-@{
     var openTix = (int)(ViewBag.OpenTickets ?? 0);
     var inProgTix = (int)(ViewBag.InProgressTickets ?? 0);
-    var totalTix = openTix + inProgTix + (int)(ViewBag.ResolvedThisMonth ?? 0);
     var resolvedTix = (int)(ViewBag.ResolvedThisMonth ?? 0);
+    var totalTix = openTix + inProgTix + resolvedTix;
     var totalAll = totalTix > 0 ? totalTix : 1;
     var openPct = (int)Math.Round((double)openTix / totalAll * 100);
     var inProgPct = (int)Math.Round((double)inProgTix / totalAll * 100);
     var resolvedPct = (int)Math.Round((double)resolvedTix / totalAll * 100);
+
+    var totalOrders = (int)(ViewBag.TotalOrders ?? 0);
+    var pendingOrders = (int)(ViewBag.PendingOrders ?? 0);
+    var processingOrders = (int)(ViewBag.ProcessingOrders ?? 0);
+    var shippedOrders = (int)(ViewBag.ShippedOrders ?? 0);
+    var deliveredOrders = (int)(ViewBag.DeliveredOrders ?? 0);
+    var recentOrders = ViewBag.RecentOrders as List<Order> ?? new List<Order>();
+    var actionNeeded = pendingOrders + processingOrders;
 }
 
-<!-- Stats Cards -->
-<div class="grid grid-cols-1 gap-5 mb-5 sm:grid-cols-2 lg:grid-cols-4">
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+<!-- Page Header -->
+<div class="be-page-header mb-8">
+    <h1 class="text-2xl font-bold text-stone-800">Staff Dashboard</h1>
+    <p class="mt-1 text-[13px] text-stone-600/70">Manage orders and monitor support workload</p>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- ORDER MANAGEMENT SECTION                    -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="flex items-center justify-between mb-4">
+    <h2 class="text-lg font-bold text-gray-800">Order Management</h2>
+    <a asp-controller="Staff" asp-action="Orders" class="text-[13px] font-medium text-blue-600 hover:text-blue-700 transition">View All Orders &rarr;</a>
+</div>
+
+<!-- Order Stats -->
+<div class="st-stats-grid st-stats-5 mb-5">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Total Orders</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
-                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">@totalTix</p>
-        <p class="text-xs font-medium text-gray-500">Total Assigned Tickets</p>
+        <p class="st-stat-value">@totalOrders</p>
+        <p class="st-stat-note text-blue-700">All records</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Pending</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-50">
                 <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
-            @if (openTix > 0) { <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">@openTix</span> }
         </div>
-        <p class="text-2xl font-bold text-amber-600">@openTix</p>
-        <p class="text-xs font-medium text-gray-500">Open Tickets</p>
+        <p class="st-stat-value">@pendingOrders</p>
+        <p class="st-stat-note text-amber-700">Awaiting process</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-purple-50">
-                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Processing</p>
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-purple-600">@inProgTix</p>
-        <p class="text-xs font-medium text-gray-500">In Progress</p>
+        <p class="st-stat-value">@processingOrders</p>
+        <p class="st-stat-note text-sky-700">In progress</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Shipped</p>
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-indigo-50">
+                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"></path></svg>
+            </div>
+        </div>
+        <p class="st-stat-value">@shippedOrders</p>
+        <p class="st-stat-note text-indigo-700">In transit</p>
+    </div>
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Delivered</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-50">
                 <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-green-600">@resolvedTix</p>
-        <p class="text-xs font-medium text-gray-500">Resolved This Month</p>
+        <p class="st-stat-value">@deliveredOrders</p>
+        <p class="st-stat-note text-green-700">Completed</p>
     </div>
 </div>
 
-<!-- Performance Summary (right below stats cards) -->
-<div class="p-5 mb-8 bg-white border border-gray-100 rounded-xl shadow-sm">
+<!-- Recent Orders (Card View) -->
+<div class="mb-8">
+    <div class="flex items-center justify-between mb-4">
+        <div>
+            <h2 class="text-[16px] font-bold text-gray-900">Recent Orders</h2>
+            <p class="text-[12px] text-gray-500 mt-0.5">Latest customer orders &mdash; update statuses below</p>
+        </div>
+        @if (actionNeeded > 0)
+        {
+            <span class="text-xs font-semibold text-amber-700">@actionNeeded need action</span>
+        }
+    </div>
+    <div class="space-y-4">
+        @if (recentOrders.Count == 0)
+        {
+            <div class="p-10 be-card text-center">
+                <p class="text-sm text-gray-400">No orders yet.</p>
+            </div>
+        }
+        @foreach (var order in recentOrders)
+        {
+            var payBadge = order.PaymentStatus switch { "Paid" => "text-green-700 font-semibold", "Pending" => "text-amber-700 font-semibold", "Refunded" => "text-orange-700 font-semibold", "Voided" => "text-red-700 font-semibold", _ => "text-red-700 font-semibold" };
+            var shipBadge = order.ShippingStatus switch { "Delivered" => "text-green-700 font-semibold", "Returned" => "text-orange-700 font-semibold", "Shipped" => "text-indigo-700 font-semibold", "Processing" => "text-blue-700 font-semibold", "Pending" => "text-amber-700 font-semibold", _ => "text-red-700 font-semibold" };
+            var customerName = order.User?.FullName ?? "Unknown";
+            var orderItems = order.Items ?? new List<OrderItem>();
+            var totalItems = orderItems.Sum(i => i.Quantity);
+
+            <div class="be-order-card">
+                <div class="flex items-center justify-between px-5 py-3 be-order-header">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                        <span class="font-bold text-gray-900 text-[13px]">@order.OrderNumber</span>
+                        <span class="text-gray-500 text-[12px]">@order.OrderDate.ToString("MMM dd, yyyy")</span>
+                        <span class="text-gray-400 text-[12px]">&middot;</span>
+                        <span class="text-gray-700 text-[12px] font-medium">@customerName</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[12px] @payBadge">@order.PaymentStatus</span>
+                        <span class="text-[12px] @shipBadge">@order.ShippingStatus</span>
+                    </div>
+                </div>
+                <div class="divide-y divide-gray-50">
+                    @foreach (var item in orderItems)
+                    {
+                        var unitPrice = item.Quantity > 0 ? (item.Subtotal / item.Quantity) : item.Subtotal;
+                        <div class="flex items-center gap-4 px-5 py-3">
+                            <div class="w-12 h-16 bg-gray-50 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden border border-gray-100">
+                                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                {
+                                    <img src="@item.ImageUrl" alt="@item.BookTitle" class="object-cover w-full h-full" />
+                                }
+                                else
+                                {
+                                    <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                }
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="font-semibold text-gray-900 text-[13px] truncate">@item.BookTitle</p>
+                                <p class="text-[12px] text-gray-400">Qty: @item.Quantity &times; ₱@unitPrice.ToString("N2")</p>
+                            </div>
+                            <p class="font-bold text-[14px] text-blue-600 flex-shrink-0">₱@item.Subtotal.ToString("N2")</p>
+                        </div>
+                    }
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-t border-gray-100 bg-gray-50/30">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[12px] text-gray-500">@totalItems item@(totalItems == 1 ? "" : "s") &middot; Order Total:</span>
+                        <span class="font-bold text-[16px] text-blue-600">₱@order.TotalAmount.ToString("N2")</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        @if (order.ShippingStatus == "Pending")
+                        {
+                            <form method="post" asp-controller="Staff" asp-action="UpdateOrderStatus" class="inline">
+                                <input type="hidden" name="orderId" value="@order.Id" />
+                                <input type="hidden" name="shippingStatus" value="Processing" />
+                                <button type="submit" class="px-4 py-1.5 text-[12px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition shadow-sm">
+                                    <svg class="inline w-3.5 h-3.5 mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                    Mark Processing
+                                </button>
+                            </form>
+                        }
+                        else if (order.ShippingStatus == "Processing")
+                        {
+                            <form method="post" asp-controller="Staff" asp-action="UpdateOrderStatus" class="inline">
+                                <input type="hidden" name="orderId" value="@order.Id" />
+                                <input type="hidden" name="shippingStatus" value="Shipped" />
+                                <button type="submit" class="px-4 py-1.5 text-[12px] font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition shadow-sm">
+                                    <svg class="inline w-3.5 h-3.5 mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"></path></svg>
+                                    Mark Shipped
+                                </button>
+                            </form>
+                        }
+                        else if (order.ShippingStatus == "Shipped")
+                        {
+                            <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-indigo-700">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                Awaiting Customer
+                            </span>
+                        }
+                        else if (order.ShippingStatus == "Delivered")
+                        {
+                            <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-green-700">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                Delivered
+                            </span>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SUPPORT TICKETS SECTION                     -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="flex items-center justify-between mb-4">
+    <h2 class="text-lg font-bold text-gray-800">Support Tickets</h2>
+    <a asp-controller="Staff" asp-action="SupportTickets" class="text-[13px] font-medium text-blue-600 hover:text-blue-700 transition">View All Tickets &rarr;</a>
+</div>
+
+<!-- Ticket Stats Cards -->
+<div class="st-stats-grid st-stats-4 mb-5">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Total Tickets</p>
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+            </div>
+        </div>
+        <p class="st-stat-value">@totalTix</p>
+        <p class="st-stat-note text-blue-700">All support items</p>
+    </div>
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Open</p>
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-50">
+                <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+        </div>
+        <p class="st-stat-value">@openTix</p>
+        <p class="st-stat-note text-amber-700">New requests</p>
+    </div>
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">In Progress</p>
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-purple-50">
+                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            </div>
+        </div>
+        <p class="st-stat-value">@inProgTix</p>
+        <p class="st-stat-note text-indigo-700">In progress</p>
+    </div>
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Resolved</p>
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-50">
+                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+        </div>
+        <p class="st-stat-value">@resolvedTix</p>
+        <p class="st-stat-note text-green-700">Resolved items</p>
+    </div>
+</div>
+
+<!-- Performance Summary -->
+<div class="be-stat-card mb-5">
     <h2 class="mb-4 text-[15px] font-bold text-gray-800">Performance Summary</h2>
     <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div>
@@ -83,7 +276,7 @@
 <!-- Two-column layout: Recent Tickets + Ticket Status -->
 <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
     <!-- Left: Recent Tickets (2 cols) -->
-    <div class="bg-white border border-gray-100 rounded-xl shadow-sm lg:col-span-2">
+    <div class="be-card lg:col-span-2">
         <div class="flex items-center justify-between px-6 py-5 border-b border-gray-100">
             <div>
                 <h2 class="text-[16px] font-bold text-gray-900">Recent Tickets</h2>
@@ -94,10 +287,10 @@
         <div class="divide-y divide-gray-100">
             @if (ViewBag.RecentTickets != null)
             {
-                foreach (var t in (List<BookEase.Models.SupportTicket>)ViewBag.RecentTickets)
+                foreach (var t in (List<SupportTicket>)ViewBag.RecentTickets)
                 {
-                    var priBg = t.Priority switch { "High" or "Urgent" => "text-red-700 bg-red-50", "Normal" or "Medium" => "text-blue-700 bg-blue-50", _ => "text-gray-600 bg-gray-100" };
-                    var stsBg = t.Status switch { "Open" => "text-blue-700 bg-blue-50", "In Progress" => "text-amber-700 bg-amber-50", _ => "text-green-700 bg-green-50" };
+                    var priBg = t.Priority switch { "High" or "Urgent" => "text-red-700 font-semibold", "Normal" or "Medium" => "text-blue-700 font-semibold", _ => "text-gray-600 font-semibold" };
+                    var stsBg = t.Status switch { "Open" => "text-blue-700 font-semibold", "In Progress" => "text-amber-700 font-semibold", _ => "text-green-700 font-semibold" };
                     var iconBg = t.Status switch { "Open" => "bg-blue-50", "In Progress" => "bg-amber-50", _ => "bg-green-50" };
                     var iconClr = t.Status switch { "Open" => "text-blue-600", "In Progress" => "text-amber-600", _ => "text-green-600" };
                     <a asp-action="TicketDetails" asp-route-id="@t.Id" class="flex items-center gap-4 px-6 py-4 hover:bg-gray-50 transition group">
@@ -107,8 +300,8 @@
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-2">
                                 <span class="text-[13px] font-semibold text-gray-900 group-hover:text-blue-600">@t.TicketNumber</span>
-                                <span class="px-2 py-0.5 text-[10px] font-semibold @priBg rounded-full">@t.Priority</span>
-                                <span class="px-2 py-0.5 text-[10px] font-semibold @stsBg rounded-full">@t.Status</span>
+                                <span class="text-[11px] @priBg">@t.Priority</span>
+                                <span class="text-[11px] @stsBg">@t.Status</span>
                             </div>
                             <p class="text-[12px] text-gray-600 truncate mt-0.5">@t.Subject</p>
                             <p class="text-[11px] text-gray-400 mt-0.5">@(t.User?.FullName ?? "Unknown") &middot; @t.CreatedDate.ToString("MMM dd, yyyy")</p>
@@ -120,8 +313,8 @@
         </div>
     </div>
 
-    <!-- Right: Ticket Status (compact, no extra space) -->
-    <div class="bg-white border border-gray-100 rounded-xl shadow-sm self-start">
+    <!-- Right: Ticket Status -->
+    <div class="be-card self-start">
         <div class="px-6 py-4 border-b border-gray-100">
             <h2 class="text-[16px] font-bold text-gray-900">Ticket Status</h2>
         </div>

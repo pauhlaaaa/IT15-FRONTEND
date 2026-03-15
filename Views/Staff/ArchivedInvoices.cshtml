@@ -1,0 +1,71 @@
+@using BookEase.Models
+@{
+    ViewData["Title"] = "Archived Invoices";
+    Layout = "_StaffLayout";
+    var invoices = ViewBag.Invoices as List<Invoice> ?? new List<Invoice>();
+    var invMsg = TempData["InvMsg"] as string;
+}
+
+@if (!string.IsNullOrWhiteSpace(invMsg))
+{
+    <div id="toast" class="fixed top-4 right-4 z-[60] px-4 py-3 text-sm font-medium text-white bg-green-600 rounded-xl shadow-lg">
+        @invMsg
+    </div>
+}
+
+<div class="be-page-header flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
+    <div>
+        <h1 class="text-2xl font-bold text-stone-800">Archived Invoices</h1>
+        <p class="mt-1 text-[13px] text-stone-600/70">Restore previously archived invoice records</p>
+    </div>
+    <a href="@Url.Action("RestoreCenter", "Staff")" class="inline-flex items-center px-4 py-2.5 text-[13px] font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition shrink-0">
+        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+        Back
+    </a>
+</div>
+
+<div class="overflow-hidden be-card">
+    <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Invoice #</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Order #</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Customer</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Date</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Amount</th>
+                <th class="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">Action</th>
+            </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+            @if (invoices.Count == 0)
+            {
+                <tr><td colspan="6" class="px-4 py-8 text-center text-sm text-gray-500">No archived invoices.</td></tr>
+            }
+            @foreach (var inv in invoices)
+            {
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-4 py-3 text-sm font-medium text-gray-900">@(inv.InvoiceNumber ?? "—")</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">@(inv.Order?.OrderNumber ?? $"ORD-{inv.OrderId}")</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">@(inv.Order?.User?.FullName ?? "—")</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">@inv.InvoiceDate.ToString("MMM d, yyyy")</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">₱@inv.Amount.ToString("N2")</td>
+                    <td class="px-4 py-3 text-right">
+                        <form asp-controller="Staff" asp-action="RestoreInvoice" method="post" class="inline" onsubmit="return confirm('Restore this invoice?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="invoiceId" value="@inv.Id" />
+                            <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-green-600 border border-green-200 rounded-full hover:bg-green-50 transition">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                Restore
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<script>
+    var toast = document.getElementById('toast');
+    if (toast) { setTimeout(function() { toast.remove(); }, 4000); }
+</script>

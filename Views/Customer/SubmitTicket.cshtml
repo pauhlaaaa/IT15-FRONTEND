@@ -1,43 +1,98 @@
+@using BookEase.Models
 @{
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewData["ActiveMenu"] = "support";
+    ViewData["Title"] = "Submit Ticket";
+    var orders = ViewBag.Orders as List<Order> ?? new List<Order>();
 }
 
-<a asp-controller="Customer" asp-action="Support" class="inline-flex items-center text-[13px] text-gray-500 hover:text-blue-600 mb-4 transition">
-    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-    Back to Support
-</a>
+<div class="font-poppins text-[13px]">
+    <a asp-controller="Customer" asp-action="Support" class="inline-flex items-center text-[13px] text-gray-500 hover:text-amber-700 mb-4 transition">
+        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+        Back to Support
+    </a>
 
-<h1 class="text-xl font-bold text-gray-900 mb-6">Submit a Ticket</h1>
+    <div class="be-page-header mb-6">
+        <h1 class="text-2xl font-bold text-stone-800">Submit a Ticket</h1>
+        <p class="mt-1 text-[13px] text-stone-600/70">Create a new support request</p>
+    </div>
 
-<div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-    <form class="space-y-5">
-        <div>
-            <label class="block text-[13px] font-medium text-gray-700 mb-1.5">Subject</label>
-            <input type="text" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="What do you need help with?" />
+    @if (TempData["TicketError"] != null)
+    {
+        <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[12px] text-red-700">
+            @TempData["TicketError"]
         </div>
-        <div>
-            <label class="block text-[13px] font-medium text-gray-700 mb-1.5">Related Order (Optional)</label>
-            <select class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-gray-500">
-                <option value="">Select an order...</option>
-                <option>ORD-2026-1843</option>
-                <option>ORD-2026-1842</option>
-                <option>ORD-2026-1841</option>
-            </select>
-        </div>
-        <div>
-            <label class="block text-[13px] font-medium text-gray-700 mb-1.5">Description</label>
-            <textarea rows="5" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none" placeholder="Describe your issue in detail..."></textarea>
-        </div>
-        <div>
-            <label class="block text-[13px] font-medium text-gray-700 mb-1.5">Attach File (Optional)</label>
-            <div class="border-2 border-dashed border-gray-200 rounded-lg p-6 text-center hover:border-blue-300 transition cursor-pointer">
-                <svg class="w-8 h-8 text-gray-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
-                <p class="text-[12px] text-gray-500">Drag and drop or <span class="text-blue-600 font-medium">browse</span></p>
-                <input type="file" class="hidden" />
+    }
+
+    <div class="be-card p-6">
+        <form method="post" asp-controller="Customer" asp-action="CreateTicket" enctype="multipart/form-data" class="space-y-5">
+            <div>
+                <label class="block text-[13px] font-medium text-gray-700 mb-1.5">Subject *</label>
+                <input type="text" name="subject" required class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" placeholder="What do you need help with?" />
             </div>
-        </div>
-        <button type="submit" class="w-full py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition">
-            Submit Ticket
-        </button>
-    </form>
+            <div>
+                <label class="block text-[13px] font-medium text-gray-700 mb-1.5">Related Order *</label>
+                <select name="orderId" required class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none text-gray-600">
+                    <option value="">Select an order...</option>
+                    @foreach (var order in orders)
+                    {
+                        <option value="@order.Id">@order.OrderNumber — ₱@order.TotalAmount.ToString("N2") — @order.OrderDate.ToString("MMM dd, yyyy")</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="block text-[13px] font-medium text-gray-700 mb-1.5">Description *</label>
+                <textarea name="description" rows="5" required class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none resize-none" placeholder="Describe your issue in detail..."></textarea>
+            </div>
+            <div>
+                <label class="block text-[13px] font-medium text-gray-700 mb-1.5">Attach File *</label>
+                <div id="dropZone" class="border-2 border-dashed border-gray-200 rounded-lg p-6 text-center hover:border-amber-300 transition cursor-pointer">
+                    <svg class="w-8 h-8 text-gray-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                    <p id="dropText" class="text-[12px] text-gray-500">Drag and drop or <span class="text-amber-700 font-medium">browse</span></p>
+                    <p class="text-[11px] text-gray-400 mt-1">PNG, JPG, PDF up to 5MB</p>
+                    <input type="file" name="attachment" id="fileInput" accept="image/*,.pdf" required class="hidden" />
+                    <div id="filePreview" class="hidden mt-3">
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-amber-50 rounded-lg text-[12px] text-amber-700 font-medium">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                            <span id="fileName"></span>
+                            <button type="button" onclick="clearFile()" class="ml-1 text-red-500 hover:text-red-700">&times;</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="w-full py-3 be-btn-primary text-white font-semibold rounded-lg transition">
+                Submit Ticket
+            </button>
+        </form>
+    </div>
 </div>
+
+@section Scripts {
+<script>
+    var dropZone = document.getElementById('dropZone');
+    var fileInput = document.getElementById('fileInput');
+    var filePreview = document.getElementById('filePreview');
+    var fileName = document.getElementById('fileName');
+    var dropText = document.getElementById('dropText');
+
+    dropZone.addEventListener('click', function() { fileInput.click(); });
+    dropZone.addEventListener('dragover', function(e) { e.preventDefault(); dropZone.classList.add('border-amber-400', 'bg-amber-50'); });
+    dropZone.addEventListener('dragleave', function(e) { e.preventDefault(); dropZone.classList.remove('border-amber-400', 'bg-amber-50'); });
+    dropZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        dropZone.classList.remove('border-amber-400', 'bg-amber-50');
+        if (e.dataTransfer.files.length > 0) { fileInput.files = e.dataTransfer.files; showFile(e.dataTransfer.files[0]); }
+    });
+    fileInput.addEventListener('change', function() { if (fileInput.files.length > 0) showFile(fileInput.files[0]); });
+
+    function showFile(file) {
+        if (file.size > 5 * 1024 * 1024) { alert('File must be under 5MB.'); return; }
+        fileName.textContent = file.name;
+        filePreview.classList.remove('hidden');
+    }
+    function clearFile() {
+        fileInput.value = '';
+        filePreview.classList.add('hidden');
+    }
+</script>
+}

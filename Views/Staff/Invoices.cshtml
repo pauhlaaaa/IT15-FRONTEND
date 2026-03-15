@@ -4,54 +4,77 @@
     ViewData["Title"] = "Invoice Inquiry";
     var invoices = ViewBag.Invoices as List<Invoice> ?? new List<Invoice>();
     var totalInvoices = invoices.Count;
-    var paidCount = invoices.Count(i => i.Order != null && i.Order.PaymentStatus == "Paid");
-    var unpaidCount = totalInvoices - paidCount;
+    var paidCount = invoices.Count(i => i.InvoiceStatus == "Issued" && i.Order != null && i.Order.PaymentStatus == "Paid");
+    var refundedCount = invoices.Count(i => i.InvoiceStatus == "Refunded");
+    var cancelledCount = invoices.Count(i => i.InvoiceStatus == "Cancelled" || i.InvoiceStatus == "Voided");
+    var invoiceMsg = TempData["InvMsg"] as string;
+    var damageTicketByOrderId = ViewBag.DamageTicketByOrderId as Dictionary<int, SupportTicket> ?? new Dictionary<int, SupportTicket>();
 }
 
-<div class="mb-8">
-    <h1 class="text-2xl font-bold text-gray-900">Invoice Inquiry</h1>
-    <p class="mt-1 text-[13px] text-gray-500">View invoice details for billing reference (read-only)</p>
+@if (!string.IsNullOrWhiteSpace(invoiceMsg))
+{
+    <div class="fixed top-4 right-4 z-50 px-5 py-3 text-sm font-medium text-white bg-blue-600 rounded-lg shadow-lg font-poppins">@invoiceMsg</div>
+}
+
+<div class="be-page-header mb-8">
+    <h1 class="text-2xl font-bold text-stone-800">Invoice Inquiry</h1>
+    <p class="mt-1 text-[13px] text-stone-600/70">Review invoice records and approve customer cancellation requests</p>
 </div>
 
 <!-- Stats Row -->
-<div class="grid grid-cols-1 gap-5 mb-8 sm:grid-cols-3">
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+<div class="st-stats-grid st-stats-4 mb-8">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Total Invoices</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
                 <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                 </svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">@totalInvoices.ToString("N0")</p>
-        <p class="text-xs font-medium text-gray-500">Total Invoices</p>
+        <p class="st-stat-value">@totalInvoices.ToString("N0")</p>
+        <p class="st-stat-note text-blue-700">All invoices</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Paid</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-50">
                 <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-green-600">@paidCount.ToString("N0")</p>
-        <p class="text-xs font-medium text-gray-500">Paid</p>
+        <p class="st-stat-value">@paidCount.ToString("N0")</p>
+        <p class="st-stat-note text-green-700">Settled</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50">
-                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Refunded</p>
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-orange-50">
+                <svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-red-600">@unpaidCount.ToString("N0")</p>
-        <p class="text-xs font-medium text-gray-500">Unpaid</p>
+        <p class="st-stat-value">@refundedCount.ToString("N0")</p>
+        <p class="st-stat-note text-orange-700">Refund status</p>
+    </div>
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Cancelled/Voided</p>
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50">
+                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </div>
+        </div>
+        <p class="st-stat-value">@cancelledCount.ToString("N0")</p>
+        <p class="st-stat-note text-red-700">Cancelled entries</p>
     </div>
 </div>
 
 <!-- Invoice Table -->
-<div class="overflow-hidden bg-white border border-gray-100 rounded-xl shadow-sm">
+<div class="overflow-hidden min-w-0 be-card">
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200" id="staffInvoiceTable">
             <thead class="bg-gray-50">
@@ -61,19 +84,67 @@
                     <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Customer</th>
                     <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Amount (₱)</th>
                     <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Payment Status</th>
+                    <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Cancellation Reason</th>
                     <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Invoice Date</th>
+                    <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Action</th>
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 @if (invoices.Count == 0)
                 {
-                    <tr><td colspan="6" class="px-6 py-12 text-center text-gray-400 text-sm">No invoices found.</td></tr>
+                    <tr><td colspan="8" class="px-6 py-12 text-center text-gray-400 text-sm">No invoices found.</td></tr>
                 }
                 @foreach (var inv in invoices)
                 {
-                    var payStatus = inv.Order?.PaymentStatus ?? "Unknown";
-                    var payBadge = payStatus == "Paid" ? "text-green-700 bg-green-100" : (payStatus == "Pending" ? "text-amber-700 bg-amber-100" : "text-red-700 bg-red-100");
+                    var payStatus = inv.InvoiceStatus == "Issued" ? (inv.Order?.PaymentStatus ?? "Unknown") : inv.InvoiceStatus;
+                    var payBadge = payStatus switch
+                    {
+                        "Paid" => "text-green-700 font-semibold",
+                        "Refunded" => "text-orange-700 font-semibold",
+                        "Voided" => "text-red-700 font-semibold",
+                        "Cancelled" => "text-red-700 font-semibold",
+                        "Pending" => "text-amber-700 font-semibold",
+                        _ => "text-gray-700 font-semibold"
+                    };
                     var custName = inv.Order?.User?.FullName ?? "N/A";
+                    var encodedReason = inv.Order?.CancellationReason ?? "";
+                    var reason = "N/A";
+                    var comment = "";
+                    if (!string.IsNullOrWhiteSpace(encodedReason))
+                    {
+                        var parts = encodedReason.Split("||", 2, StringSplitOptions.None);
+                        reason = parts[0];
+                        if (parts.Length > 1) comment = parts[1];
+                    }
+                    var shipping = inv.Order?.ShippingStatus ?? string.Empty;
+                    var hasCancellationReason = !string.IsNullOrWhiteSpace(inv.Order?.CancellationReason);
+                    var canApproveOrReject = hasCancellationReason
+                        && !string.Equals(shipping, "Cancelled", StringComparison.OrdinalIgnoreCase)
+                        && !string.Equals(payStatus, "Cancelled", StringComparison.OrdinalIgnoreCase)
+                        && !string.Equals(payStatus, "Voided", StringComparison.OrdinalIgnoreCase);
+                    var itemPayload = inv.Order?.Items?.Select(i => (object)new
+                    {
+                        title = i.BookTitle,
+                        imageUrl = i.ImageUrl,
+                        quantity = i.Quantity,
+                        price = i.Quantity > 0 ? (i.Subtotal / i.Quantity) : i.Subtotal
+                    }).ToList() ?? new List<object>();
+                    var itemJson = System.Text.Json.JsonSerializer.Serialize(itemPayload);
+                    itemJson = itemJson.Replace("'", "\\u0027");
+                    var orderNumber = inv.Order?.OrderNumber ?? $"ORD-{inv.OrderId}";
+                    var isPaidInvoice = string.Equals(inv.Order?.PaymentStatus, "Paid", StringComparison.OrdinalIgnoreCase) &&
+                                        string.Equals(inv.InvoiceStatus, "Issued", StringComparison.OrdinalIgnoreCase);
+                    damageTicketByOrderId.TryGetValue(inv.OrderId, out var damageTicket);
+                    var hasDamageClaim = damageTicket != null;
+                    var damageStatus = damageTicket?.Status ?? "";
+                    var canApproveDamageRefund = hasDamageClaim &&
+                        string.Equals(damageStatus, "Return Authorized", StringComparison.OrdinalIgnoreCase) &&
+                        !string.Equals(payStatus, "Refunded", StringComparison.OrdinalIgnoreCase);
+                    var canArchiveInvoice = string.Equals(payStatus, "Cancelled", StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(payStatus, "Refunded", StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(payStatus, "Voided", StringComparison.OrdinalIgnoreCase);
+                    var displayReason = reason;
+                    if (displayReason == "N/A" && hasDamageClaim) displayReason = "Damaged Goods Claim";
                     <tr class="hover:bg-gray-50 sinv-row">
                         <td class="px-6 py-4 whitespace-nowrap">
                             <span class="text-sm font-medium text-blue-600">@inv.InvoiceNumber</span>
@@ -81,8 +152,50 @@
                         <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap font-mono">@(inv.Order?.OrderNumber ?? "N/A")</td>
                         <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">@custName</td>
                         <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap font-mono">₱@inv.Amount.ToString("N2")</td>
-                        <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold @payBadge rounded-full">@payStatus</span></td>
-                        <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">@inv.InvoiceDate.ToString("MMM dd, yyyy")</td>
+                        <td class="px-6 py-4 whitespace-nowrap"><span class="text-sm @payBadge">@payStatus</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-600 align-top">
+                            <div class="max-w-[190px]">
+                                <p class="font-medium text-gray-800 truncate" title="@displayReason">@displayReason</p>
+                            @if (!string.IsNullOrWhiteSpace(comment))
+                            {
+                                    <p class="mt-0.5 text-xs text-gray-500 truncate" title="@comment">@comment</p>
+                            }
+                            @if (hasDamageClaim)
+                            {
+                                    <p class="mt-0.5 text-xs text-blue-600 font-medium truncate" title="Damage Ticket: @damageTicket!.TicketNumber (@damageTicket.Status)">Damage Ticket: @damageTicket!.TicketNumber (@damageTicket.Status)</p>
+                            }
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap align-top">@inv.InvoiceDate.ToString("MMM dd, yyyy")</td>
+                        <td class="px-6 py-4 whitespace-nowrap align-top">
+                            <div class="flex flex-wrap items-center gap-1.5 font-poppins">
+                                <button type="button"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium text-blue-600 border border-blue-200 rounded-full hover:bg-blue-50 transition"
+                                        title="View details"
+                                        onclick="openInvoiceDetailsModal(@inv.OrderId, '@shipping', @canApproveOrReject.ToString().ToLowerInvariant(), '@reason.Replace("'", "\\'")', '@comment.Replace("'", "\\'")', '@itemJson', '@orderNumber', '@inv.Amount.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)', @isPaidInvoice.ToString().ToLowerInvariant(), @(hasDamageClaim ? damageTicket!.Id : 0), '@(damageTicket?.Status ?? "")', '@(damageTicket?.AttachmentPath ?? "")')">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                    View
+                                </button>
+                                @if (canArchiveInvoice)
+                                {
+                                    <form method="post" asp-controller="Staff" asp-action="ArchiveInvoice" onsubmit="return confirm('Archive this invoice?');" class="inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="invoiceId" value="@inv.Id" />
+                                        <button type="submit" class="inline-flex items-center justify-center w-8 h-8 text-red-600 border border-red-200 rounded-full hover:bg-red-50 transition" title="Archive">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"></path></svg>
+                                        </button>
+                                    </form>
+                                }
+                                @if (canApproveDamageRefund)
+                                {
+                                    <button type="button"
+                                            onclick="openDamageRefundConfirm(@inv.OrderId, @damageTicket!.Id, '@orderNumber', '@inv.Amount.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)')"
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-white bg-blue-600 rounded-full hover:bg-blue-700 transition whitespace-nowrap">
+                                        Damage Refund
+                                    </button>
+                                }
+                            </div>
+                        </td>
                     </tr>
                 }
             </tbody>
@@ -93,27 +206,270 @@
 <!-- Pagination -->
 <div class="flex items-center justify-between mt-6">
     <p class="text-sm text-gray-500" id="siPageInfo"></p>
-    <div class="flex items-center gap-1" id="siPageBtns"></div>
+    <div class="be-pagination-shell" id="siPageBtns"></div>
+</div>
+
+<!-- Details Modal -->
+<div id="invoiceDetailsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 font-poppins">
+    <div class="w-full max-w-2xl mx-4 bg-white rounded-2xl shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <div>
+                <h3 class="text-base font-bold text-gray-900">Order Details</h3>
+                <p class="text-xs text-gray-500">Customer cancellation request review</p>
+            </div>
+            <button type="button" onclick="closeInvoiceDetailsModal()" class="p-2 text-gray-500 rounded-lg hover:bg-gray-100">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <div class="p-5">
+            <div class="mb-4 p-3 rounded-lg bg-gray-50">
+                <p class="text-sm text-gray-800"><span class="font-semibold">Reason:</span> <span id="modalCancelReason">N/A</span></p>
+                <p class="text-xs text-gray-600 mt-1"><span class="font-semibold">Comments:</span> <span id="modalCancelComment">N/A</span></p>
+                <p id="modalDamageStatusWrap" class="hidden text-xs text-blue-700 mt-1"><span class="font-semibold">Damage Claim Status:</span> <span id="modalDamageStatus">N/A</span></p>
+                <a id="modalDamageProof" href="#" target="_blank" class="hidden mt-1 items-center gap-1.5 text-xs text-blue-600 hover:underline">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                    View Uploaded Damage Proof
+                </a>
+            </div>
+            <div id="modalOrderItems" class="space-y-3 max-h-[320px] overflow-y-auto"></div>
+        </div>
+        <div class="px-5 py-4 border-t border-gray-100 bg-gray-50 flex items-center justify-end gap-2">
+            <button type="button" id="modalRejectBtn" onclick="submitRejectFromModal()" class="hidden px-4 py-2 text-sm font-semibold text-red-700 border border-red-200 rounded-lg hover:bg-red-50">Reject</button>
+            <button type="button" id="modalApproveBtn" onclick="submitApproveFromModal()" class="hidden px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700">Approve Cancellation</button>
+            <button type="button" id="modalReturnAuthorizedBtn" onclick="submitReturnAuthorizedFromModal()" class="hidden px-4 py-2 text-sm font-semibold text-blue-700 border border-blue-200 rounded-lg hover:bg-blue-50">Set Return Authorized</button>
+            <button type="button" onclick="closeInvoiceDetailsModal()" class="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-100">Close</button>
+        </div>
+    </div>
+</div>
+
+<form id="approveCancelForm" method="post" asp-controller="Staff" asp-action="ApproveCancellation" class="hidden">
+    <input type="hidden" name="orderId" id="modalOrderIdApprove" />
+</form>
+<form id="rejectCancelForm" method="post" asp-controller="Staff" asp-action="RejectCancellation" class="hidden">
+    <input type="hidden" name="orderId" id="modalOrderIdReject" />
+</form>
+<form id="returnAuthorizedForm" method="post" asp-controller="Staff" asp-action="SetReturnAuthorized" class="hidden">
+    <input type="hidden" name="ticketId" id="modalDamageTicketIdReturnAuthorized" />
+</form>
+<form id="approveDamageRefundForm" method="post" asp-controller="Staff" asp-action="ApproveDamageRefund" class="hidden">
+    <input type="hidden" name="orderId" id="modalOrderIdDamageRefund" />
+    <input type="hidden" name="ticketId" id="modalDamageTicketIdRefund" />
+</form>
+
+<!-- Smart approve confirmation modal -->
+<div id="approveConfirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/40 font-poppins">
+    <div class="w-full max-w-lg mx-4 bg-white rounded-2xl shadow-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-100">
+            <h3 class="text-base font-bold text-gray-900">Confirm Approval</h3>
+        </div>
+        <div class="px-5 py-4">
+            <p id="approveConfirmMessage" class="text-sm text-gray-700 leading-6"></p>
+        </div>
+        <div class="px-5 py-4 border-t border-gray-100 flex items-center justify-end gap-2 bg-gray-50">
+            <button type="button" onclick="closeApproveConfirmModal()" class="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100">Cancel</button>
+            <button type="button" onclick="proceedApproveCancellation()" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700">Proceed</button>
+        </div>
+    </div>
+</div>
+
+<!-- Damage refund confirmation modal -->
+<div id="damageRefundConfirmModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/40 font-poppins">
+    <div class="w-full max-w-lg mx-4 bg-white rounded-2xl shadow-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-100">
+            <h3 class="text-base font-bold text-gray-900">Refund Approval for Damage Claim</h3>
+        </div>
+        <div class="px-5 py-4">
+            <p id="damageRefundConfirmMessage" class="text-sm text-gray-700 leading-6"></p>
+        </div>
+        <div class="px-5 py-4 border-t border-gray-100 flex items-center justify-end gap-2 bg-gray-50">
+            <button type="button" onclick="closeDamageRefundConfirm()" class="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100">Cancel</button>
+            <button type="button" onclick="proceedDamageRefund()" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700">Proceed</button>
+        </div>
+    </div>
 </div>
 
 <script>
+    var _modalOrderId = 0;
+    var _modalOrderNumber = '';
+    var _modalAmount = '0.00';
+    var _modalWasPaid = false;
+    var _modalDamageTicketId = 0;
+    function openInvoiceDetailsModal(orderId, shippingStatus, canApproveOrReject, reason, comment, itemsJson, orderNumber, amount, wasPaid, damageTicketId, damageStatus, damageAttachmentPath) {
+        _modalOrderId = orderId;
+        _modalOrderNumber = orderNumber || '';
+        _modalAmount = amount || '0.00';
+        _modalWasPaid = !!wasPaid;
+        _modalDamageTicketId = damageTicketId || 0;
+        document.getElementById('modalOrderIdApprove').value = orderId;
+        document.getElementById('modalOrderIdReject').value = orderId;
+        document.getElementById('modalOrderIdDamageRefund').value = orderId;
+        document.getElementById('modalDamageTicketIdReturnAuthorized').value = _modalDamageTicketId;
+        document.getElementById('modalDamageTicketIdRefund').value = _modalDamageTicketId;
+        document.getElementById('modalCancelReason').textContent = reason || 'N/A';
+        document.getElementById('modalCancelComment').textContent = comment || 'N/A';
+        var damageStatusWrap = document.getElementById('modalDamageStatusWrap');
+        var damageStatusText = document.getElementById('modalDamageStatus');
+        var damageProof = document.getElementById('modalDamageProof');
+        if (_modalDamageTicketId > 0) {
+            damageStatusText.textContent = damageStatus || 'In Review';
+            damageStatusWrap.classList.remove('hidden');
+            if (damageAttachmentPath) {
+                damageProof.href = damageAttachmentPath;
+                damageProof.classList.remove('hidden');
+                damageProof.classList.add('inline-flex');
+            } else {
+                damageProof.classList.add('hidden');
+                damageProof.classList.remove('inline-flex');
+            }
+        } else {
+            damageStatusWrap.classList.add('hidden');
+            damageProof.classList.add('hidden');
+            damageProof.classList.remove('inline-flex');
+        }
+
+        var parsedItems = [];
+        try { parsedItems = JSON.parse(itemsJson || '[]'); } catch (e) { parsedItems = []; }
+        var container = document.getElementById('modalOrderItems');
+        if (!parsedItems.length) {
+            container.innerHTML = '<p class="text-sm text-gray-400">No order items found.</p>';
+        } else {
+            container.innerHTML = parsedItems.map(function (item) {
+                var imageHtml = item.imageUrl
+                    ? '<img src="' + item.imageUrl + '" class="w-14 h-20 object-cover rounded-md border border-gray-100" alt="' + (item.title || 'Book') + '" />'
+                    : '<div class="w-14 h-20 rounded-md border border-gray-100 bg-gray-50 flex items-center justify-center"><svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg></div>';
+                var unitPrice = Number(item.price || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                return '<div class="flex items-center gap-3 p-3 border border-gray-100 rounded-lg">' +
+                    imageHtml +
+                    '<div class="flex-1 min-w-0">' +
+                    '<p class="text-sm font-semibold text-gray-900 truncate">' + (item.title || 'Book') + '</p>' +
+                    '<p class="text-xs text-gray-500 mt-0.5">Qty: ' + (item.quantity || 0) + ' x ₱' + unitPrice + '</p>' +
+                    '</div>' +
+                    '<div class="text-sm font-bold text-blue-600">₱' + unitPrice + '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        var approveBtn = document.getElementById('modalApproveBtn');
+        var rejectBtn = document.getElementById('modalRejectBtn');
+        var returnAuthorizedBtn = document.getElementById('modalReturnAuthorizedBtn');
+        if (canApproveOrReject) {
+            approveBtn.classList.remove('hidden');
+            rejectBtn.classList.remove('hidden');
+        } else {
+            approveBtn.classList.add('hidden');
+            rejectBtn.classList.add('hidden');
+        }
+        if (_modalDamageTicketId > 0 && (damageStatus === 'Pending' || damageStatus === 'In Review')) {
+            returnAuthorizedBtn.classList.remove('hidden');
+        } else {
+            returnAuthorizedBtn.classList.add('hidden');
+        }
+
+        if (shippingStatus === 'Cancellation Requested') {
+            fetch('@Url.Action("MarkCancellationViewed", "Staff")', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                body: 'orderId=' + encodeURIComponent(orderId)
+            });
+        }
+        if (_modalDamageTicketId > 0) {
+            fetch('@Url.Action("MarkDamageClaimViewed", "Staff")', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                body: 'ticketId=' + encodeURIComponent(_modalDamageTicketId)
+            });
+        }
+
+        var modal = document.getElementById('invoiceDetailsModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeInvoiceDetailsModal() {
+        var modal = document.getElementById('invoiceDetailsModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function submitApproveFromModal() {
+        var msg = _modalWasPaid
+            ? 'Order #' + _modalOrderNumber + ' was already Paid (₱' + Number(_modalAmount).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '). Approving this cancellation will automatically issue a refund and restock the inventory. Proceed?'
+            : 'Approve cancellation for Order #' + _modalOrderNumber + '? This will restock inventory and update billing records.';
+        document.getElementById('approveConfirmMessage').textContent = msg;
+        var m = document.getElementById('approveConfirmModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+    }
+
+    function submitRejectFromModal() {
+        document.getElementById('rejectCancelForm').submit();
+    }
+
+    function submitReturnAuthorizedFromModal() {
+        document.getElementById('returnAuthorizedForm').submit();
+    }
+
+    function closeApproveConfirmModal() {
+        var m = document.getElementById('approveConfirmModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    }
+
+    function proceedApproveCancellation() {
+        document.getElementById('approveCancelForm').submit();
+    }
+
+    function openDamageRefundConfirm(orderId, ticketId, orderNumber, amount) {
+        document.getElementById('modalOrderIdDamageRefund').value = orderId;
+        document.getElementById('modalDamageTicketIdRefund').value = ticketId;
+        var amountText = Number(amount || '0').toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('damageRefundConfirmMessage').textContent =
+            'Refund Approval for Damage Claim (' + orderNumber + '). Total Refund: ₱' + amountText + '. Inventory Action: Mark as Damaged (Will NOT restock for resale). Proceed?';
+        var m = document.getElementById('damageRefundConfirmModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+    }
+
+    function closeDamageRefundConfirm() {
+        var m = document.getElementById('damageRefundConfirmModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    }
+
+    function proceedDamageRefund() {
+        document.getElementById('approveDamageRefundForm').submit();
+    }
+
     (function() {
-        var perPage = 10;
+        var perPage = 5;
         var rows = document.querySelectorAll('#staffInvoiceTable tbody .sinv-row');
         var total = rows.length;
         var totalPages = Math.ceil(total / perPage) || 1;
         var current = 1;
+        function buildPager(currentPage, totalPages) {
+            var pages = [1, totalPages, currentPage - 1, currentPage, currentPage + 1]
+                .filter(function(p) { return p >= 1 && p <= totalPages; })
+                .filter(function(p, i, arr) { return arr.indexOf(p) === i; })
+                .sort(function(a, b) { return a - b; });
+
+            var html = '';
+            html += '<button onclick="siGoPage(' + (currentPage - 1) + ')" class="be-page-btn is-nav" ' + (currentPage === 1 ? 'disabled' : '') + '>Previous</button>';
+            var last = 0;
+            pages.forEach(function(p) {
+                if (last && p - last > 1) html += '<span class="be-page-ellipsis">...</span>';
+                html += '<button onclick="siGoPage(' + p + ')" class="be-page-btn' + (p === currentPage ? ' is-current' : '') + '">' + p + '</button>';
+                last = p;
+            });
+            html += '<button onclick="siGoPage(' + (currentPage + 1) + ')" class="be-page-btn is-nav is-next" ' + (currentPage === totalPages ? 'disabled' : '') + '>Next</button>';
+            return html;
+        }
+
         function render() {
             rows.forEach(function(r, i) { r.style.display = (i >= (current - 1) * perPage && i < current * perPage) ? '' : 'none'; });
             var start = total === 0 ? 0 : (current - 1) * perPage + 1;
             var end = Math.min(current * perPage, total);
             document.getElementById('siPageInfo').textContent = 'Showing ' + start + ' to ' + end + ' of ' + total + ' invoices';
-            var btns = '<button onclick="siGoPage(' + (current - 1) + ')" ' + (current === 1 ? 'disabled' : '') + ' class="px-3 py-1.5 text-sm font-medium ' + (current === 1 ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">Previous</button>';
-            for (var p = 1; p <= totalPages; p++) {
-                btns += '<button onclick="siGoPage(' + p + ')" class="px-3 py-1.5 text-sm font-medium ' + (p === current ? 'text-white bg-blue-600' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">' + p + '</button>';
-            }
-            btns += '<button onclick="siGoPage(' + (current + 1) + ')" ' + (current === totalPages ? 'disabled' : '') + ' class="px-3 py-1.5 text-sm font-medium ' + (current === totalPages ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">Next</button>';
-            document.getElementById('siPageBtns').innerHTML = btns;
+            document.getElementById('siPageBtns').innerHTML = buildPager(current, totalPages);
         }
         window.siGoPage = function(p) { if (p >= 1 && p <= totalPages) { current = p; render(); } };
         render();

@@ -1,185 +1,196 @@
+@using System.Text.Json
 @{
     Layout = "_StaffLayout";
     ViewData["Title"] = "Reports";
+
+    var totalTickets = (int)(ViewBag.TotalTickets ?? 0);
+    var ticketsThisWeek = (int)(ViewBag.TicketsThisWeek ?? 0);
+    var ticketsThisMonth = (int)(ViewBag.TicketsThisMonth ?? 0);
+    var avgResolutionDays = (string)(ViewBag.AvgResolutionDays ?? "N/A");
+    var fastestResolution = (string)(ViewBag.FastestResolution ?? "N/A");
+    var slowestResolution = (string)(ViewBag.SlowestResolution ?? "N/A");
+    var withinSlaPercent = (int)(ViewBag.WithinSlaPercent ?? 0);
+
+    var openCount = (int)(ViewBag.OpenCount ?? 0);
+    var inProgressCount = (int)(ViewBag.InProgressCount ?? 0);
+    var resolvedCount = (int)(ViewBag.ResolvedCount ?? 0);
+    var escalatedCount = (int)(ViewBag.EscalatedCount ?? 0);
+
+    var ticketChartLabels = (ViewBag.TicketChartLabels as List<string>) ?? new List<string>();
+    var ticketChartData = (ViewBag.TicketChartData as List<int>) ?? new List<int>();
+    var salesChartLabels = (ViewBag.SalesChartLabels as List<string>) ?? new List<string>();
+    var salesChartData = (ViewBag.SalesChartData as List<decimal>) ?? new List<decimal>();
+    var totalPaidSales = (decimal)(ViewBag.TotalPaidSales ?? 0m);
+    var paidSalesThisMonth = (decimal)(ViewBag.PaidSalesThisMonth ?? 0m);
 }
 
-<div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-800">Support Reports</h1>
-    <p class="mt-1 text-gray-500">Your support performance metrics (limited access)</p>
-</div>
-
-<!-- Date Range Filter Bar -->
-<div class="p-4 mb-6 bg-white border border-gray-100 rounded-xl shadow-sm">
-    <div class="flex flex-wrap items-center gap-4">
-        <div class="flex items-center gap-2">
-            <input type="date" class="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-            <span class="text-gray-400">to</span>
-            <input type="date" class="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-        </div>
-        <button type="button" onclick="alert('Exporting PDF...')" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition">
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+<div class="be-page-header flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
+    <div>
+        <h1 class="text-2xl font-bold text-stone-800">Support Reports</h1>
+        <p class="mt-1 text-[13px] text-stone-600/70">Your support performance metrics</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-3 mt-4 sm:mt-0">
+        <input type="date" id="dateFrom" class="px-3 py-2 text-[13px] border border-stone-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
+        <span class="text-xs text-stone-500">to</span>
+        <input type="date" id="dateTo" class="px-3 py-2 text-[13px] border border-stone-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
+        <a id="exportStaffPdf" href="@Url.Action("ExportReportsPdf", "Staff")" class="be-btn-primary inline-flex items-center px-4 py-2.5 text-[13px] font-semibold rounded-full">
+            <svg class="w-4 h-4 mr-2 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
             Export PDF
-        </button>
-        <button type="button" onclick="alert('Exporting Excel...')" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition">
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        </a>
+        <button type="button" onclick="alert('Exporting Excel...')" class="inline-flex items-center px-4 py-2.5 text-[13px] font-semibold text-gray-700 bg-white/60 border border-amber-300/50 rounded-lg hover:bg-white/80 transition">
+            <svg class="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
             Export Excel
         </button>
     </div>
 </div>
 
-<!-- Report Cards - 2-column grid -->
 <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
     <!-- Tickets Handled -->
-    <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <h2 class="mb-4 text-lg font-semibold text-gray-800">Tickets Handled</h2>
-        <div class="space-y-3 mb-4">
-            <div class="flex justify-between">
-                <span class="text-sm text-gray-600">Total Handled</span>
-                <span class="text-lg font-bold text-gray-900">87</span>
+    <div class="be-card-accent p-6">
+        <h2 class="mb-4 text-[15px] font-semibold text-stone-800">Tickets Handled</h2>
+        <div class="grid grid-cols-3 gap-4 mb-5">
+            <div class="text-center">
+                <p class="text-2xl font-bold text-stone-800">@totalTickets</p>
+                <p class="text-[11px] text-stone-500">Total</p>
             </div>
-            <div class="flex justify-between">
-                <span class="text-sm text-gray-600">This Week</span>
-                <span class="font-medium text-gray-800">23</span>
+            <div class="text-center">
+                <p class="text-2xl font-bold text-blue-600">@ticketsThisWeek</p>
+                <p class="text-[11px] text-stone-500">This Week</p>
             </div>
-            <div class="flex justify-between">
-                <span class="text-sm text-gray-600">This Month</span>
-                <span class="font-medium text-gray-800">67</span>
+            <div class="text-center">
+                <p class="text-2xl font-bold text-amber-600">@ticketsThisMonth</p>
+                <p class="text-[11px] text-stone-500">This Month</p>
             </div>
         </div>
-        <p class="mb-2 text-xs font-medium text-gray-500 uppercase">Last 6 months</p>
-        <div class="flex items-end gap-2 h-16">
-            <div class="flex-1 bg-blue-200 rounded-t" style="height: 45%"></div>
-            <div class="flex-1 bg-blue-300 rounded-t" style="height: 60%"></div>
-            <div class="flex-1 bg-blue-400 rounded-t" style="height: 75%"></div>
-            <div class="flex-1 bg-blue-500 rounded-t" style="height: 85%"></div>
-            <div class="flex-1 bg-blue-600 rounded-t" style="height: 70%"></div>
-            <div class="flex-1 bg-blue-600 rounded-t" style="height: 100%"></div>
-        </div>
-        <div class="flex justify-between mt-1 text-[10px] text-gray-500">
-            <span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span><span>Feb</span>
+        <div style="height: 160px;">
+            <canvas id="ticketsChart"></canvas>
         </div>
     </div>
 
     <!-- Resolution Performance -->
-    <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <h2 class="mb-4 text-lg font-semibold text-gray-800">Resolution Performance</h2>
-        <div class="space-y-3 mb-4">
-            <div class="flex justify-between">
-                <span class="text-sm text-gray-600">Average Resolution Time</span>
-                <span class="text-lg font-bold text-gray-900">1.8 days</span>
+    <div class="be-card-accent p-6">
+        <h2 class="mb-4 text-[15px] font-semibold text-stone-800">Resolution Performance</h2>
+        <div class="space-y-3 mb-5">
+            <div class="flex justify-between items-center">
+                <span class="text-[13px] text-stone-600">Average Resolution Time</span>
+                <span class="text-lg font-bold text-stone-800">@avgResolutionDays</span>
             </div>
-            <div class="flex justify-between">
-                <span class="text-sm text-gray-600">Fastest</span>
-                <span class="font-medium text-green-600">2 hours</span>
+            <div class="flex justify-between items-center">
+                <span class="text-[13px] text-stone-600">Fastest</span>
+                <span class="font-semibold text-green-600">@fastestResolution</span>
             </div>
-            <div class="flex justify-between">
-                <span class="text-sm text-gray-600">Slowest</span>
-                <span class="font-medium text-amber-600">5.2 days</span>
+            <div class="flex justify-between items-center">
+                <span class="text-[13px] text-stone-600">Slowest</span>
+                <span class="font-semibold text-amber-600">@slowestResolution</span>
             </div>
         </div>
-        <p class="mb-2 text-xs font-medium text-gray-500 uppercase">Within SLA</p>
-        <div class="w-full h-4 bg-gray-200 rounded-full overflow-hidden">
-            <div class="h-full bg-green-500 rounded-full" style="width: 92%"></div>
+        <p class="mb-2 text-[11px] font-semibold text-stone-500 uppercase tracking-wider">Within SLA</p>
+        <div class="w-full h-3 bg-stone-100 rounded-full overflow-hidden">
+            <div class="h-full rounded-full" style="width: @(withinSlaPercent)%; background: linear-gradient(90deg, #22c55e, #16a34a);"></div>
         </div>
-        <p class="mt-1 text-sm font-medium text-green-700">92%</p>
+        <p class="mt-1.5 text-[13px] font-bold text-green-600">@withinSlaPercent%</p>
     </div>
 
     <!-- Status Breakdown -->
-    <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <h2 class="mb-4 text-lg font-semibold text-gray-800">Status Breakdown</h2>
-        <div class="space-y-3">
-            <div>
-                <div class="flex justify-between mb-1 text-sm">
-                    <span class="text-gray-600">Open</span>
-                    <span class="font-medium text-gray-800">12</span>
-                </div>
-                <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
-                    <div class="h-full bg-blue-500 rounded-full" style="width: 13%"></div>
-                </div>
+    <div class="be-card-accent p-6">
+        <h2 class="mb-4 text-[15px] font-semibold text-stone-800">Status Breakdown</h2>
+        <div class="flex items-center gap-6">
+            <div style="width: 160px; height: 160px;">
+                <canvas id="statusChart"></canvas>
             </div>
-            <div>
-                <div class="flex justify-between mb-1 text-sm">
-                    <span class="text-gray-600">In Progress</span>
-                    <span class="font-medium text-gray-800">8</span>
+            <div class="flex-1 space-y-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-blue-500"></span>
+                    <span class="text-[13px] text-stone-600 flex-1">Open</span>
+                    <span class="text-[13px] font-bold text-stone-800">@openCount</span>
                 </div>
-                <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
-                    <div class="h-full bg-amber-500 rounded-full" style="width: 9%"></div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                    <span class="text-[13px] text-stone-600 flex-1">In Progress</span>
+                    <span class="text-[13px] font-bold text-stone-800">@inProgressCount</span>
                 </div>
-            </div>
-            <div>
-                <div class="flex justify-between mb-1 text-sm">
-                    <span class="text-gray-600">Resolved</span>
-                    <span class="font-medium text-gray-800">67</span>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                    <span class="text-[13px] text-stone-600 flex-1">Resolved</span>
+                    <span class="text-[13px] font-bold text-stone-800">@resolvedCount</span>
                 </div>
-                <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
-                    <div class="h-full bg-green-500 rounded-full" style="width: 74%"></div>
-                </div>
-            </div>
-            <div>
-                <div class="flex justify-between mb-1 text-sm">
-                    <span class="text-gray-600">Escalated</span>
-                    <span class="font-medium text-gray-800">3</span>
-                </div>
-                <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
-                    <div class="h-full bg-red-500 rounded-full" style="width: 3%"></div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                    <span class="text-[13px] text-stone-600 flex-1">Escalated</span>
+                    <span class="text-[13px] font-bold text-stone-800">@escalatedCount</span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Customer Satisfaction -->
-    <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <h2 class="mb-4 text-lg font-semibold text-gray-800">Customer Satisfaction</h2>
-        <div class="space-y-3 mb-4">
-            <div class="flex justify-between items-baseline">
-                <span class="text-sm text-gray-600">Overall Rating</span>
-                <span class="text-2xl font-bold text-gray-900">4.7<span class="text-base font-normal text-gray-500">/5.0</span></span>
+    <!-- Paid Invoice Sales -->
+    <div class="be-card-accent p-6">
+        <h2 class="mb-4 text-[15px] font-semibold text-stone-800">Sales (Paid Invoices)</h2>
+        <div class="flex items-center gap-6 mb-5">
+            <div class="text-center">
+                <p class="text-3xl font-bold text-stone-800">₱@totalPaidSales.ToString("N2")</p>
+                <p class="text-[11px] text-stone-500">Last 6 months</p>
             </div>
-            <div class="flex justify-between">
-                <span class="text-sm text-gray-600">Satisfaction Rate</span>
-                <span class="font-bold text-green-600">94%</span>
+            <div class="flex-1">
+                <p class="text-[13px] text-stone-500">Current month paid sales</p>
+                <p class="text-[20px] font-bold text-green-600 mt-1">₱@paidSalesThisMonth.ToString("N2")</p>
             </div>
         </div>
-        <div class="w-full h-4 mb-4 bg-gray-200 rounded-full overflow-hidden">
-            <div class="h-full bg-green-500 rounded-full" style="width: 94%"></div>
-        </div>
-        <p class="mb-2 text-xs font-medium text-gray-500 uppercase">Rating distribution</p>
-        <div class="space-y-2">
-            <div class="flex items-center gap-2">
-                <span class="w-12 text-xs text-gray-600">5-star</span>
-                <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
-                    <div class="h-full bg-green-500 rounded-full" style="width: 72%"></div>
-                </div>
-                <span class="w-8 text-xs font-medium text-gray-700">72%</span>
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="w-12 text-xs text-gray-600">4-star</span>
-                <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
-                    <div class="h-full bg-green-400 rounded-full" style="width: 18%"></div>
-                </div>
-                <span class="w-8 text-xs font-medium text-gray-700">18%</span>
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="w-12 text-xs text-gray-600">3-star</span>
-                <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
-                    <div class="h-full bg-amber-400 rounded-full" style="width: 6%"></div>
-                </div>
-                <span class="w-8 text-xs font-medium text-gray-700">6%</span>
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="w-12 text-xs text-gray-600">2-star</span>
-                <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
-                    <div class="h-full bg-amber-500 rounded-full" style="width: 3%"></div>
-                </div>
-                <span class="w-8 text-xs font-medium text-gray-700">3%</span>
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="w-12 text-xs text-gray-600">1-star</span>
-                <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
-                    <div class="h-full bg-red-400 rounded-full" style="width: 1%"></div>
-                </div>
-                <span class="w-8 text-xs font-medium text-gray-700">1%</span>
-            </div>
+        <div style="height: 140px;">
+            <canvas id="salesChart"></canvas>
         </div>
     </div>
 </div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+var fontOpts = { family: 'Poppins', size: 11 };
+var tooltipOpts = { titleFont: { family: 'Poppins', size: 12, weight: '600' }, bodyFont: { family: 'Poppins', size: 12 }, cornerRadius: 8, padding: 10 };
+
+new Chart(document.getElementById('ticketsChart'), {
+    type: 'bar',
+    data: {
+        labels: @Html.Raw(JsonSerializer.Serialize(ticketChartLabels)),
+        datasets: [{ data: @Html.Raw(JsonSerializer.Serialize(ticketChartData)), backgroundColor: ['#93c5fd','#60a5fa','#3b82f6','#2563eb','#1d4ed8','#f59e0b'], borderRadius: 6, barPercentage: 0.6 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: tooltipOpts }, scales: { x: { grid: { display: false }, border: { display: false }, ticks: { font: fontOpts, color: '#a8a29e' } }, y: { display: false } } }
+});
+
+new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Open', 'In Progress', 'Resolved', 'Escalated'],
+        datasets: [{ data: [@openCount, @inProgressCount, @resolvedCount, @escalatedCount], backgroundColor: ['#3b82f6', '#f59e0b', '#22c55e', '#ef4444'], borderWidth: 0 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false }, tooltip: tooltipOpts } }
+});
+
+new Chart(document.getElementById('salesChart'), {
+    type: 'bar',
+    data: {
+        labels: @Html.Raw(JsonSerializer.Serialize(salesChartLabels)),
+        datasets: [{ data: @Html.Raw(JsonSerializer.Serialize(salesChartData)), backgroundColor: ['#22c55e', '#4ade80', '#86efac', '#f59e0b', '#fb923c', '#ef4444'], borderRadius: 6, barPercentage: 0.5 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: tooltipOpts }, scales: { x: { grid: { display: false }, border: { display: false }, ticks: { font: fontOpts, color: '#78716c' } }, y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' }, border: { display: false }, ticks: { font: fontOpts, color: '#78716c' } } } }
+});
+
+var dateFrom = document.getElementById('dateFrom');
+var dateTo = document.getElementById('dateTo');
+var exportStaffPdf = document.getElementById('exportStaffPdf');
+
+function updateExportUrl() {
+    var base = '@Url.Action("ExportReportsPdf", "Staff")';
+    var from = dateFrom && dateFrom.value ? dateFrom.value : '';
+    var to = dateTo && dateTo.value ? dateTo.value : '';
+    var qs = [];
+    if (from) qs.push('from=' + encodeURIComponent(from));
+    if (to) qs.push('to=' + encodeURIComponent(to));
+    if (exportStaffPdf) exportStaffPdf.href = base + (qs.length ? ('?' + qs.join('&')) : '');
+}
+
+if (dateFrom) dateFrom.addEventListener('change', updateExportUrl);
+if (dateTo) dateTo.addEventListener('change', updateExportUrl);
+updateExportUrl();
+</script>
+}

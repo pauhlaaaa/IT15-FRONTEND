@@ -1,33 +1,46 @@
 @{
     ViewData["Title"] = "Home";
+    var catalogBooks = ViewBag.CatalogBooks as List<BookEase.Models.Book> ?? new List<BookEase.Models.Book>();
+    var importedCount = (int)(ViewBag.ImportedCount ?? 0);
+    var homeMsg = TempData["HomeMsg"] as string;
 }
 
-<!-- Hero Banner (Cream background) -->
+<!-- Toast notifications -->
+@if (!string.IsNullOrEmpty(homeMsg))
+{
+    <div id="homeToast" class="fixed top-4 right-4 z-50 flex items-center gap-3 px-5 py-3 bg-blue-600 text-white rounded-lg shadow-lg text-sm font-medium font-poppins animate-slide-in">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        @homeMsg
+    </div>
+}
+@if (importedCount > 0)
+{
+    <div id="importToast" class="fixed top-4 right-4 z-50 flex items-center gap-3 px-5 py-3 bg-green-600 text-white rounded-lg shadow-lg text-sm font-medium font-poppins animate-slide-in">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        @importedCount new book(s) imported from Google Books!
+    </div>
+}
+
+<!-- Hero Banner -->
 <section class="relative min-h-[320px] overflow-hidden" style="background: rgb(254, 243, 199);">
     <div class="max-w-7xl mx-auto px-4 py-12 flex flex-col md:flex-row items-center justify-between gap-8">
         <div class="flex-1">
             <h1 class="text-[36px] md:text-[42px] lg:text-[48px] font-bold text-gray-900 mb-4" style="letter-spacing: -1px; font-family: 'Poppins', sans-serif;">Discover Your Next<br/>Great Read</h1>
             <p class="text-[13px] md:text-base text-gray-600 mb-6 max-w-xl">Thousands of titles at your fingertips. From bestsellers to rare finds, all at the best prices.</p>
-            <a asp-controller="Customer" asp-action="Search" asp-route-q="" class="inline-block px-8 py-3 bg-blue-600 text-white font-semibold rounded-full text-[13px] hover:bg-blue-700 transition shadow-md">Shop Now</a>
+            <a asp-controller="Customer" asp-action="Search" asp-route-q="" class="be-btn-primary inline-block px-8 py-3 rounded-full text-[13px]">Shop Now</a>
         </div>
         <div class="hidden md:block flex-shrink-0 w-[400px] h-[300px]">
             <svg viewBox="0 0 500 400" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
-                <!-- Decorative background blob -->
                 <path d="M380 80c40 30 70 90 50 150s-80 110-150 130-160-10-200-60S30 180 60 120s100-90 160-80 120 10 160 40z" fill="#fde68a" opacity="0.35"/>
-                <!-- Bookshelf / stack of books -->
-                <!-- Book 1 (bottom, dark blue) -->
                 <rect x="140" y="250" width="220" height="40" rx="4" fill="#1e3a5f"/>
                 <rect x="145" y="253" width="210" height="4" rx="2" fill="#2a4d73" opacity="0.5"/>
                 <path d="M140 250h220v4H140z" fill="#162d4a"/>
-                <!-- Book 2 (middle, gold/amber) -->
                 <rect x="155" y="210" width="200" height="38" rx="4" fill="#b5851b"/>
                 <rect x="160" y="213" width="190" height="4" rx="2" fill="#d4a12a" opacity="0.5"/>
                 <path d="M155 210h200v4H155z" fill="#956e14"/>
-                <!-- Book 3 (top, teal) -->
                 <rect x="165" y="172" width="180" height="36" rx="4" fill="#1e6e5f"/>
                 <rect x="170" y="175" width="170" height="3" rx="1.5" fill="#28897a" opacity="0.5"/>
                 <path d="M165 172h180v3H165z" fill="#175549"/>
-                <!-- Open book on top -->
                 <path d="M210 172c15-30 40-45 45-45s30 15 45 45" fill="#fef3c7" stroke="#b5851b" stroke-width="2"/>
                 <path d="M255 127v45" stroke="#d4a12a" stroke-width="1.5" stroke-dasharray="3 3"/>
                 <line x1="225" y1="145" x2="248" y2="145" stroke="#c4973a" stroke-width="1.5" opacity="0.5"/>
@@ -36,18 +49,13 @@
                 <line x1="262" y1="145" x2="285" y2="145" stroke="#c4973a" stroke-width="1.5" opacity="0.5"/>
                 <line x1="262" y1="152" x2="282" y2="152" stroke="#c4973a" stroke-width="1.5" opacity="0.4"/>
                 <line x1="262" y1="159" x2="287" y2="159" stroke="#c4973a" stroke-width="1.5" opacity="0.3"/>
-                <!-- Person sitting and reading -->
-                <!-- Body -->
-                <circle cx="255" cy="82" r="22" fill="#f4c6a0"/><!-- head -->
-                <path d="M248 60c-2-8 4-16 12-15s12 10 10 18" fill="#2d2d2d"/><!-- hair back -->
-                <ellipse cx="255" cy="56" rx="18" ry="12" fill="#2d2d2d"/><!-- hair top -->
-                <path d="M240 72c-4-2-8 2-6 6" fill="#2d2d2d"/><!-- hair side -->
-                <!-- Torso -->
+                <circle cx="255" cy="82" r="22" fill="#f4c6a0"/>
+                <path d="M248 60c-2-8 4-16 12-15s12 10 10 18" fill="#2d2d2d"/>
+                <ellipse cx="255" cy="56" rx="18" ry="12" fill="#2d2d2d"/>
+                <path d="M240 72c-4-2-8 2-6 6" fill="#2d2d2d"/>
                 <path d="M240 102c-5 15-8 35 0 50h30c8-15 5-35 0-50z" fill="#e8b4b8"/>
-                <!-- Arms holding book -->
                 <path d="M235 115c-10 5-20 15-18 25s8 8 12 2l10-15" fill="#f4c6a0"/>
                 <path d="M275 115c10 5 20 15 18 25s-8 8-12 2l-10-15" fill="#f4c6a0"/>
-                <!-- Small book in hands -->
                 <rect x="233" y="125" width="44" height="32" rx="3" fill="#1e40af"/>
                 <rect x="235" y="127" width="19" height="28" rx="2" fill="#dbeafe"/>
                 <rect x="256" y="127" width="19" height="28" rx="2" fill="#eff6ff"/>
@@ -56,24 +64,19 @@
                 <line x1="240" y1="144" x2="251" y2="144" stroke="#93c5fd" stroke-width="1"/>
                 <line x1="261" y1="134" x2="271" y2="134" stroke="#bfdbfe" stroke-width="1"/>
                 <line x1="261" y1="139" x2="270" y2="139" stroke="#bfdbfe" stroke-width="1"/>
-                <!-- Legs crossed -->
                 <path d="M240 152c-15 15-10 35 5 40h10c-10-10-5-25 5-35" fill="#374151"/>
                 <path d="M270 152c15 15 10 35-5 40h-10c10-10 5-25-5-35" fill="#374151"/>
-                <!-- Glasses -->
                 <circle cx="248" cy="83" r="5" stroke="#b5851b" stroke-width="1.5" fill="none"/>
                 <circle cx="262" cy="83" r="5" stroke="#b5851b" stroke-width="1.5" fill="none"/>
                 <line x1="253" y1="83" x2="257" y2="83" stroke="#b5851b" stroke-width="1.5"/>
-                <!-- Floating elements -->
                 <circle cx="120" cy="120" r="4" fill="#f59e0b" opacity="0.6"/>
                 <circle cx="390" cy="100" r="3" fill="#2563eb" opacity="0.5"/>
                 <circle cx="400" cy="200" r="5" fill="#f59e0b" opacity="0.4"/>
                 <path d="M100 200l5-12 5 12-12-7h14z" fill="#f59e0b" opacity="0.5"/>
                 <path d="M380 280l4-10 4 10-10-6h12z" fill="#2563eb" opacity="0.4"/>
-                <!-- Small plant pot -->
                 <rect x="370" y="270" width="20" height="18" rx="2" fill="#6b7280"/>
                 <path d="M375 270c0-10 5-18 5-18s5 8 5 18" fill="#059669"/>
                 <ellipse cx="380" cy="258" rx="6" ry="4" fill="#10b981"/>
-                <!-- Coffee cup -->
                 <rect x="110" y="260" width="18" height="22" rx="3" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
                 <path d="M128 268c6 0 8 3 8 6s-2 6-8 6" stroke="#d1d5db" stroke-width="1" fill="none"/>
                 <path d="M113 264c2-4 4-6 6-6s4 2 6 6" stroke="#9ca3af" stroke-width="1" fill="none" opacity="0.5"/>
@@ -83,9 +86,9 @@
 </section>
 
 <!-- Categories Section -->
-<section class="py-10 bg-white">
+<section class="py-10" style="background-color: #f5f0e8;">
     <div class="max-w-7xl mx-auto px-4">
-        <h2 class="text-lg font-bold text-gray-900 mb-6">Browse Categories</h2>
+        <h2 class="text-lg font-bold text-gray-900 mb-6 font-poppins">Browse Categories</h2>
         <div class="grid grid-cols-3 md:grid-cols-6 gap-3">
             @{
                 var categories = new[] {
@@ -112,40 +115,91 @@
     </div>
 </section>
 
-<!-- Featured Books -->
-<section id="featured" class="py-12" style="background: #fafafa;">
+<!-- Featured Books — From DB (auto-imported from Google Books) -->
+<section id="featured" class="py-12" style="background: #ece5d8;">
     <div class="max-w-7xl mx-auto px-4">
         <div class="flex items-center justify-between mb-6">
-            <h2 class="text-lg font-bold text-gray-900">Featured Books</h2>
-            <a asp-controller="Customer" asp-action="Search" asp-route-q="" class="text-[13px] font-medium text-blue-600 hover:underline">See All</a>
+            <div>
+                <h2 class="text-lg font-bold text-gray-900 font-poppins">Featured Books</h2>
+            </div>
+            <a asp-controller="Customer" asp-action="Search" asp-route-q="" class="text-[13px] font-medium text-amber-600 hover:underline font-poppins">See All</a>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            @{
-                var featuredBooks = ViewBag.FeaturedBooks as List<BookEase.Models.GoogleBookResult> ?? new List<BookEase.Models.GoogleBookResult>();
-                var defaultThumb = "https://via.placeholder.com/300x400?text=No+Cover";
-            }
-            @foreach (var book in featuredBooks)
+
+        @if (catalogBooks.Any())
+        {
+            var initialVisibleBooks = 8;
+            var loadBatchSize = 8;
+            <div id="featuredBooksGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                @{ var visibleCount = 0; }
+                @foreach (var book in catalogBooks)
+                {
+                    var hasThumb = !string.IsNullOrEmpty(book.ImageUrl);
+                    var hiddenClass = visibleCount >= initialVisibleBooks ? "hidden" : string.Empty;
+                    <div class="book-card featured-book-card @hiddenClass rounded-xl overflow-hidden border border-stone-200 bg-white shadow-sm">
+                        <div class="relative h-40 overflow-hidden bg-[#f8f4ed] flex items-center justify-center">
+                            @if (hasThumb)
+                            {
+                                <img src="@book.ImageUrl" alt="@book.Title" class="w-full h-full object-cover" loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="flex flex-col items-center justify-center text-gray-300">
+                                    <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                    <span class="text-[10px] mt-1">No Cover</span>
+                                </div>
+                            }
+                            @if (book.Stock == 0)
+                            {
+                                <span class="absolute top-2 right-2 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700">Out of Stock</span>
+                            }
+                            else if (book.Stock <= 5)
+                            {
+                                <span class="absolute top-2 right-2 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Low Stock</span>
+                            }
+                        </div>
+                        <div class="p-3">
+                            <h3 class="font-semibold text-[13px] text-gray-900 truncate font-poppins" title="@book.Title">@book.Title</h3>
+                            <p class="text-[12px] text-gray-500 truncate font-poppins">@book.Author</p>
+                            @if (book.Price > 0)
+                            {
+                                <p class="text-[14px] leading-tight font-semibold text-stone-800 mb-2 font-poppins">₱@book.Price.ToString("N0")</p>
+                            }
+                            else
+                            {
+                                <p class="text-[14px] font-bold text-gray-400 mb-2 font-poppins">Price not set</p>
+                            }
+                            <div class="grid grid-cols-2 gap-2">
+                                @if (book.Stock > 0 && book.Price > 0)
+                                {
+                                    <button type="button" onclick="flyToCart(this, '@Url.Action("AddToCart", "Cart", new { bookId = book.Id, bookTitle = book.Title, price = book.Price, imageUrl = book.ImageUrl })')" class="add-to-cart-btn py-2 text-center text-[11px] font-medium border border-amber-500 text-amber-700 rounded-full hover:bg-amber-50 transition cursor-pointer font-poppins">Add to Cart</button>
+                                    <a asp-controller="Customer" asp-action="BookDetails" asp-route-id="@book.Id" class="be-btn-primary py-2 text-center text-[11px] rounded-full font-poppins">Buy Now</a>
+                                }
+                                else
+                                {
+                                    <span class="py-2 text-center text-[11px] font-medium border border-gray-300 text-gray-400 rounded-full cursor-not-allowed font-poppins">Unavailable</span>
+                                    <span class="py-2 text-center text-[11px] font-semibold text-white bg-gray-300 rounded-full cursor-not-allowed font-poppins">Buy Now</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    visibleCount++;
+                }
+            </div>
+            @if (catalogBooks.Count > initialVisibleBooks)
             {
-                var thumb = !string.IsNullOrEmpty(book.ThumbnailUrl) ? book.ThumbnailUrl : defaultThumb;
-                <div class="book-card bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                    <div class="relative h-48 overflow-hidden bg-gray-50 flex items-center justify-center">
-                        <img src="@thumb" alt="@book.Title" class="h-full object-contain" loading="lazy" />
-                    </div>
-                    <div class="p-3">
-                        <h3 class="font-semibold text-[13px] text-gray-900 truncate" title="@book.Title">@book.Title</h3>
-                        <p class="text-[12px] text-gray-500 truncate">@book.AuthorsDisplay</p>
-                        <div class="flex items-center gap-0.5 my-1">
-                            @for (int i = 0; i < 5; i++) { <svg class="w-3.5 h-3.5 text-amber-400 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg> }
-                        </div>
-                        <p class="text-[11px] text-gray-400 mb-2">@book.PublishedDate</p>
-                        <div class="flex gap-2">
-                            <a asp-controller="Cart" asp-action="AddToCart" asp-route-bookTitle="@book.Title" asp-route-price="0" asp-route-imageUrl="@thumb" class="flex-1 py-2 text-center text-[11px] font-medium border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition">Add to Cart</a>
-                            <a asp-controller="Customer" asp-action="BookDetails" asp-route-id="@book.Id" class="flex-1 py-2 text-center text-[11px] font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">View</a>
-                        </div>
-                    </div>
+                <div class="mt-6 text-center">
+                    <button id="loadMoreBooksBtn" type="button" data-batch-size="@loadBatchSize" class="be-auth-btn-filled px-6 py-2.5 text-[12px] font-semibold">Load More Books</button>
                 </div>
             }
-        </div>
+        }
+        else
+        {
+            <div class="text-center py-16">
+                <svg class="w-16 h-16 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                <p class="text-[14px] text-gray-500 font-poppins">No books in the catalog yet.</p>
+                <p class="text-[12px] text-gray-400 mt-1 font-poppins">Use the search below to find and add books from Google Books.</p>
+            </div>
+        }
     </div>
 </section>
 
@@ -154,12 +208,32 @@
         document.addEventListener('DOMContentLoaded', function() {
             if (window.location.hash === '#featured') {
                 var el = document.getElementById('featured');
-                if (el) {
-                    setTimeout(function() {
-                        el.scrollIntoView({ behavior: 'instant', block: 'start' });
-                    }, 50);
-                }
+                if (el) setTimeout(function() { el.scrollIntoView({ behavior: 'instant', block: 'start' }); }, 50);
+            }
+
+            document.querySelectorAll('#homeToast, #importToast').forEach(function(t) {
+                setTimeout(function() { t.style.transition = 'opacity 0.5s'; t.style.opacity = '0'; setTimeout(function() { t.remove(); }, 500); }, 4000);
+            });
+
+            var loadMoreBtn = document.getElementById('loadMoreBooksBtn');
+            if (loadMoreBtn) {
+                loadMoreBtn.addEventListener('click', function () {
+                    var batchSize = parseInt(loadMoreBtn.getAttribute('data-batch-size') || '8', 10);
+                    var hiddenCards = Array.from(document.querySelectorAll('.featured-book-card.hidden'));
+                    hiddenCards.slice(0, batchSize).forEach(function (card) {
+                        card.classList.remove('hidden');
+                    });
+
+                    if (document.querySelectorAll('.featured-book-card.hidden').length === 0) {
+                        loadMoreBtn.classList.add('hidden');
+                    }
+                });
             }
         });
     </script>
 }
+
+<style>
+    @@keyframes slide-in { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .animate-slide-in { animation: slide-in 0.3s ease-out; }
+</style>

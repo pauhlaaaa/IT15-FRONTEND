@@ -20,8 +20,12 @@ namespace BookEase.Data
         public DbSet<Payment> Payments { get; set; }
         public DbSet<SupportTicket> SupportRequests { get; set; }
         public DbSet<TicketReply> TicketReplies { get; set; }
+        public DbSet<CustomerAddress> CustomerAddresses { get; set; }
+        public DbSet<DamagedInventory> DamagedInventory { get; set; }
         public DbSet<SystemSetting> SystemSettings { get; set; }
+        public DbSet<RoleModuleAccess> RoleModuleAccesses { get; set; }
         public DbSet<AuditLog> AuditLogs { get; set; }
+        public DbSet<InventoryStatusView> InventoryStatusView { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -38,6 +42,9 @@ namespace BookEase.Data
                       .WithOne()
                       .HasForeignKey<Inventory>(i => i.BookId)
                       .OnDelete(DeleteBehavior.Cascade);
+
+                entity.Property(i => i.LowStockThreshold).HasDefaultValue(5);
+                entity.Property(i => i.LastUpdated).HasDefaultValueSql("GETUTCDATE()");
             });
 
             // ── CartItem → User ──
@@ -109,6 +116,17 @@ namespace BookEase.Data
                       .OnDelete(DeleteBehavior.NoAction);
             });
 
+            // ── CustomerAddress → User ──
+            modelBuilder.Entity<CustomerAddress>(entity =>
+            {
+                entity.HasOne(a => a.User)
+                      .WithMany()
+                      .HasForeignKey(a => a.UserId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasIndex(a => new { a.UserId, a.IsActive });
+            });
+
             // ── TicketReply → SupportTicket ──
             modelBuilder.Entity<TicketReply>(entity =>
             {
@@ -116,6 +134,36 @@ namespace BookEase.Data
                       .WithMany(t => t.Replies)
                       .HasForeignKey(r => r.TicketId)
                       .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // ── DamagedInventory → Order, Book, Ticket ──
+            modelBuilder.Entity<DamagedInventory>(entity =>
+            {
+                entity.HasOne(d => d.Order)
+                      .WithMany()
+                      .HasForeignKey(d => d.OrderId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(d => d.Book)
+                      .WithMany()
+                      .HasForeignKey(d => d.BookId)
+                      .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(d => d.Ticket)
+                      .WithMany()
+                      .HasForeignKey(d => d.TicketId)
+                      .OnDelete(DeleteBehavior.NoAction);
+            });
+
+            // ── View_InventoryStatus (SQL View, keyless) ──
+            modelBuilder.Entity<InventoryStatusView>()
+                .ToView("View_InventoryStatus")
+                .HasNoKey();
+
+            // ── RoleModuleAccesses ──
+            modelBuilder.Entity<RoleModuleAccess>(entity =>
+            {
+                entity.HasIndex(r => new { r.Role, r.ModuleKey }).IsUnique();
             });
 
             // ── Seed initial book data ──

@@ -1,129 +1,120 @@
 @model IEnumerable<BookEase.Models.Book>
-
 @{
-    ViewData["Title"] = "Books Management";
+    ViewData["Title"] = "Book Management";
     Layout = "_StaffLayout";
+    var books = Model.ToList();
+    var totalBooks = books.Count;
+    var inStock = books.Count(b => b.Stock > 10);
+    var lowStock = books.Count(b => b.Stock > 0 && b.Stock <= 10);
+    var outOfStock = books.Count(b => b.Stock == 0);
+    var bookMsg = TempData["BookMsg"] as string;
 }
 
-<div class="mb-6">
-    <div class="flex justify-between items-center">
-        <h1 class="text-2xl font-bold text-gray-800">Books Management</h1>
-        <a asp-action="Create" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition flex items-center">
-            <i class="fas fa-plus mr-2"></i> Add New Book
-        </a>
+@if (!string.IsNullOrEmpty(bookMsg))
+{
+    <div id="bookToast" class="fixed top-4 right-4 z-50 flex items-center gap-3 px-5 py-3 bg-green-600 text-white rounded-lg shadow-lg text-sm font-medium animate-slide-in">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        @bookMsg
     </div>
-    <p class="text-gray-600 mt-2">Manage all books in the inventory</p>
+}
+
+<div class="be-page-header mb-8">
+    <h1 class="text-2xl font-bold text-stone-800">Book Management</h1>
+    <p class="mt-1 text-[13px] text-stone-600/70">View books, update inventory & monitor stock levels</p>
 </div>
 
-<div class="bg-white rounded-lg shadow overflow-hidden">
-    <div class="px-6 py-4 border-b border-gray-200">
-        <div class="flex justify-between items-center">
-            <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <i class="fas fa-search text-gray-400"></i>
-                </div>
-                <input type="text" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Search books...">
-            </div>
-            <div class="flex space-x-2">
-                <button class="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
-                    <i class="fas fa-filter mr-1"></i> Filter
-                </button>
+<!-- Stats Row -->
+<div class="grid grid-cols-1 gap-5 mb-8 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="be-stat-card">
+        <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
             </div>
         </div>
+        <p class="text-2xl font-bold text-gray-900">@totalBooks</p>
+        <p class="text-xs font-medium text-gray-500">Total Books</p>
     </div>
+    <div class="be-stat-card">
+        <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-50">
+                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">@inStock</p>
+        <p class="text-xs font-medium text-gray-500">In Stock</p>
+    </div>
+    <div class="be-stat-card">
+        <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-50">
+                <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path></svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">@lowStock</p>
+        <p class="text-xs font-medium text-gray-500">Low Stock</p>
+    </div>
+    <div class="be-stat-card">
+        <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50">
+                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">@outOfStock</p>
+        <p class="text-xs font-medium text-gray-500">Out of Stock</p>
+    </div>
+</div>
 
+<!-- Book Table -->
+<div class="overflow-hidden be-card">
     <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
+        <table class="min-w-full divide-y divide-gray-200" id="booksTable">
             <thead class="bg-gray-50">
                 <tr>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        <div class="flex items-center">
-                            <span>Title</span>
-                            <a href="#" class="ml-2 text-gray-400 hover:text-gray-600">
-                                <i class="fas fa-sort"></i>
-                            </a>
-                        </div>
-                    </th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        <div class="flex items-center">
-                            <span>Author</span>
-                            <a href="#" class="ml-2 text-gray-400 hover:text-gray-600">
-                                <i class="fas fa-sort"></i>
-                            </a>
-                        </div>
-                    </th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        <div class="flex items-center">
-                            <span>Category</span>
-                            <a href="#" class="ml-2 text-gray-400 hover:text-gray-600">
-                                <i class="fas fa-sort"></i>
-                            </a>
-                        </div>
-                    </th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        <div class="flex items-center">
-                            <span>Price</span>
-                            <a href="#" class="ml-2 text-gray-400 hover:text-gray-600">
-                                <i class="fas fa-sort"></i>
-                            </a>
-                        </div>
-                    </th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        <div class="flex items-center">
-                            <span>Stock</span>
-                            <a href="#" class="ml-2 text-gray-400 hover:text-gray-600">
-                                <i class="fas fa-sort"></i>
-                            </a>
-                        </div>
-                    </th>
-                    <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Actions
-                    </th>
+                    <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">ID</th>
+                    <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase text-left">Title</th>
+                    <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase text-left">Author</th>
+                    <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase text-left">ISBN</th>
+                    <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Price</th>
+                    <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Stock</th>
+                    <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Status</th>
+                    <th class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase text-right">Actions</th>
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
-                @foreach (var item in Model)
+                @if (!books.Any())
                 {
-                    <tr class="hover:bg-gray-50">
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="flex items-center">
-                                <div class="flex-shrink-0 h-10 w-10">
-                                    <img class="h-10 w-10 rounded" src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/book-placeholder.png" : item.ImageUrl)" alt="">
-                                </div>
-                                <div class="ml-4">
-                                    <div class="text-sm font-medium text-gray-900">@item.Title</div>
-                                    <div class="text-sm text-gray-500">@item.ISBN</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="text-sm text-gray-900">@item.Author</div>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                @item.Category
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            $@item.Price.ToString("0.00")
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="text-sm text-gray-900">@item.Stock</div>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <div class="flex justify-end space-x-2">
-                                <a asp-action="Details" asp-route-id="@item.Id" class="text-blue-600 hover:text-blue-900 mr-2">
-                                    <i class="fas fa-eye"></i>
+                    <tr><td colspan="8" class="px-6 py-12 text-center text-gray-400 text-sm">No books in the catalog.</td></tr>
+                }
+                @foreach (var book in books)
+                {
+                    var statusText = book.Stock == 0 ? "Out of Stock" : (book.Stock <= 10 ? "Low Stock" : "Available");
+                    var statusClass = book.Stock == 0 ? "text-red-700 bg-red-100" : (book.Stock <= 10 ? "text-amber-700 bg-amber-100" : "text-green-700 bg-green-100");
+                    var stockClass = book.Stock <= 10 ? "text-red-600 font-semibold" : "text-gray-900";
+                    <tr class="hover:bg-gray-50 book-row">
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">BK-@book.Id.ToString("D3")</td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900">@book.Title</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">@book.Author</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap font-mono">@(string.IsNullOrEmpty(book.ISBN) ? "N/A" : book.ISBN)</td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">₱@book.Price.ToString("N2")</td>
+                        <td class="px-6 py-4 text-sm whitespace-nowrap"><span class="@stockClass">@book.Stock</span></td>
+                        <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold @statusClass rounded-full">@statusText</span></td>
+                        <td class="px-6 py-4 text-right whitespace-nowrap">
+                            <div class="flex justify-end gap-1.5">
+                                <a asp-controller="Books" asp-action="Edit" asp-route-id="@book.Id" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-amber-600 border border-amber-200 rounded-full hover:bg-amber-50 transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                    Edit
                                 </a>
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="text-yellow-600 hover:text-yellow-900 mr-2">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-                                <form asp-action="Delete" method="post" class="inline" onsubmit="return confirm('Are you sure you want to delete this book?');">
-                                    <input type="hidden" name="id" value="@item.Id" />
-                                    <button type="submit" class="text-red-600 hover:text-red-900">
-                                        <i class="fas fa-trash"></i>
+                                <form asp-controller="Books" asp-action="Delete" asp-route-id="@book.Id" method="post" class="inline" onsubmit="return confirm('Are you sure you want to archive this book?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-600 border border-red-200 rounded-full hover:bg-red-50 transition">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+                                        Archive
                                     </button>
                                 </form>
+                                <button type="button" onclick="openStockModal(@book.Id, '@book.Title.Replace("'", "\\'").Replace("\"", "&quot;")', @book.Stock)"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-green-600 border border-green-200 rounded-full hover:bg-green-50 transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                    Update
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -131,44 +122,103 @@
             </tbody>
         </table>
     </div>
+</div>
 
-    <!-- Pagination -->
-    <div class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
-        <div class="flex-1 flex justify-between sm:hidden">
-            <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                Previous
-            </a>
-            <a href="#" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                Next
-            </a>
-        </div>
-        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
-            <div>
-                <p class="text-sm text-gray-700">
-                    Showing <span class="font-medium">1</span> to <span class="font-medium">10</span> of <span class="font-medium">47</span> results
-                </p>
+<!-- Pagination -->
+<div class="flex items-center justify-between mt-6" id="booksPagination">
+    <p class="text-sm text-gray-500" id="booksPageInfo"></p>
+    <div class="be-pagination-shell" id="booksPageBtns"></div>
+</div>
+
+<!-- Update Stock Modal -->
+<div id="stockModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="fixed inset-0 bg-black/50" onclick="closeStockModal()"></div>
+    <div class="relative z-10 flex min-h-screen items-center justify-center p-4">
+        <div class="relative w-full max-w-sm p-6 mx-4 bg-white shadow-2xl rounded-xl">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-lg font-bold text-gray-900">Update Stock</h3>
+                <button type="button" onclick="closeStockModal()" class="p-1 text-gray-400 transition hover:text-gray-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
             </div>
-            <div>
-                <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
-                    <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
-                        <span class="sr-only">Previous</span>
-                        <i class="fas fa-chevron-left h-5 w-5"></i>
-                    </a>
-                    <a href="#" aria-current="page" class="z-10 bg-blue-50 border-blue-500 text-blue-600 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
-                        1
-                    </a>
-                    <a href="#" class="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
-                        2
-                    </a>
-                    <a href="#" class="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
-                        3
-                    </a>
-                    <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
-                        <span class="sr-only">Next</span>
-                        <i class="fas fa-chevron-right h-5 w-5"></i>
-                    </a>
-                </nav>
-            </div>
+            <p id="stockBookTitle" class="text-sm text-gray-500 mb-4"></p>
+            <form method="post" asp-controller="Books" asp-action="UpdateStock" class="space-y-4">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="bookId" id="stockBookId" />
+                <div>
+                    <label class="block mb-1.5 text-sm font-medium text-gray-700">Current Stock</label>
+                    <input type="text" id="stockCurrentDisplay" readonly class="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-lg text-gray-700 font-semibold cursor-not-allowed" />
+                </div>
+                <div>
+                    <label class="block mb-1.5 text-sm font-medium text-gray-700">New Stock Quantity</label>
+                    <input type="number" name="stock" id="stockInput" required min="0" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" placeholder="Enter new quantity" />
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeStockModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</button>
+                    <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Update</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
+
+<style>
+    @@keyframes slide-in { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .animate-slide-in { animation: slide-in 0.3s ease-out; }
+</style>
+
+@section Scripts {
+<script>
+    function openStockModal(id, title, currentStock) {
+        document.getElementById('stockBookId').value = id;
+        document.getElementById('stockBookTitle').textContent = 'Update stock for "' + title + '"';
+        document.getElementById('stockCurrentDisplay').value = currentStock;
+        document.getElementById('stockInput').value = '';
+        document.getElementById('stockInput').placeholder = 'Enter new quantity';
+        document.getElementById('stockModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeStockModal() {
+        document.getElementById('stockModal').classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+
+    var toast = document.getElementById('bookToast');
+    if (toast) { setTimeout(function() { toast.style.transition = 'opacity 0.5s'; toast.style.opacity = '0'; setTimeout(function() { toast.remove(); }, 500); }, 4000); }
+
+    (function() {
+        var perPage = 5;
+        var rows = document.querySelectorAll('#booksTable tbody .book-row');
+        var total = rows.length;
+        var totalPages = Math.ceil(total / perPage) || 1;
+        var current = 1;
+        function buildPager(currentPage, totalPages) {
+            var pages = [1, totalPages, currentPage - 1, currentPage, currentPage + 1]
+                .filter(function(p) { return p >= 1 && p <= totalPages; })
+                .filter(function(p, i, arr) { return arr.indexOf(p) === i; })
+                .sort(function(a, b) { return a - b; });
+
+            var html = '';
+            html += '<button onclick="booksGoPage(' + (currentPage - 1) + ')" class="be-page-btn is-nav" ' + (currentPage === 1 ? 'disabled' : '') + '>Previous</button>';
+            var last = 0;
+            pages.forEach(function(p) {
+                if (last && p - last > 1) html += '<span class="be-page-ellipsis">...</span>';
+                html += '<button onclick="booksGoPage(' + p + ')" class="be-page-btn' + (p === currentPage ? ' is-current' : '') + '">' + p + '</button>';
+                last = p;
+            });
+            html += '<button onclick="booksGoPage(' + (currentPage + 1) + ')" class="be-page-btn is-nav is-next" ' + (currentPage === totalPages ? 'disabled' : '') + '>Next</button>';
+            return html;
+        }
+
+        function render() {
+            rows.forEach(function(r, i) { r.style.display = (i >= (current - 1) * perPage && i < current * perPage) ? '' : 'none'; });
+            var start = total === 0 ? 0 : (current - 1) * perPage + 1;
+            var end = Math.min(current * perPage, total);
+            document.getElementById('booksPageInfo').textContent = 'Showing ' + start + ' to ' + end + ' of ' + total + ' books';
+            document.getElementById('booksPageBtns').innerHTML = buildPager(current, totalPages);
+        }
+        window.booksGoPage = function(p) { if (p >= 1 && p <= totalPages) { current = p; render(); } };
+        render();
+    })();
+</script>
+}

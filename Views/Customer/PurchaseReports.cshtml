@@ -1,113 +1,160 @@
 @{
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewData["Title"] = "Purchase Reports";
+    ViewData["ActiveMenu"] = "reports";
+
+    var totalOrders = (int)(ViewBag.TotalOrders ?? 0);
+    var totalSpent = (decimal)(ViewBag.TotalSpent ?? 0m);
+    var averageOrder = (decimal)(ViewBag.AverageOrder ?? 0m);
+    var totalBooks = (int)(ViewBag.TotalBooks ?? 0);
+    var monthlySpend = (ViewBag.MonthlySpend as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>()).ToList();
+    var categorySpend = (ViewBag.CategorySpend as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>()).ToList();
+    var maxMonthly = monthlySpend.Any() ? (decimal)monthlySpend.Max(m => (decimal)m.Amount) : 1m;
 }
 
-<h1 class="text-xl font-bold text-gray-900 mb-1">Purchase Reports</h1>
-<p class="text-[12px] text-gray-500 mb-6">Overview of your purchasing activity</p>
-
-<!-- Summary Cards -->
-<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
-                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
-            </div>
-            <div>
-                <p class="text-lg font-bold text-gray-900">24</p>
-                <p class="text-[11px] text-gray-500">Total Orders</p>
-            </div>
+<div class="be-page-header mb-6 font-poppins">
+    @if (TempData["ReportError"] != null)
+    {
+        <div class="mb-4 p-3 text-red-700 bg-red-100 border border-red-300 rounded-lg text-[13px]">
+            @TempData["ReportError"]
         </div>
-    </div>
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center">
-                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </div>
-            <div>
-                <p class="text-lg font-bold text-gray-900">₱15,430</p>
-                <p class="text-[11px] text-gray-500">Total Spent</p>
-            </div>
+    }
+    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-stone-800">Purchase Reports</h1>
+            <p class="mt-1 text-[13px] text-stone-600/70">Overview of your purchasing activity (net of approved refunds)</p>
         </div>
-    </div>
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center">
-                <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-            </div>
-            <div>
-                <p class="text-lg font-bold text-gray-900">₱643</p>
-                <p class="text-[11px] text-gray-500">Avg. Order</p>
-            </div>
-        </div>
-    </div>
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-lg bg-purple-50 flex items-center justify-center">
-                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-            </div>
-            <div>
-                <p class="text-lg font-bold text-gray-900">38</p>
-                <p class="text-[11px] text-gray-500">Books Bought</p>
-            </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <input type="date" id="dateFrom" class="px-3 py-2 text-[13px] border border-stone-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
+            <span class="text-xs text-stone-500">to</span>
+            <input type="date" id="dateTo" class="px-3 py-2 text-[13px] border border-stone-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
+            <a id="exportPurchasePdf" href="@Url.Action("ExportPurchaseReportPdf", "Customer")" class="be-btn-primary inline-flex items-center px-4 py-2.5 text-[13px] font-semibold rounded-full">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                Export PDF
+            </a>
         </div>
     </div>
 </div>
 
+<!-- Summary Cards -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 font-poppins">
+    <div class="be-stat-card report-summary-card p-4 h-full" data-trend-skip="1">
+        <div class="flex items-center justify-between mb-3">
+            <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+            </div>
+        </div>
+        <p class="text-lg font-bold text-gray-900">@totalOrders</p>
+        <p class="text-[11px] text-gray-500 mt-0.5">Total Orders</p>
+    </div>
+    <div class="be-stat-card report-summary-card p-4 h-full" data-trend-skip="1">
+        <div class="flex items-center justify-between mb-3">
+            <div class="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center">
+                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+        </div>
+        <p class="text-lg font-bold text-gray-900">₱@totalSpent.ToString("N2")</p>
+        <p class="text-[11px] text-gray-500 mt-0.5">Total Spent (Net)</p>
+    </div>
+    <div class="be-stat-card report-summary-card p-4 h-full" data-trend-skip="1">
+        <div class="flex items-center justify-between mb-3">
+            <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center">
+                <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+            </div>
+        </div>
+        <p class="text-lg font-bold text-gray-900">₱@averageOrder.ToString("N2")</p>
+        <p class="text-[11px] text-gray-500 mt-0.5">Avg. Order</p>
+    </div>
+    <div class="be-stat-card report-summary-card p-4 h-full" data-trend-skip="1">
+        <div class="flex items-center justify-between mb-3">
+            <div class="w-10 h-10 rounded-lg bg-purple-50 flex items-center justify-center">
+                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            </div>
+        </div>
+        <p class="text-lg font-bold text-gray-900">@totalBooks</p>
+        <p class="text-[11px] text-gray-500 mt-0.5">Books Bought</p>
+    </div>
+</div>
+
 <!-- Monthly Spending -->
-<div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 mb-6">
+<div class="be-card report-section-card p-5 mb-6 font-poppins" data-trend-skip="1">
     <h2 class="font-semibold text-[14px] text-gray-900 mb-4">Monthly Spending (2026)</h2>
     <div class="space-y-3">
-        @{
-            var months = new[] {
-                new { Month = "February", Amount = 2150, Width = "70%" },
-                new { Month = "January", Amount = 3080, Width = "100%" },
-                new { Month = "December", Amount = 1920, Width = "62%" },
-                new { Month = "November", Amount = 2540, Width = "82%" },
-                new { Month = "October", Amount = 1800, Width = "58%" },
-                new { Month = "September", Amount = 1450, Width = "47%" },
-            };
-        }
-        @foreach (var m in months)
+        @if (!monthlySpend.Any())
         {
-            <div class="flex items-center gap-3">
-                <span class="text-[12px] text-gray-500 w-20 flex-shrink-0">@m.Month</span>
-                <div class="flex-1 bg-gray-100 rounded-full h-5 overflow-hidden">
-                    <div class="h-full bg-blue-500 rounded-full flex items-center justify-end pr-2" style="width: @m.Width">
-                        <span class="text-[10px] font-semibold text-white">₱@m.Amount.ToString("N0")</span>
-                    </div>
-                </div>
-            </div>
+                <p class="text-[12px] text-gray-500">No monthly spending data yet.</p>
+        }
+        else
+        {
+            @foreach (var m in monthlySpend)
+            {
+                var width = maxMonthly > 0 ? (decimal)m.Amount / maxMonthly * 100m : 0m;
+                        <div class="flex items-center gap-3">
+                            <span class="text-[12px] text-gray-500 w-20 flex-shrink-0">@m.Month</span>
+                            <div class="flex-1 bg-gray-100 rounded-full h-5 overflow-hidden">
+                                <div class="h-full bg-blue-500 rounded-full flex items-center justify-end pr-2" style="width: @width.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%">
+                                    <span class="text-[10px] font-semibold text-white">₱@(((decimal)m.Amount).ToString("N0"))</span>
+                                </div>
+                            </div>
+                        </div>
+            }
         }
     </div>
 </div>
 
 <!-- Top Categories -->
-<div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+<div class="be-card report-section-card p-5 font-poppins" data-trend-skip="1">
     <h2 class="font-semibold text-[14px] text-gray-900 mb-4">Top Categories</h2>
-    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
-        <div class="p-3 rounded-lg bg-blue-50 text-center">
-            <p class="text-lg font-bold text-blue-700">12</p>
-            <p class="text-[11px] text-blue-600">Fiction</p>
-        </div>
-        <div class="p-3 rounded-lg bg-green-50 text-center">
-            <p class="text-lg font-bold text-green-700">8</p>
-            <p class="text-[11px] text-green-600">Business</p>
-        </div>
-        <div class="p-3 rounded-lg bg-purple-50 text-center">
-            <p class="text-lg font-bold text-purple-700">6</p>
-            <p class="text-[11px] text-purple-600">Self-Help</p>
-        </div>
-        <div class="p-3 rounded-lg bg-amber-50 text-center">
-            <p class="text-lg font-bold text-amber-700">5</p>
-            <p class="text-[11px] text-amber-600">Academic</p>
-        </div>
-        <div class="p-3 rounded-lg bg-rose-50 text-center">
-            <p class="text-lg font-bold text-rose-700">4</p>
-            <p class="text-[11px] text-rose-600">Non-Fiction</p>
-        </div>
-        <div class="p-3 rounded-lg bg-gray-50 text-center">
-            <p class="text-lg font-bold text-gray-700">3</p>
-            <p class="text-[11px] text-gray-600">Others</p>
-        </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        @if (!categorySpend.Any())
+        {
+                <div class="be-card p-3 text-center col-span-2 md:col-span-4">
+                    <p class="text-[12px] text-gray-500">No category data yet.</p>
+                </div>
+        }
+        else
+        {
+            @foreach (var c in categorySpend)
+            {
+                        <div class="be-stat-card report-summary-card p-4 h-full" data-trend-skip="1">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10M7 12h10M7 17h6"></path></svg>
+                                </div>
+                            </div>
+                            <p class="text-lg font-bold text-blue-700">@c.Count</p>
+                            <p class="text-[11px] text-blue-600 mt-0.5">@c.Category</p>
+                        </div>
+            }
+        }
     </div>
 </div>
+
+<style>
+    .report-summary-card { min-height: 132px; }
+    .report-section-card {
+        border-radius: 1rem;
+    }
+</style>
+
+@section Scripts {
+<script>
+    var dateFrom = document.getElementById('dateFrom');
+    var dateTo = document.getElementById('dateTo');
+    var exportPurchasePdf = document.getElementById('exportPurchasePdf');
+
+    function updatePurchaseExportLink() {
+        var base = '@Url.Action("ExportPurchaseReportPdf", "Customer")';
+        var from = dateFrom && dateFrom.value ? dateFrom.value : '';
+        var to = dateTo && dateTo.value ? dateTo.value : '';
+        var qs = [];
+        if (from) qs.push('from=' + encodeURIComponent(from));
+        if (to) qs.push('to=' + encodeURIComponent(to));
+        if (exportPurchasePdf) exportPurchasePdf.href = base + (qs.length ? ('?' + qs.join('&')) : '');
+    }
+
+    if (dateFrom) dateFrom.addEventListener('change', updatePurchaseExportLink);
+    if (dateTo) dateTo.addEventListener('change', updatePurchaseExportLink);
+    updatePurchaseExportLink();
+</script>
+}

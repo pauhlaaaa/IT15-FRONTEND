@@ -17,69 +17,74 @@
 }
 
 <!-- Page Header -->
-<div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-800">Customer Accounts</h1>
-    <p class="mt-1 text-gray-500">View and manage customer accounts</p>
+<div class="be-page-header flex items-center justify-between mb-8">
+    <div>
+        <h1 class="text-3xl font-bold text-stone-800">Customer Accounts</h1>
+        <p class="mt-1 text-stone-600/70">View and manage customer accounts</p>
+    </div>
 </div>
 
 <!-- Stats Cards -->
-<div class="grid grid-cols-1 gap-6 mb-8 sm:grid-cols-3">
-    <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between">
+<div class="sa-kpi-grid-3 mb-6">
+    <div class="be-stat-card sa-kpi-card p-4">
+        <div class="flex items-start justify-between mb-3">
             <div>
-                <p class="text-sm font-medium text-gray-600">Total Customers</p>
-                <p class="mt-1 text-2xl font-bold text-gray-800">@totalCustomers</p>
+                <p class="text-[10px] font-semibold tracking-widest uppercase text-gray-500">Total Customers</p>
             </div>
-            <div class="p-3 rounded-lg bg-blue-100">
-                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
             </div>
         </div>
+        <p class="text-3xl font-bold text-gray-800 leading-none">@totalCustomers</p>
+        <p class="mt-2 text-[12px] font-medium text-indigo-600">Customer base</p>
     </div>
-    <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between">
+    <div class="be-stat-card sa-kpi-card p-4">
+        <div class="flex items-start justify-between mb-3">
             <div>
-                <p class="text-sm font-medium text-gray-600">Active</p>
-                <p class="mt-1 text-2xl font-bold text-gray-800">@activeCount</p>
+                <p class="text-[10px] font-semibold tracking-widest uppercase text-gray-500">Active</p>
             </div>
-            <div class="p-3 rounded-lg bg-green-100">
-                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <div class="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
+                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
         </div>
+        <p class="text-3xl font-bold text-gray-800 leading-none">@activeCount</p>
+        <p class="mt-2 text-[12px] font-medium text-emerald-600">Currently active</p>
     </div>
-    <div class="p-6 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between">
+    <div class="be-stat-card sa-kpi-card p-4">
+        <div class="flex items-start justify-between mb-3">
             <div>
-                <p class="text-sm font-medium text-gray-600">Inactive</p>
-                <p class="mt-1 text-2xl font-bold text-gray-800">@inactiveCount</p>
+                <p class="text-[10px] font-semibold tracking-widest uppercase text-gray-500">Inactive</p>
             </div>
-            <div class="p-3 rounded-lg bg-red-100">
-                <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
+            <div class="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center">
+                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
             </div>
         </div>
+        <p class="text-3xl font-bold text-gray-800 leading-none">@inactiveCount</p>
+        <p class="mt-2 text-[12px] font-medium text-rose-600">Needs follow-up</p>
     </div>
 </div>
 
 <!-- Search and Filter -->
-<div class="p-5 mb-6 bg-white border border-gray-100 rounded-xl shadow-sm">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div class="relative flex-1 max-w-md">
+<div class="be-card p-5 mb-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div class="relative w-full sm:max-w-sm">
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
             </div>
-            <input type="text" id="customerSearchInput" placeholder="Search by name or email..." class="w-full py-2 pl-10 pr-4 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <input type="text" id="customerSearchInput" placeholder="Search by name or email..." class="sa-filter-control w-full py-2 pl-10 pr-4 border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400">
         </div>
-        <div class="flex gap-2">
-            <button type="button" class="status-filter-tab px-4 py-2 text-sm font-semibold rounded-lg transition bg-blue-600 text-white" data-filter="all">All</button>
-            <button type="button" class="status-filter-tab px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition" data-filter="Active">Active</button>
-            <button type="button" class="status-filter-tab px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition" data-filter="Inactive">Inactive</button>
-        </div>
+        <select id="statusFilterDropdown" class="sa-filter-control w-full sm:w-44 px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400">
+            <option value="all">All</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+        </select>
     </div>
 </div>
 
 <!-- Customer Table -->
-<div class="overflow-hidden bg-white border border-gray-100 rounded-xl shadow-sm">
+<div class="overflow-hidden be-card">
     <div class="overflow-x-auto">
         <table class="w-full text-sm" id="customersTable">
             <thead>
@@ -96,7 +101,7 @@
                 {
                     var isActive = (c.Status ?? "Active") == "Active";
                     var statusLabel = isActive ? "Active" : "Inactive";
-                    var statusClass = isActive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700";
+                    var statusClass = isActive ? "text-green-700" : "text-red-700";
                     var dateStr = c.CreatedAt.ToString("MMM dd, yyyy");
                     var detailsRows = new[] {
                         new { label = "Name", value = c.FullName ?? "—" },
@@ -105,27 +110,39 @@
                         new { label = "Date Joined", value = dateStr }
                     };
                     var detailsJson = System.Text.Json.JsonSerializer.Serialize(detailsRows);
-                    var searchText = (c.FullName ?? "") + " " + (c.Email ?? "") + " " + statusLabel + " " + dateStr;
-                    <tr class="customer-row hover:bg-gray-50 transition" data-status="@statusLabel" data-search-text="@Html.Raw(System.Net.WebUtility.HtmlEncode(searchText))" data-details="@Html.Raw(System.Net.WebUtility.HtmlEncode(detailsJson))" data-title="@Html.Raw(System.Net.WebUtility.HtmlEncode("Customer - " + (c.FullName ?? "Details")))">
+                    var normalizedName = (c.FullName ?? "").ToLowerInvariant();
+                    var normalizedEmail = (c.Email ?? "").ToLowerInvariant();
+                    <tr class="customer-row hover:bg-gray-50 transition"
+                        data-status="@statusLabel"
+                        data-name="@Html.Raw(System.Net.WebUtility.HtmlEncode(normalizedName))"
+                        data-email="@Html.Raw(System.Net.WebUtility.HtmlEncode(normalizedEmail))"
+                        data-details="@Html.Raw(System.Net.WebUtility.HtmlEncode(detailsJson))"
+                        data-title="@Html.Raw(System.Net.WebUtility.HtmlEncode("Customer - " + (c.FullName ?? "Details")))">
                         <td class="px-6 py-4 font-medium text-gray-800">@(c.FullName ?? "—")</td>
                         <td class="px-6 py-4 text-gray-600">@(c.Email ?? "—")</td>
-                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold rounded-full @statusClass">@statusLabel</span></td>
+                        <td class="px-6 py-4 text-[13px] font-semibold @statusClass">@statusLabel</td>
                         <td class="px-6 py-4 text-gray-600">@dateStr</td>
                         <td class="px-6 py-4 text-right">
-                            <div class="flex items-center justify-end gap-1">
-                                <button type="button" class="view-details-btn px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">View</button>
+                            <div class="flex justify-end gap-1.5">
+                                <button type="button" class="view-details-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-200 rounded-full hover:bg-blue-50 transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                    View
+                                </button>
                                 <form asp-controller="SuperAdmin" asp-action="UpdateUserStatus" method="post" class="inline" onsubmit="return confirm('Are you sure you want to @(isActive ? "deactivate" : "activate") this customer?');">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="userId" value="@c.Id" />
                                     <input type="hidden" name="status" value="@(isActive ? "Inactive" : "Active")" />
                                     <input type="hidden" name="returnTo" value="CustomerAccounts" />
-                                    <button type="submit" class="px-3 py-1.5 text-xs font-medium @(isActive ? "text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50" : "text-green-600 border border-green-600 rounded-lg hover:bg-green-50") transition">@(isActive ? "Deactivate" : "Activate")</button>
+                                    <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium @(isActive ? "text-amber-600 border border-amber-200 rounded-full hover:bg-amber-50" : "text-green-600 border border-green-200 rounded-full hover:bg-green-50") transition">@(isActive ? "Deactivate" : "Activate")</button>
                                 </form>
-                                <form asp-controller="SuperAdmin" asp-action="DeleteUser" method="post" class="inline" onsubmit="return confirm('Are you sure you want to delete customer @(c.FullName ?? "this user")? This action cannot be undone.');">
+                                <form asp-controller="SuperAdmin" asp-action="DeleteUser" method="post" class="inline" onsubmit="return confirm('Are you sure you want to archive customer @(c.FullName ?? "this user")? This action cannot be undone.');">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="userId" value="@c.Id" />
                                     <input type="hidden" name="returnTo" value="CustomerAccounts" />
-                                    <button type="submit" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Delete</button>
+                                    <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-600 border border-red-200 rounded-full hover:bg-red-50 transition">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+                                        Archive
+                                    </button>
                                 </form>
                             </div>
                         </td>
@@ -144,7 +161,7 @@
     <!-- Pagination -->
     <div class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
         <p class="text-sm text-gray-500">Showing <span class="font-medium text-gray-700" id="pageStart">1</span> to <span class="font-medium text-gray-700" id="pageEnd">0</span> of <span class="font-medium text-gray-700" id="totalCount">0</span> results</p>
-        <nav class="flex space-x-2" id="paginationNav"></nav>
+        <nav class="be-pagination-shell" id="paginationNav"></nav>
     </div>
 </div>
 
@@ -155,7 +172,7 @@
 </style>
 <script>
 (function() {
-    var PAGE_SIZE = 10;
+    var PAGE_SIZE = 5;
     var currentPage = 1;
     var searchText = '';
     var statusFilter = 'all';
@@ -163,10 +180,12 @@
     function getVisibleRows() {
         var rows = Array.from(document.querySelectorAll('.customer-row'));
         return rows.filter(function(r) {
-            var status = r.getAttribute('data-status') || '';
-            var statusMatch = statusFilter === 'all' || status === statusFilter;
-            var text = r.getAttribute('data-search-text') || '';
-            var searchMatch = !searchText || text.toLowerCase().indexOf(searchText.toLowerCase()) >= 0;
+            var status = (r.getAttribute('data-status') || '').toLowerCase();
+            var statusMatch = statusFilter === 'all' || status === statusFilter.toLowerCase();
+            var name = (r.getAttribute('data-name') || '').toLowerCase();
+            var email = (r.getAttribute('data-email') || '').toLowerCase();
+            var query = (searchText || '').toLowerCase();
+            var searchMatch = !query || name.indexOf(query) >= 0 || email.indexOf(query) >= 0;
             return statusMatch && searchMatch;
         });
     }
@@ -182,39 +201,23 @@
         document.getElementById('pageEnd').textContent = end;
         document.getElementById('totalCount').textContent = total;
 
+        document.querySelectorAll('.customer-row').forEach(function(r) {
+            r.style.display = 'none';
+        });
         visibleRows.forEach(function(r, i) {
             r.style.display = (i >= start && i < end) ? '' : 'none';
         });
 
         var nav = document.getElementById('paginationNav');
-        nav.innerHTML = '';
-        if (totalPages <= 1) return;
-
-        var prevBtn = document.createElement('button');
-        prevBtn.type = 'button';
-        prevBtn.className = 'inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition pagination-btn';
-        prevBtn.textContent = 'Previous';
-        prevBtn.disabled = currentPage === 1;
-        prevBtn.onclick = function() { if (currentPage > 1) { currentPage--; renderPagination(getVisibleRows()); } };
-        nav.appendChild(prevBtn);
-
-        for (var p = 1; p <= totalPages; p++) {
-            var pageBtn = document.createElement('button');
-            pageBtn.type = 'button';
-            pageBtn.className = 'inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg pagination-btn ' + (p === currentPage ? 'text-white bg-blue-600' : 'text-gray-600 border border-gray-200 bg-white hover:bg-gray-50 transition');
-            pageBtn.textContent = p;
-            (function(page) { pageBtn.onclick = function() { currentPage = page; renderPagination(getVisibleRows()); }; })(p);
-            nav.appendChild(pageBtn);
-        }
-
-        var nextBtn = document.createElement('button');
-        nextBtn.type = 'button';
-        nextBtn.className = 'inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition pagination-btn';
-        nextBtn.textContent = 'Next';
-        nextBtn.disabled = currentPage === totalPages;
-        nextBtn.onclick = function() { if (currentPage < totalPages) { currentPage++; renderPagination(getVisibleRows()); } };
-        nav.appendChild(nextBtn);
+        nav.innerHTML = window.beBuildCompactPagination(currentPage, totalPages, 'saCustomersGoPage');
     }
+    window.saCustomersGoPage = function(page) {
+        var totalPages = Math.max(1, Math.ceil(getVisibleRows().length / PAGE_SIZE));
+        if (page >= 1 && page <= totalPages) {
+            currentPage = page;
+            renderPagination(getVisibleRows());
+        }
+    };
 
     function applyFilters() {
         var visible = getVisibleRows();
@@ -227,18 +230,9 @@
         applyFilters();
     });
 
-    document.querySelectorAll('.status-filter-tab').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            document.querySelectorAll('.status-filter-tab').forEach(function(b) {
-                b.classList.remove('bg-blue-600', 'text-white', 'font-semibold');
-                b.classList.add('font-medium', 'text-gray-600');
-                if (b.getAttribute('data-filter') !== 'all') b.classList.add('hover:bg-gray-100');
-            });
-            statusFilter = this.getAttribute('data-filter');
-            this.classList.add('bg-blue-600', 'text-white', 'font-semibold');
-            this.classList.remove('text-gray-600', 'font-medium', 'hover:bg-gray-100');
-            applyFilters();
-        });
+    document.getElementById('statusFilterDropdown').addEventListener('change', function() {
+        statusFilter = this.value;
+        applyFilters();
     });
 
     document.querySelectorAll('.view-details-btn').forEach(function(btn) {

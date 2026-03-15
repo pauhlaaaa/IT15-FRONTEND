@@ -43,19 +43,19 @@
                 <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
                     <!-- Submit Ticket Form -->
                     <div class="lg:col-span-1">
-                        <div class="p-6 bg-white border border-gray-100 shadow-sm rounded-xl">
+                        <div class="be-stat-card p-6">
                             <h2 class="mb-6 text-lg font-bold text-gray-800">Submit a Ticket</h2>
                             <form method="post" asp-action="SubmitTicket" asp-controller="Account" class="space-y-4">
                                 <div>
                                     <label class="block mb-1.5 text-sm font-medium text-gray-700">Subject</label>
                                     <input type="text" name="subject" required
-                                           class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                                           class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none"
                                            placeholder="Brief description of your issue" />
                                 </div>
                                 <div>
                                     <label class="block mb-1.5 text-sm font-medium text-gray-700">Related Order (Optional)</label>
                                     <select name="relatedOrder"
-                                            class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                                            class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none">
                                         <option value="">None</option>
                                         <option value="ORD-2026-0024">#ORD-2026-0024</option>
                                         <option value="ORD-2026-0023">#ORD-2026-0023</option>
@@ -65,7 +65,7 @@
                                 <div>
                                     <label class="block mb-1.5 text-sm font-medium text-gray-700">Priority</label>
                                     <select name="priority"
-                                            class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                                            class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none">
                                         <option value="Low">Low</option>
                                         <option value="Normal" selected>Normal</option>
                                         <option value="High">High</option>
@@ -75,7 +75,7 @@
                                 <div>
                                     <label class="block mb-1.5 text-sm font-medium text-gray-700">Message</label>
                                     <textarea name="message" rows="5" required
-                                              class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none"
+                                              class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none resize-none"
                                               placeholder="Describe your issue in detail..."></textarea>
                                 </div>
                                 <button type="submit"
@@ -88,7 +88,7 @@
 
                     <!-- Existing Tickets -->
                     <div class="lg:col-span-2">
-                        <div class="bg-white border border-gray-100 shadow-sm rounded-xl">
+                        <div class="be-card">
                             <div class="flex items-center justify-between p-6 border-b border-gray-100">
                                 <h2 class="text-lg font-bold text-gray-800">My Tickets</h2>
                                 <div class="flex space-x-2" id="ticketFilters">

@@ -1,13 +1,17 @@
 @{
-    var isLoggedIn = Context.Session.GetString("IsLoggedIn") == "true";
-    var userRole = Context.Session.GetString("UserRole") ?? "";
-    var userEmail = Context.Session.GetString("UserEmail") ?? "";
+    var isLoggedIn = (User?.Identity?.IsAuthenticated ?? false) || Context.Session.GetString("IsLoggedIn") == "true";
+    var userRole = User?.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value
+        ?? Context.Session.GetString("UserRole")
+        ?? "";
+    var userEmail = User?.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value
+        ?? Context.Session.GetString("UserEmail")
+        ?? "";
 }
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
     <title>@ViewData["Title"] - BookEase</title>
 
     <!-- Google Fonts - Poppins -->
@@ -43,11 +47,69 @@
     <link rel="stylesheet" href="~/BookEase.styles.css" asp-append-version="true" />
     <style>
         .navbar-top { background: rgb(254, 243, 199); border-bottom: 1px solid #fde68a; }
-        .search-bar:focus { box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+        .site-header {
+            transition: transform 0.28s ease, box-shadow 0.2s ease;
+            will-change: transform;
+        }
+        .site-header.navbar-collapsed {
+            transform: translateY(-100%);
+        }
+        .be-auth-btn-outline {
+            border: 1px solid #d97706;
+            color: #b45309;
+            background: #fff8eb;
+            border-radius: 0.7rem;
+            transition: all 0.15s ease;
+        }
+        .be-auth-btn-outline:hover {
+            background: #fff3db;
+            color: #92400e;
+            border-color: #b45309;
+        }
+        .be-auth-btn-filled {
+            border: 1px solid #d97706;
+            color: #ffffff;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-radius: 0.7rem;
+            box-shadow: 0 3px 10px rgba(217, 119, 6, 0.25);
+            transition: all 0.15s ease;
+        }
+        .be-auth-btn-filled:hover {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            box-shadow: 0 6px 14px rgba(180, 83, 9, 0.3);
+            color: #ffffff;
+        }
+        .search-bar:focus { box-shadow: 0 0 0 3px rgba(217,119,6,0.18); }
+        .search-bar::placeholder { color: #9ca3af; opacity: 1; }
         .profile-dd { display: none; }
         .profile-trigger:hover .profile-dd, .profile-dd:hover { display: block; }
         .book-card { transition: transform 0.15s, box-shadow 0.15s; }
         .book-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+        .cart-fly-image {
+            position: fixed;
+            z-index: 9999;
+            border-radius: 0.5rem;
+            pointer-events: none;
+            object-fit: cover;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+            transition: transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.65s ease;
+        }
+        .cart-bump { animation: cartBump 0.35s ease; }
+        .cart-toast-in { animation: cartToastIn 0.25s ease-out forwards; }
+        .cart-toast-out { animation: cartToastOut 0.2s ease-in forwards; }
+        @@keyframes cartBump {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+        @@keyframes cartToastIn {
+            from { transform: translateY(-12px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @@keyframes cartToastOut {
+            from { transform: translateY(0); opacity: 1; }
+            to { transform: translateY(-12px); opacity: 0; }
+        }
         /* Hide scrollbar arrows and input spinners */
         ::-webkit-scrollbar-button { display: none; height: 0; width: 0; }
         input[type=number]::-webkit-inner-spin-button,
@@ -59,7 +121,7 @@
 
     @if (ViewData["HideLayout"] == null || !(bool)ViewData["HideLayout"])
     {
-        <header class="fixed top-0 left-0 right-0 z-50">
+        <header id="siteHeader" class="site-header fixed top-0 left-0 right-0 z-50">
             <div class="navbar-top">
                 <div class="max-w-7xl mx-auto px-4">
                     <div class="flex items-center justify-between h-14">
@@ -67,15 +129,15 @@
                         <div class="flex items-center">
                             <a asp-controller="Home" asp-action="Index" class="flex items-center space-x-2">
                                 <img src="~/images/logo.png" alt="BookEase" class="w-8 h-8 object-contain rounded-full" />
-                                <span class="text-lg font-bold text-blue-700">BookEase</span>
+                                <span class="text-lg font-bold text-amber-700">BookEase</span>
                             </a>
                         </div>
 
                         <!-- Center: Search Bar -->
                         <div class="flex-1 max-w-xl mx-6 hidden md:block">
                             <form asp-controller="Customer" asp-action="Search" method="get" class="flex">
-                                <input type="text" name="q" placeholder="Search books, authors, ISBN..." class="search-bar flex-1 px-4 py-2 text-[13px] rounded-l-lg border border-gray-300 border-r-0 outline-none bg-white text-gray-900 placeholder-gray-400 focus:border-blue-500" />
-                                <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 rounded-r-lg transition">
+                                <input type="text" name="q" placeholder="Search books, authors, ISBN..." class="search-bar flex-1 px-4 py-2 text-[13px] rounded-l-lg border border-amber-300 border-r-0 outline-none bg-white text-gray-700 placeholder-gray-400 focus:border-amber-500" />
+                                <button type="submit" class="px-5 py-2 border border-l-0 border-amber-600 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 rounded-r-lg transition">
                                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                                 </button>
                             </form>
@@ -84,15 +146,15 @@
                         <!-- Right: Icons + Auth -->
                         <div class="flex items-center space-x-2">
                             <!-- Cart -->
-                            <a href="/Cart" class="relative text-gray-700 hover:text-blue-700 transition p-1.5" title="Cart">
+                            <a id="headerCartLink" href="/Cart" class="relative text-amber-700 hover:text-amber-800 transition p-1.5" title="Cart">
                                 <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                                 @await Component.InvokeAsync("CartSummary")
                             </a>
                             <!-- Notifications -->
                             <div class="relative" id="notifContainer">
-                                <button id="notifBellBtn" class="relative text-gray-700 hover:text-blue-700 transition p-1.5" title="Notifications">
+                                <button id="notifBellBtn" class="relative text-amber-700 hover:text-amber-800 transition p-1.5" title="Notifications">
                                     <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
-                                    <span id="notifBadge" class="hidden absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 rounded-full leading-none">0</span>
+                                    <span id="notifBadge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 rounded-full leading-none items-center justify-center">0</span>
                                 </button>
                                 <div id="notifDropdown" class="hidden absolute right-0 top-full mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-100 z-[999] overflow-hidden">
                                     <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
@@ -115,7 +177,7 @@
                                 <!-- Logged-in: Profile Avatar Dropdown -->
                                 <div class="relative profile-trigger">
                                     <button class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-black/5 transition">
-                                        <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
+                                        <div class="w-8 h-8 rounded-full flex items-center justify-center bg-gradient-to-r from-amber-500 to-amber-600">
                                             <span class="text-[12px] font-bold text-white leading-none">CU</span>
                                         </div>
                                         <span class="text-[13px] font-medium text-gray-700 hidden md:block">Customer User</span>
@@ -124,7 +186,7 @@
                                     <div class="profile-dd absolute right-0 top-full mt-1 w-56 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-[999]">
                                         <!-- User info header -->
                                         <div class="flex items-center gap-3 px-4 py-3 border-b border-gray-100">
-                                            <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center flex-shrink-0">
+                                            <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 bg-gradient-to-r from-amber-500 to-amber-600">
                                                 <span class="text-[14px] font-bold text-white">CU</span>
                                             </div>
                                             <div class="min-w-0">
@@ -162,8 +224,8 @@
                             else
                             {
                                 <!-- Not logged in: Login / Register buttons -->
-                                <a asp-controller="Account" asp-action="Login" class="hidden md:inline-flex items-center px-4 py-1.5 text-[12px] font-semibold text-blue-700 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Login</a>
-                                <a asp-controller="Account" asp-action="Login" class="hidden md:inline-flex items-center px-4 py-1.5 text-[12px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Register</a>
+                                <a asp-controller="Account" asp-action="Login" class="hidden md:inline-flex items-center px-4 py-1.5 text-[12px] font-semibold be-auth-btn-outline">Login</a>
+                                <a asp-controller="Account" asp-action="Login" asp-route-panel="register" class="hidden md:inline-flex items-center px-4 py-1.5 text-[12px] font-semibold be-auth-btn-filled">Register</a>
                             }
                             <!-- Mobile Menu -->
                             <button id="mobile-menu-btn" class="md:hidden text-gray-700">
@@ -174,8 +236,8 @@
                     <!-- Mobile Search -->
                     <div class="pb-2.5 md:hidden">
                         <form asp-controller="Customer" asp-action="Search" method="get" class="flex">
-                            <input type="text" name="q" placeholder="Search books..." class="flex-1 px-3 py-1.5 text-[13px] rounded-l-lg border border-gray-300 border-r-0 outline-none bg-white text-gray-900" />
-                            <button type="submit" class="px-4 py-1.5 bg-blue-600 rounded-r-lg">
+                            <input type="text" name="q" placeholder="Search books..." class="search-bar flex-1 px-3 py-1.5 text-[13px] rounded-l-lg border border-amber-300 border-r-0 outline-none bg-white text-gray-700 placeholder-gray-400" />
+                            <button type="submit" class="px-4 py-1.5 border border-l-0 border-amber-600 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 rounded-r-lg transition">
                                 <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                             </button>
                         </form>
@@ -198,8 +260,8 @@
                     else
                     {
                         <div class="border-t border-gray-100 pt-2 flex gap-2">
-                            <a asp-controller="Account" asp-action="Login" class="flex-1 text-center px-3 py-2 text-[13px] font-medium text-blue-700 border border-blue-600 rounded-lg">Login</a>
-                            <a asp-controller="Account" asp-action="Login" class="flex-1 text-center px-3 py-2 text-[13px] font-medium text-white bg-blue-600 rounded-lg">Register</a>
+                            <a asp-controller="Account" asp-action="Login" class="flex-1 text-center px-3 py-2 text-[13px] font-medium be-auth-btn-outline">Login</a>
+                            <a asp-controller="Account" asp-action="Login" asp-route-panel="register" class="flex-1 text-center px-3 py-2 text-[13px] font-medium be-auth-btn-filled">Register</a>
                         </div>
                     }
                 </div>
@@ -264,6 +326,19 @@
             var btn = document.getElementById('mobile-menu-btn');
             var menu = document.getElementById('mobile-menu');
             if (btn && menu) { btn.addEventListener('click', function() { menu.classList.toggle('hidden'); }); }
+            var siteHeader = document.getElementById('siteHeader');
+            var lastScrollY = window.scrollY;
+            if (siteHeader) {
+                window.addEventListener('scroll', function() {
+                    var currentScrollY = window.scrollY;
+                    if (currentScrollY > 90 && currentScrollY > lastScrollY) {
+                        siteHeader.classList.add('navbar-collapsed');
+                    } else {
+                        siteHeader.classList.remove('navbar-collapsed');
+                    }
+                    lastScrollY = currentScrollY;
+                }, { passive: true });
+            }
 
             // Notification bell
             var bellBtn = document.getElementById('notifBellBtn');
@@ -307,7 +382,9 @@
                         if (data.count > 0) {
                             badge.textContent = data.count;
                             badge.classList.remove('hidden');
+                            badge.classList.add('inline-flex');
                         } else {
+                            badge.classList.remove('inline-flex');
                             badge.classList.add('hidden');
                         }
                         notifCountLabel.textContent = data.count + ' notification' + (data.count !== 1 ? 's' : '');
@@ -326,6 +403,7 @@
                     })
                     .catch(function() {
                         notifList.innerHTML = '<div class="px-4 py-6 text-center text-[12px] text-gray-400">Sign in to see notifications</div>';
+                        badge.classList.remove('inline-flex');
                         badge.classList.add('hidden');
                     });
             }
@@ -333,6 +411,105 @@
             // Load on page load to update badge count
             loadNotifications();
         });
+
+        function showCartToast(message) {
+            var existing = document.getElementById('globalCartToast');
+            if (existing) existing.remove();
+
+            var toast = document.createElement('div');
+            toast.id = 'globalCartToast';
+            toast.className = 'fixed top-4 right-4 z-[9999] flex items-center gap-3 px-5 py-3 bg-green-600 text-white text-[13px] font-medium rounded-xl shadow-lg cart-toast-in';
+            toast.innerHTML =
+                '<svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
+                '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path></svg>' +
+                '<span>' + message + '</span>';
+            document.body.appendChild(toast);
+
+            setTimeout(function() {
+                toast.classList.remove('cart-toast-in');
+                toast.classList.add('cart-toast-out');
+                setTimeout(function() { toast.remove(); }, 220);
+            }, 2200);
+        }
+
+        function setHeaderCartBadge(count) {
+            var cartLink = document.getElementById('headerCartLink');
+            if (!cartLink) return;
+
+            var badge = cartLink.querySelector('.cart-badge');
+            if (count > 0) {
+                if (!badge) {
+                    badge = document.createElement('span');
+                    badge.className = 'absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 rounded-full leading-none cart-badge';
+                    cartLink.appendChild(badge);
+                }
+                badge.textContent = count > 99 ? '99+' : String(count);
+            } else if (badge) {
+                badge.remove();
+            }
+        }
+
+        window.flyToCart = function(button, addUrl) {
+            if (!button || !addUrl) return;
+            if (button.dataset.loading === '1') return;
+            button.dataset.loading = '1';
+
+            var img = button.closest('.book-card')?.querySelector('img');
+            var cartLink = document.getElementById('headerCartLink');
+            var cartRect = cartLink ? cartLink.getBoundingClientRect() : null;
+
+            var parsedTitle = 'Item';
+            try {
+                var parsedUrl = new URL(addUrl, window.location.origin);
+                parsedTitle = decodeURIComponent(parsedUrl.searchParams.get('bookTitle') || 'Item');
+            } catch (_) { }
+
+            if (img && cartRect) {
+                var imgRect = img.getBoundingClientRect();
+                var flyer = document.createElement('img');
+                flyer.src = img.currentSrc || img.src;
+                flyer.className = 'cart-fly-image';
+                flyer.style.left = imgRect.left + 'px';
+                flyer.style.top = imgRect.top + 'px';
+                flyer.style.width = Math.max(28, imgRect.width * 0.35) + 'px';
+                flyer.style.height = Math.max(38, imgRect.height * 0.35) + 'px';
+                flyer.style.transform = 'translate(0, 0) scale(1)';
+                flyer.style.opacity = '0.95';
+                document.body.appendChild(flyer);
+
+                requestAnimationFrame(function() {
+                    var targetX = (cartRect.left + cartRect.width / 2) - imgRect.left;
+                    var targetY = (cartRect.top + cartRect.height / 2) - imgRect.top;
+                    flyer.style.transform = 'translate(' + targetX + 'px, ' + targetY + 'px) scale(0.2)';
+                    flyer.style.opacity = '0.1';
+                });
+
+                setTimeout(function() { flyer.remove(); }, 700);
+            }
+
+            fetch(addUrl, { method: 'GET', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(function(response) {
+                    if (!response.ok) throw new Error('Failed to add item');
+                    return response.json();
+                })
+                .then(function(data) {
+                    if (typeof data.cartCount === 'number') {
+                        setHeaderCartBadge(data.cartCount);
+                    }
+                    if (cartLink) {
+                        cartLink.classList.remove('cart-bump');
+                        void cartLink.offsetWidth;
+                        cartLink.classList.add('cart-bump');
+                    }
+                    showCartToast(parsedTitle + ' added to cart');
+                })
+                .catch(function() {
+                    window.location.href = addUrl;
+                })
+                .finally(function() {
+                    delete button.dataset.loading;
+                });
+        };
     </script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)

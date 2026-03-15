@@ -17,6 +17,32 @@
             .Select(w => w.Length > 0 ? char.ToUpper(w[0]) + w.Substring(1) : w));
     }
 
+    var sessionName = Context.Session.GetString("DeliveryName") ?? "";
+    var sessionEmail = Context.Session.GetString("DeliveryEmail") ?? "";
+    var sessionAddressLine1 = Context.Session.GetString("DeliveryAddressLine1") ?? "";
+    var sessionAddressLine2 = Context.Session.GetString("DeliveryAddressLine2") ?? "";
+    var sessionCity = Context.Session.GetString("DeliveryCity") ?? "";
+    var sessionPostal = Context.Session.GetString("DeliveryPostalCode") ?? "";
+    var sessionPhone = Context.Session.GetString("DeliveryPhone") ?? "";
+    var sessionAddressFull = Context.Session.GetString("DeliveryAddress") ?? "";
+
+    var checkoutName = !string.IsNullOrWhiteSpace(sessionName) ? sessionName : userName;
+    var checkoutEmail = !string.IsNullOrWhiteSpace(sessionEmail) ? sessionEmail : userEmail;
+    var checkoutAddressLine1 = sessionAddressLine1;
+    var checkoutAddressLine2 = sessionAddressLine2;
+    var checkoutCity = sessionCity;
+    var checkoutPostal = sessionPostal;
+    var checkoutPhone = sessionPhone;
+
+    if (string.IsNullOrWhiteSpace(checkoutAddressLine1) && !string.IsNullOrWhiteSpace(sessionAddressFull))
+    {
+        checkoutAddressLine1 = sessionAddressFull;
+    }
+
+    var checkoutAddressFull = string.IsNullOrWhiteSpace(sessionAddressFull)
+        ? string.Join(", ", new[] { checkoutAddressLine1, checkoutAddressLine2, string.Join(" ", new[] { checkoutCity, checkoutPostal }.Where(v => !string.IsNullOrWhiteSpace(v))) }.Where(v => !string.IsNullOrWhiteSpace(v)))
+        : sessionAddressFull;
+
     var cartItems = ViewBag.CartItems as List<CartItem> ?? new List<CartItem>();
     var subtotal = cartItems.Sum(i => i.Price * i.Quantity);
     var shippingFee = 50.00m;
@@ -34,56 +60,63 @@
             Back to Cart
         </a>
         <!-- Page Header -->
-        <h1 class="mb-2 text-2xl font-bold text-gray-800">Checkout</h1>
-        <p class="text-gray-500 mb-8">@itemCount item@(itemCount == 1 ? "" : "s") &middot; Review your order and complete payment</p>
+        <div class="be-page-header mb-8">
+            <h1 class="text-2xl font-bold text-stone-800">Checkout</h1>
+            <p class="mt-1 text-[13px] text-stone-600/70">@itemCount item@(itemCount == 1 ? "" : "s") &middot; Review your order and complete payment</p>
+        </div>
 
         <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
             <!-- Left Column (2/3) -->
             <div class="space-y-6 lg:col-span-2">
                 <!-- Step 1 - Delivery Information -->
-                <div class="p-6 bg-white border border-gray-100 shadow-sm rounded-xl">
+                <div class="p-6 be-card">
                     <div class="flex items-center gap-3 mb-4">
                         <span class="flex items-center justify-center w-7 h-7 bg-blue-600 text-white rounded-full text-[12px] font-bold">1</span>
                         <h2 class="text-lg font-bold text-gray-800">Delivery Information</h2>
                     </div>
                     <div class="space-y-4" id="deliveryForm">
-                        <div>
-                            <label class="block mb-1 font-medium text-gray-700">Full Name <span class="text-red-500">*</span></label>
-                            <input type="text" id="checkoutName" value="@userName" required class="checkout-field w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Enter your full name" />
-                            <p class="field-error hidden mt-1 text-[11px] text-red-500">Full name is required</p>
-                        </div>
-                        <div>
-                            <label class="block mb-1 font-medium text-gray-700">Email <span class="text-red-500">*</span></label>
-                            <input type="email" id="checkoutEmail" value="@userEmail" required class="checkout-field w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none @(isLoggedIn && !string.IsNullOrEmpty(userEmail) ? "bg-gray-50 text-gray-500" : "")" placeholder="Enter your email" @(isLoggedIn && !string.IsNullOrEmpty(userEmail) ? "readonly" : "") />
-                            <p class="field-error hidden mt-1 text-[11px] text-red-500">Valid email is required</p>
-                        </div>
-                        <div>
-                            <label class="block mb-1 font-medium text-gray-700">Address <span class="text-red-500">*</span></label>
-                            <textarea rows="3" id="checkoutAddress" required class="checkout-field w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none" placeholder="Enter your delivery address"></textarea>
-                            <p class="field-error hidden mt-1 text-[11px] text-red-500">Delivery address is required</p>
-                        </div>
-                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <div>
-                                <label class="block mb-1 font-medium text-gray-700">City <span class="text-red-500">*</span></label>
-                                <input type="text" id="checkoutCity" required class="checkout-field w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="City" />
-                                <p class="field-error hidden mt-1 text-[11px] text-red-500">City is required</p>
-                            </div>
-                            <div>
-                                <label class="block mb-1 font-medium text-gray-700">Postal Code <span class="text-red-500">*</span></label>
-                                <input type="text" id="checkoutPostal" required class="checkout-field w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Postal code" />
-                                <p class="field-error hidden mt-1 text-[11px] text-red-500">Postal code is required</p>
+                        <div class="rounded-xl border border-orange-200 bg-orange-50/80 px-4 py-3">
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-orange-100 text-orange-600">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.243-4.243a8 8 0 1111.313 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                </span>
+                                <div class="flex-1">
+                                    <div class="flex items-center justify-between gap-3">
+                                        <p class="text-[12px] font-semibold uppercase tracking-wide text-orange-700">Shipping Address</p>
+                                        <button type="button"
+                                                id="openAddressModalBtn"
+                                                class="inline-flex items-center gap-1 text-[12px] font-semibold text-orange-700 hover:text-orange-800"
+                                                data-logged-in="@(isLoggedIn ? "true" : "false")">
+                                            Change
+                                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                        </button>
+                                    </div>
+                                    <p class="mt-1 text-[13px] font-semibold text-gray-900" id="addressRecipientRow">@checkoutName <span id="addressPhoneRow" class="font-medium text-gray-700">@checkoutPhone</span></p>
+                                    <p class="mt-1 text-[12px] text-gray-700" id="addressLineOne">@checkoutAddressLine1</p>
+                                    <p class="text-[12px] text-gray-700" id="addressLineTwo">@checkoutAddressLine2</p>
+                                    <p class="text-[12px] text-gray-700" id="addressCityPostalRow">@checkoutCity @checkoutPostal</p>
+                                    <p class="mt-1 text-[12px] text-gray-600" id="addressEmailRow">@checkoutEmail</p>
+                                </div>
                             </div>
                         </div>
-                        <div>
-                            <label class="block mb-1 font-medium text-gray-700">Phone Number <span class="text-red-500">*</span></label>
-                            <input type="tel" id="checkoutPhone" required class="checkout-field w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Enter your phone number" />
-                            <p class="field-error hidden mt-1 text-[11px] text-red-500">Phone number is required</p>
+
+                        <div id="addressSaveSuccess" class="hidden rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-[12px] font-medium text-green-700">
+                            Shipping address updated.
                         </div>
+
+                        <input type="hidden" id="checkoutName" class="checkout-field" value="@checkoutName" />
+                        <input type="hidden" id="checkoutEmail" class="checkout-field" value="@checkoutEmail" />
+                        <input type="hidden" id="checkoutAddress" class="checkout-field" value="@checkoutAddressFull" />
+                        <input type="hidden" id="checkoutCity" class="checkout-field" value="@checkoutCity" />
+                        <input type="hidden" id="checkoutPostal" class="checkout-field" value="@checkoutPostal" />
+                        <input type="hidden" id="checkoutPhone" class="checkout-field" value="@checkoutPhone" />
+                        <input type="hidden" id="checkoutAddressLine1" value="@checkoutAddressLine1" />
+                        <input type="hidden" id="checkoutAddressLine2" value="@checkoutAddressLine2" />
                     </div>
                 </div>
 
                 <!-- Step 2 - Order Summary (dynamic from cart) -->
-                <div class="p-6 bg-white border border-gray-100 shadow-sm rounded-xl">
+                <div class="p-6 be-card">
                     <div class="flex items-center gap-3 mb-4">
                         <span class="flex items-center justify-center w-7 h-7 bg-blue-600 text-white rounded-full text-[12px] font-bold">2</span>
                         <h2 class="text-lg font-bold text-gray-800">Order Summary</h2>
@@ -128,7 +161,7 @@
                 </div>
 
                 <!-- Step 3 - Payment Method -->
-                <div class="p-6 bg-white border border-gray-100 shadow-sm rounded-xl">
+                <div class="p-6 be-card">
                     <div class="flex items-center gap-3 mb-4">
                         <span class="flex items-center justify-center w-7 h-7 bg-blue-600 text-white rounded-full text-[12px] font-bold">3</span>
                         <h2 class="text-lg font-bold text-gray-800">Payment Method</h2>
@@ -156,7 +189,7 @@
 
             <!-- Right Column (1/3) - Order Total (Sticky) -->
             <div class="lg:col-span-1">
-                <div class="p-6 bg-white border border-gray-100 shadow-sm lg:sticky lg:top-24 rounded-xl">
+                <div class="p-6 be-card lg:sticky lg:top-24">
                     <h2 class="mb-4 text-lg font-bold text-gray-800">Order Total</h2>
                     <div class="space-y-3 text-[13px]">
                         <div class="flex justify-between text-gray-600">
@@ -180,7 +213,7 @@
                     </div>
 
                     <!-- Validation error banner -->
-                    <div id="checkoutErrorBanner" class="hidden flex items-center gap-2 p-3 mt-4 border rounded-lg bg-red-50 border-red-200">
+                    <div id="checkoutErrorBanner" class="hidden items-center gap-2 p-3 mt-4 border rounded-lg bg-red-50 border-red-200">
                         <svg class="flex-shrink-0 w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <p id="checkoutErrorMsg" class="text-[11px] text-red-700 font-medium">Please fill in all required delivery fields before placing your order.</p>
                     </div>
@@ -197,6 +230,14 @@
                         Pay ₱@totalAmount.ToString("N2") with PayMongo
                     </button>
 
+                    @if (!isLoggedIn)
+                    {
+                        <p class="mt-3 text-[12px] text-amber-600 text-center font-medium">
+                            <svg class="inline w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                            You'll need to login or register to complete your order
+                        </p>
+                    }
+
                     <p class="mt-3 text-[11px] text-gray-500 text-center">
                         By placing your order, you agree to our Terms of Service
                     </p>
@@ -206,79 +247,289 @@
     </div>
 </div>
 
+<div id="shippingAddressModal" class="fixed inset-0 z-[80] hidden">
+    <div class="absolute inset-0 bg-gray-900/50" id="shippingAddressModalBackdrop"></div>
+    <div class="relative z-[81] flex min-h-full items-center justify-center p-4">
+        <div class="w-full max-w-xl rounded-2xl bg-white shadow-2xl">
+            <div class="flex items-center justify-between border-b border-gray-200 px-5 py-4">
+                <h3 class="text-[15px] font-bold text-gray-900">New Shipping Address</h3>
+                <button type="button" id="closeAddressModalBtn" class="rounded-md p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-700">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form id="shippingAddressForm" class="space-y-4 px-5 py-4">
+                @Html.AntiForgeryToken()
+                <div id="shippingAddressError" class="hidden rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12px] font-medium text-red-700"></div>
+                <div class="rounded-xl border border-gray-200 bg-gray-50 p-3">
+                    <p class="mb-2 text-[12px] font-semibold text-gray-800">Saved Addresses</p>
+                    <div id="savedAddressList" class="max-h-44 space-y-2 overflow-y-auto pr-1"></div>
+                    <p id="savedAddressEmpty" class="hidden rounded-md bg-white px-3 py-2 text-[12px] text-gray-500">No saved addresses yet. Add one below.</p>
+                </div>
+                <div class="pt-1">
+                    <p class="text-[12px] font-semibold text-gray-800">Add New Address</p>
+                </div>
+                <div>
+                    <label for="modalRecipientName" class="mb-1 block text-[12px] font-semibold text-gray-700">Recipient Name <span class="text-red-500">*</span></label>
+                    <input type="text" id="modalRecipientName" class="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-[13px] focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200" placeholder="Enter recipient name" />
+                </div>
+                <div>
+                    <label for="modalAddressLine1" class="mb-1 block text-[12px] font-semibold text-gray-700">Address Line 1 <span class="text-red-500">*</span></label>
+                    <input type="text" id="modalAddressLine1" class="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-[13px] focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200" placeholder="House no., street, barangay" />
+                </div>
+                <div>
+                    <label for="modalAddressLine2" class="mb-1 block text-[12px] font-semibold text-gray-700">Address Line 2</label>
+                    <input type="text" id="modalAddressLine2" class="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-[13px] focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200" placeholder="Unit, building, landmark (optional)" />
+                </div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                        <label for="modalCity" class="mb-1 block text-[12px] font-semibold text-gray-700">City <span class="text-red-500">*</span></label>
+                        <input type="text" id="modalCity" class="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-[13px] focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200" placeholder="City" />
+                    </div>
+                    <div>
+                        <label for="modalPostalCode" class="mb-1 block text-[12px] font-semibold text-gray-700">Postal Code <span class="text-red-500">*</span></label>
+                        <input type="text" id="modalPostalCode" class="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-[13px] focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200" placeholder="Postal code" />
+                    </div>
+                </div>
+                <div>
+                    <label for="modalPhoneNumber" class="mb-1 block text-[12px] font-semibold text-gray-700">Phone Number <span class="text-red-500">*</span></label>
+                    <input type="text" id="modalPhoneNumber" maxlength="11" class="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-[13px] focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200" placeholder="09XXXXXXXXX" oninput="this.value=this.value.replace(/\D/g,'')" />
+                </div>
+                <div class="flex items-center justify-end gap-2 border-t border-gray-200 pt-4">
+                    <button type="button" id="cancelAddressModalBtn" class="rounded-lg border border-gray-200 px-4 py-2 text-[12px] font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
+                    <button type="submit" id="saveAddressBtn" class="rounded-lg bg-blue-600 px-4 py-2 text-[12px] font-semibold text-white hover:bg-blue-700">Save Address</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
 <script>
+var modalEl = document.getElementById('shippingAddressModal');
+var modalBackdropEl = document.getElementById('shippingAddressModalBackdrop');
+var openModalBtn = document.getElementById('openAddressModalBtn');
+var closeModalBtn = document.getElementById('closeAddressModalBtn');
+var cancelModalBtn = document.getElementById('cancelAddressModalBtn');
+var shippingForm = document.getElementById('shippingAddressForm');
+var modalError = document.getElementById('shippingAddressError');
+var saveAddressBtn = document.getElementById('saveAddressBtn');
+var savedAddressListEl = document.getElementById('savedAddressList');
+var savedAddressEmptyEl = document.getElementById('savedAddressEmpty');
+
+function combineAddressLine(line1, line2, city, postalCode) {
+    var locality = [city, postalCode].filter(Boolean).join(' ');
+    return [line1, line2, locality].filter(Boolean).join(', ');
+}
+
+function readCheckoutAddressState() {
+    return {
+        recipientName: document.getElementById('checkoutName').value.trim(),
+        email: document.getElementById('checkoutEmail').value.trim(),
+        addressLine1: document.getElementById('checkoutAddressLine1').value.trim(),
+        addressLine2: document.getElementById('checkoutAddressLine2').value.trim(),
+        city: document.getElementById('checkoutCity').value.trim(),
+        postalCode: document.getElementById('checkoutPostal').value.trim(),
+        phoneNumber: document.getElementById('checkoutPhone').value.trim()
+    };
+}
+
+function htmlEncode(text) {
+    return (text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function applyCheckoutAddressState(data) {
+    var fullAddress = combineAddressLine(data.addressLine1, data.addressLine2, data.city, data.postalCode);
+    var emailValue = data.email || document.getElementById('checkoutEmail').value || '';
+
+    document.getElementById('checkoutName').value = data.recipientName || '';
+    document.getElementById('checkoutEmail').value = emailValue;
+    document.getElementById('checkoutAddressLine1').value = data.addressLine1 || '';
+    document.getElementById('checkoutAddressLine2').value = data.addressLine2 || '';
+    document.getElementById('checkoutCity').value = data.city || '';
+    document.getElementById('checkoutPostal').value = data.postalCode || '';
+    document.getElementById('checkoutPhone').value = data.phoneNumber || '';
+    document.getElementById('checkoutAddress').value = fullAddress;
+
+    document.getElementById('addressRecipientRow').innerHTML = (data.recipientName || '') + ' <span id="addressPhoneRow" class="font-medium text-gray-700">' + (data.phoneNumber || '') + '</span>';
+    document.getElementById('addressLineOne').textContent = data.addressLine1 || '';
+    document.getElementById('addressLineTwo').textContent = data.addressLine2 || '';
+    document.getElementById('addressCityPostalRow').textContent = [data.city || '', data.postalCode || ''].join(' ').trim();
+    document.getElementById('addressEmailRow').textContent = emailValue;
+}
+
+function renderSavedAddresses(addresses) {
+    if (!savedAddressListEl || !savedAddressEmptyEl) return;
+
+    if (!addresses || addresses.length === 0) {
+        savedAddressListEl.innerHTML = '';
+        savedAddressEmptyEl.classList.remove('hidden');
+        return;
+    }
+
+    savedAddressEmptyEl.classList.add('hidden');
+    savedAddressListEl.innerHTML = addresses.map(function(addr) {
+        var fullAddress = combineAddressLine(addr.addressLine1, addr.addressLine2, addr.city, addr.postalCode);
+        var defaultBadge = addr.isDefault ? '<span class="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">Default</span>' : '';
+        return '' +
+            '<div class="rounded-lg border border-gray-200 bg-white p-2.5">' +
+                '<div class="flex items-start justify-between gap-2">' +
+                    '<div>' +
+                        '<p class="text-[12px] font-semibold text-gray-900">' + htmlEncode(addr.recipientName) + ' <span class="font-medium text-gray-600">' + htmlEncode(addr.phoneNumber) + '</span></p>' +
+                        '<p class="text-[11px] text-gray-600">' + htmlEncode(fullAddress) + '</p>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-1">' + defaultBadge +
+                        '<button type="button" data-select-address-id="' + htmlEncode(addr.id) + '" class="rounded-md border border-blue-200 px-2 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-50">Use</button>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+    }).join('');
+}
+
+function getAntiForgeryToken() {
+    var tokenInput = shippingForm ? shippingForm.querySelector('input[name="__RequestVerificationToken"]') : null;
+    return tokenInput ? tokenInput.value : '';
+}
+
+function showAddressSaveSuccess() {
+    var success = document.getElementById('addressSaveSuccess');
+    if (success) {
+        success.classList.remove('hidden');
+        setTimeout(function() { success.classList.add('hidden'); }, 2200);
+    }
+}
+
+function loadSavedAddresses() {
+    return fetch('/Cart/GetSavedAddresses', {
+        method: 'GET',
+        cache: 'no-store'
+    })
+    .then(function(response) {
+        return response.json().then(function(payload) {
+            return { ok: response.ok, payload: payload };
+        });
+    })
+    .then(function(result) {
+        if (!result.ok || !result.payload || !result.payload.success) {
+            throw new Error(result.payload && result.payload.message ? result.payload.message : 'Unable to load saved addresses.');
+        }
+        renderSavedAddresses(result.payload.addresses || []);
+    })
+    .catch(function() {
+        renderSavedAddresses([]);
+    });
+}
+
+function selectSavedAddress(addressId) {
+    var token = getAntiForgeryToken();
+    if (!addressId || !token) return;
+
+    fetch('/Cart/SelectSavedAddress', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'RequestVerificationToken': token
+        },
+        body: JSON.stringify({ addressId: addressId })
+    })
+    .then(function(response) {
+        return response.json().then(function(payload) {
+            return { ok: response.ok, payload: payload };
+        });
+    })
+    .then(function(result) {
+        if (!result.ok || !result.payload || !result.payload.success) {
+            throw new Error(result.payload && result.payload.message ? result.payload.message : 'Unable to select address.');
+        }
+
+        applyCheckoutAddressState(result.payload);
+        closeAddressModal();
+        showAddressSaveSuccess();
+    })
+    .catch(function(err) {
+        modalError.textContent = err && err.message ? err.message : 'Unable to select address. Please try again.';
+        modalError.classList.remove('hidden');
+    });
+}
+
+function openAddressModal() {
+    var isLoggedIn = openModalBtn && openModalBtn.getAttribute('data-logged-in') === 'true';
+    if (!isLoggedIn) {
+        window.location.href = '/Account/Login?returnUrl=/Customer/Checkout';
+        return;
+    }
+
+    var current = readCheckoutAddressState();
+    document.getElementById('modalRecipientName').value = current.recipientName;
+    document.getElementById('modalAddressLine1').value = current.addressLine1;
+    document.getElementById('modalAddressLine2').value = current.addressLine2;
+    document.getElementById('modalCity').value = current.city;
+    document.getElementById('modalPostalCode').value = current.postalCode;
+    document.getElementById('modalPhoneNumber').value = current.phoneNumber;
+
+    modalError.classList.add('hidden');
+    modalError.textContent = '';
+    modalEl.classList.remove('hidden');
+    document.body.classList.add('overflow-hidden');
+    loadSavedAddresses();
+}
+
+function closeAddressModal() {
+    modalEl.classList.add('hidden');
+    document.body.classList.remove('overflow-hidden');
+}
+
 function validateAndPay() {
-    var fields = document.querySelectorAll('#deliveryForm .checkout-field');
-    var allValid = true;
     var errorBanner = document.getElementById('checkoutErrorBanner');
     var errorMsg = document.getElementById('checkoutErrorMsg');
     var loadingEl = document.getElementById('checkoutLoading');
     var placeBtn = document.getElementById('placeOrderBtn');
+    var state = readCheckoutAddressState();
 
-    // Reset all errors
-    fields.forEach(function(field) {
-        var errorEl = field.parentElement.querySelector('.field-error');
-        field.classList.remove('border-red-500', 'ring-2', 'ring-red-200');
-        field.classList.add('border-gray-200');
-        if (errorEl) errorEl.classList.add('hidden');
-    });
     errorBanner.classList.add('hidden');
+    errorBanner.classList.remove('flex');
 
-    // Validate each required field
-    fields.forEach(function(field) {
-        var value = field.value.trim();
-        var errorEl = field.parentElement.querySelector('.field-error');
-
-        if (!value) {
-            allValid = false;
-            field.classList.remove('border-gray-200');
-            field.classList.add('border-red-500', 'ring-2', 'ring-red-200');
-            if (errorEl) errorEl.classList.remove('hidden');
-        }
-
-        if (field.type === 'email' && value) {
-            var emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
-            if (!emailRegex.test(value)) {
-                allValid = false;
-                field.classList.remove('border-gray-200');
-                field.classList.add('border-red-500', 'ring-2', 'ring-red-200');
-                if (errorEl) {
-                    errorEl.textContent = 'Please enter a valid email address';
-                    errorEl.classList.remove('hidden');
-                }
-            }
-        }
-    });
-
-    if (!allValid) {
-        errorMsg.textContent = 'Please fill in all required delivery fields before placing your order.';
+    if (!state.recipientName || !state.email || !state.addressLine1 || !state.city || !state.postalCode || !state.phoneNumber) {
+        errorMsg.textContent = 'Please complete your shipping address before placing the order.';
         errorBanner.classList.remove('hidden');
-        var firstError = document.querySelector('#deliveryForm .border-red-500');
-        if (firstError) {
-            firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            firstError.focus();
-        }
+        errorBanner.classList.add('flex');
         return;
     }
 
-    // All valid — save delivery info to session then redirect to Cart/Checkout for PayMongo
+    var emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+    if (!emailRegex.test(state.email)) {
+        errorMsg.textContent = 'Please provide a valid email address.';
+        errorBanner.classList.remove('hidden');
+        errorBanner.classList.add('flex');
+        return;
+    }
+
+    if (!/^\d{11}$/.test(state.phoneNumber)) {
+        errorMsg.textContent = 'Phone number must be exactly 11 digits.';
+        errorBanner.classList.remove('hidden');
+        errorBanner.classList.add('flex');
+        return;
+    }
+
     placeBtn.disabled = true;
     placeBtn.classList.add('opacity-50', 'cursor-not-allowed');
     placeBtn.textContent = 'Redirecting to PayMongo...';
     loadingEl.classList.remove('hidden');
 
-    // Save delivery info via API, then redirect to PayMongo
     fetch('/Cart/SaveDeliveryInfo', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            name: document.getElementById('checkoutName').value.trim(),
-            email: document.getElementById('checkoutEmail').value.trim(),
-            address: document.getElementById('checkoutAddress').value.trim(),
-            city: document.getElementById('checkoutCity').value.trim(),
-            postalCode: document.getElementById('checkoutPostal').value.trim(),
-            phone: document.getElementById('checkoutPhone').value.trim()
+            name: state.recipientName,
+            email: state.email,
+            address: combineAddressLine(state.addressLine1, state.addressLine2, state.city, state.postalCode),
+            city: state.city,
+            postalCode: state.postalCode,
+            phone: state.phoneNumber
         })
     }).then(function() {
         window.location.href = '/Cart/Checkout';
@@ -287,15 +538,95 @@ function validateAndPay() {
     });
 }
 
-// Clear error styling on input
-document.querySelectorAll('#deliveryForm .checkout-field').forEach(function(field) {
-    field.addEventListener('input', function() {
-        this.classList.remove('border-red-500', 'ring-2', 'ring-red-200');
-        this.classList.add('border-gray-200');
-        var errorEl = this.parentElement.querySelector('.field-error');
-        if (errorEl) errorEl.classList.add('hidden');
-        document.getElementById('checkoutErrorBanner').classList.add('hidden');
-    });
+if (openModalBtn) openModalBtn.addEventListener('click', openAddressModal);
+if (closeModalBtn) closeModalBtn.addEventListener('click', closeAddressModal);
+if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeAddressModal);
+if (modalBackdropEl) modalBackdropEl.addEventListener('click', closeAddressModal);
+document.addEventListener('keydown', function(evt) {
+    if (evt.key === 'Escape' && modalEl && !modalEl.classList.contains('hidden')) closeAddressModal();
 });
+if (savedAddressListEl) {
+    savedAddressListEl.addEventListener('click', function(evt) {
+        var btn = evt.target.closest('button[data-select-address-id]');
+        if (!btn) return;
+        var addressId = btn.getAttribute('data-select-address-id');
+        if (!addressId) return;
+
+        modalError.classList.add('hidden');
+        modalError.textContent = '';
+        selectSavedAddress(addressId);
+    });
+}
+
+if (shippingForm) {
+    shippingForm.addEventListener('submit', function(evt) {
+        evt.preventDefault();
+
+        var recipientName = document.getElementById('modalRecipientName').value.trim();
+        var addressLine1 = document.getElementById('modalAddressLine1').value.trim();
+        var addressLine2 = document.getElementById('modalAddressLine2').value.trim();
+        var city = document.getElementById('modalCity').value.trim();
+        var postalCode = document.getElementById('modalPostalCode').value.trim();
+        var phoneNumber = document.getElementById('modalPhoneNumber').value.trim();
+        var tokenInput = shippingForm.querySelector('input[name="__RequestVerificationToken"]');
+        var token = tokenInput ? tokenInput.value : '';
+
+        modalError.classList.add('hidden');
+        modalError.textContent = '';
+
+        if (!recipientName || !addressLine1 || !city || !postalCode || !phoneNumber) {
+            modalError.textContent = 'Please complete all required fields.';
+            modalError.classList.remove('hidden');
+            return;
+        }
+        if (!/^\d{11}$/.test(phoneNumber)) {
+            modalError.textContent = 'Phone number must be exactly 11 digits.';
+            modalError.classList.remove('hidden');
+            return;
+        }
+
+        saveAddressBtn.disabled = true;
+        saveAddressBtn.classList.add('opacity-60', 'cursor-not-allowed');
+
+        fetch('/Cart/UpdateSessionAddress', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': token
+            },
+            body: JSON.stringify({
+                recipientName: recipientName,
+                addressLine1: addressLine1,
+                addressLine2: addressLine2,
+                city: city,
+                postalCode: postalCode,
+                phoneNumber: phoneNumber
+            })
+        })
+        .then(function(response) {
+            return response.json().then(function(payload) {
+                return { ok: response.ok, payload: payload };
+            });
+        })
+        .then(function(result) {
+            if (!result.ok || !result.payload || !result.payload.success) {
+                throw new Error(result.payload && result.payload.message ? result.payload.message : 'Unable to update address.');
+            }
+
+            applyCheckoutAddressState(result.payload);
+            loadSavedAddresses();
+            closeAddressModal();
+            showAddressSaveSuccess();
+        })
+        .catch(function(err) {
+            modalError.textContent = err && err.message ? err.message : 'Unable to update address. Please try again.';
+            modalError.classList.remove('hidden');
+        })
+        .finally(function() {
+            saveAddressBtn.disabled = false;
+            saveAddressBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+        });
+    });
+}
 </script>
 }

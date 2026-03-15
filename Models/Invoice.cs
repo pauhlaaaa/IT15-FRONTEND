@@ -20,7 +20,12 @@ namespace BookEase.Models
         [Column(TypeName = "decimal(18,2)")]
         public decimal Amount { get; set; }
 
+        [Required]
+        [StringLength(30)]
+        public string InvoiceStatus { get; set; } = "Issued"; // Issued, Refunded, Voided, Cancelled
+
         [ForeignKey("OrderId")]
         public Order? Order { get; set; }
+        public bool IsActive { get; set; } = true;
     }
 }

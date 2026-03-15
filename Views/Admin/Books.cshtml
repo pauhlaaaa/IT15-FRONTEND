@@ -4,116 +4,114 @@
     ViewData["Title"] = "Book Management";
     var books = ViewBag.Books as List<Book> ?? new List<Book>();
     var totalBooks = books.Count;
-    var inStock = books.Count(b => b.Stock > 10);
-    var lowStock = books.Count(b => b.Stock > 0 && b.Stock <= 10);
+    var inStock = books.Count(b => b.Stock > 5);
+    var lowStock = books.Count(b => b.Stock > 0 && b.Stock <= 5);
     var outOfStock = books.Count(b => b.Stock == 0);
-    var totalSales = books.Sum(b => b.Stock);
+    var totalInventoryValue = books.Sum(b => (decimal)b.Stock * b.Price);
     var bookMsg = TempData["BookMsg"] as string;
 }
 
 <!-- Toast notification -->
 @if (!string.IsNullOrEmpty(bookMsg))
 {
-    <div id="bookToast" class="fixed top-4 right-4 z-50 flex items-center gap-3 px-5 py-3 bg-green-600 text-white rounded-lg shadow-lg text-sm font-medium animate-slide-in">
-        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+    <div id="bookToast" class="fixed z-50 flex items-center gap-3 px-5 py-3 text-sm font-medium text-white bg-green-600 rounded-lg shadow-lg top-4 right-4 animate-slide-in">
+        <svg class="flex-shrink-0 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
         @bookMsg
     </div>
 }
 
 <!-- Page Header -->
-<div class="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between">
+<div class="font-poppins">
+<div class="be-page-header flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between">
     <div>
-        <h1 class="text-2xl font-bold text-gray-900">Book Management</h1>
-        <p class="mt-1 text-[13px] text-gray-500">Manage your book catalog</p>
+        <h1 class="text-2xl font-bold text-stone-800">Book Management</h1>
+        <p class="mt-1 text-[13px] text-stone-600/70">Manage your book catalog</p>
     </div>
-    <div class="flex items-center gap-3">
-        <a href="@Url.Action("ExportBooksExcel", "Admin")"
-           class="inline-flex items-center px-4 py-2.5 text-[13px] font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition shrink-0">
-            <svg class="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-            Export Excel
-        </a>
-        <a href="@Url.Action("ExportBooksPdf", "Admin")"
-           class="inline-flex items-center px-5 py-2.5 text-[13px] font-semibold text-white rounded-lg hover:opacity-90 transition shrink-0"
-           style="background-color: #2D60FF; border-radius: 8px;">
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-            Generate Monthly Report
-        </a>
-    </div>
-</div>
-
-<!-- Action Bar -->
-<div class="flex flex-col gap-4 mb-6 sm:flex-row sm:items-center sm:justify-between">
-    <div class="flex flex-wrap items-center gap-3">
-        <button type="button" onclick="openAddBookModal()" class="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+    <button type="button" onclick="openAddBookModal()" class="be-btn-primary rounded-full inline-flex items-center px-4 py-2.5 text-[13px] font-semibold text-white transition shrink-0">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
             </svg>
             Add New Book
-        </button>
-    </div>
+    </button>
 </div>
 
 <!-- Stats Row -->
-<div class="grid grid-cols-1 gap-5 mb-8 sm:grid-cols-2 lg:grid-cols-4">
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-2">
+<div class="ad-stats-grid ad-stats-5 mb-8">
+    <div class="be-stat-card ad-stat-card">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Total Books</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
                 <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">@totalBooks</p>
-        <p class="text-xs font-medium text-gray-500">Total Books</p>
+        <p class="ad-stat-value text-gray-900">@totalBooks</p>
+        <p class="ad-stat-note text-blue-700">Catalog size</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-2">
+    <div class="be-stat-card ad-stat-card">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">In Stock</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-50">
                 <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">@inStock</p>
-        <p class="text-xs font-medium text-gray-500">In Stock</p>
+        <p class="ad-stat-value text-green-600">@inStock</p>
+        <p class="ad-stat-note text-green-700">Available</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-2">
+    <div class="be-stat-card ad-stat-card">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Out of Stock</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50">
                 <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">@outOfStock</p>
-        <p class="text-xs font-medium text-gray-500">Out of Stock</p>
+        <p class="ad-stat-value text-red-600">@outOfStock</p>
+        <p class="ad-stat-note text-red-700">Needs action</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-2">
+    <div class="be-stat-card ad-stat-card">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Low Stock</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-50">
                 <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">@lowStock</p>
-        <p class="text-xs font-medium text-gray-500">Low Stock</p>
+        <p class="ad-stat-value text-amber-600">@lowStock</p>
+        <p class="ad-stat-note text-amber-700">Low stock (<=5)</p>
+    </div>
+    <div class="be-stat-card ad-stat-card">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Inventory Value</p>
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-purple-50">
+                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            </div>
+        </div>
+        <p class="ad-stat-value text-indigo-600">₱@totalInventoryValue.ToString("N0")</p>
+        <p class="ad-stat-note text-indigo-700">Current value</p>
     </div>
 </div>
 
 <!-- Book Table -->
-<div class="overflow-hidden bg-white border border-gray-100 rounded-xl shadow-sm">
+<div class="overflow-hidden be-card border border-gray-100 shadow-sm">
     <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200" id="booksTable">
+        <table class="w-full divide-y divide-gray-100" id="booksTable">
             <thead class="bg-gray-50">
-                <tr>
-                    <th scope="col" class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">ID</th>
-                    <th scope="col" class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Title</th>
-                    <th scope="col" class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Author</th>
-                    <th scope="col" class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">ISBN</th>
-                    <th scope="col" class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Price</th>
-                    <th scope="col" class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Stock</th>
-                    <th scope="col" class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Status</th>
-                    <th scope="col" class="px-6 py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase text-right">Actions</th>
+                <tr class="text-left text-[11px] font-semibold text-stone-500 uppercase tracking-wider border-b border-stone-100">
+                    <th class="px-4 py-3 w-[60px]">ID</th>
+                    <th class="px-2 py-3 w-[48px]">Cover</th>
+                    <th class="px-3 py-3">Title</th>
+                    <th class="px-3 py-3 w-[120px]">Author</th>
+                    <th class="px-3 py-3 w-[100px]">ISBN</th>
+                    <th class="px-3 py-3 w-[85px]">Price</th>
+                    <th class="px-3 py-3 w-[70px]">Tax</th>
+                    <th class="px-3 py-3 w-[50px]">Stock</th>
+                    <th class="px-3 py-3 w-[90px]">Status</th>
+                    <th class="px-3 py-3 text-right w-[120px]">Actions</th>
                 </tr>
             </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
+            <tbody class="divide-y divide-stone-50">
                 @if (books.Count == 0)
                 {
                     <tr>
-                        <td colspan="8" class="px-6 py-12 text-center text-gray-400">
+                        <td colspan="10" class="px-6 py-12 text-center text-gray-400">
                             <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
                             <p class="text-sm">No books in the catalog yet. Click "Add New Book" to get started.</p>
                         </td>
@@ -121,22 +119,41 @@
                 }
                 @foreach (var book in books)
                 {
-                    var statusText = book.Stock == 0 ? "Out of Stock" : (book.Stock <= 10 ? "Low Stock" : "Available");
-                    var statusClass = book.Stock == 0 ? "text-red-700 bg-red-100" : (book.Stock <= 10 ? "text-amber-700 bg-amber-100" : "text-green-700 bg-green-100");
-                    var stockClass = book.Stock <= 10 ? "text-red-600 font-semibold" : "text-gray-900";
-                    <tr class="hover:bg-gray-50 book-row">
-                        <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">BK-@book.Id.ToString("D3")</td>
-                        <td class="px-6 py-4 text-sm font-medium text-gray-900">@book.Title</td>
-                        <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">@book.Author</td>
-                        <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap font-mono">@(string.IsNullOrEmpty(book.ISBN) ? "N/A" : book.ISBN)</td>
-                        <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">₱@book.Price.ToString("N2")</td>
-                        <td class="px-6 py-4 text-sm whitespace-nowrap"><span class="@stockClass">@book.Stock</span></td>
-                        <td class="px-6 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold @statusClass rounded-full">@statusText</span></td>
-                        <td class="px-6 py-4 text-right whitespace-nowrap">
-                            <div class="flex justify-end gap-1.5">
-                                <button onclick="openEditBookModal(@book.Id, '@book.Title.Replace("'", "\\'").Replace("\"", "&quot;")', '@book.Author.Replace("'", "\\'").Replace("\"", "&quot;")', '@(book.ISBN ?? "")', '@book.Description?.Replace("'", "\\'").Replace("\"", "&quot;")', @book.Price, @book.Stock, '@(book.ImageUrl ?? "")', '@(book.Category ?? "")')" class="px-2.5 py-1 text-xs font-medium text-blue-600 bg-blue-50 rounded hover:bg-blue-100 transition">Edit</button>
-                                <button onclick="openDeleteBookModal(@book.Id, '@book.Title.Replace("'", "\\'").Replace("\"", "&quot;")')" class="px-2.5 py-1 text-xs font-medium text-red-600 bg-red-50 rounded hover:bg-red-100 transition">Delete</button>
-                                <button onclick="openStockModal(@book.Id, '@book.Title.Replace("'", "\\'").Replace("\"", "&quot;")', @book.Stock)" class="px-2.5 py-1 text-xs font-medium text-amber-600 bg-amber-50 rounded hover:bg-amber-100 transition">Update Stock</button>
+                    var statusText = book.Stock == 0 ? "Out of Stock" : (book.Stock <= 5 ? "Low Stock" : "Available");
+                    var statusClass = book.Stock == 0 ? "text-red-700" : (book.Stock <= 5 ? "text-amber-700" : "text-green-700");
+                    var stockClass = book.Stock == 0 ? "text-red-600 font-bold" : (book.Stock <= 5 ? "text-amber-600 font-semibold" : "text-stone-800");
+                    var tax = book.Price * 0.12m;
+                    <tr class="hover:bg-stone-50/70 transition book-row">
+                        <td class="px-4 py-3 text-[12px] font-semibold text-stone-500">BK-@book.Id.ToString("D3")</td>
+                        <td class="px-2 py-2">
+                            @if (!string.IsNullOrEmpty(book.ImageUrl))
+                            {
+                                <img src="@book.ImageUrl" alt="@book.Title" class="object-cover w-9 h-12 border border-stone-200 rounded-lg" />
+                            }
+                            else
+                            {
+                                <div class="flex items-center justify-center w-9 h-12 bg-stone-50 border border-stone-200 rounded-lg">
+                                    <svg class="w-4 h-4 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                </div>
+                            }
+                        </td>
+                        <td class="px-3 py-3 text-[13px] font-semibold text-stone-800">
+                            <div class="max-w-[240px] truncate" title="@book.Title">@book.Title</div>
+                        </td>
+                        <td class="px-3 py-3 text-[12px] text-stone-500">
+                            <div class="max-w-[150px] truncate" title="@book.Author">@book.Author</div>
+                        </td>
+                        <td class="px-3 py-3 font-mono text-[11px] text-stone-400 truncate">@(string.IsNullOrEmpty(book.ISBN) ? "N/A" : book.ISBN)</td>
+                        <td class="px-3 py-3 text-[13px] font-bold text-stone-800">₱@book.Price.ToString("N2")</td>
+                        <td class="px-3 py-3 text-[12px] text-stone-400">₱@tax.ToString("N2")</td>
+                        <td class="px-3 py-3 text-[13px]"><span class="@stockClass">@book.Stock</span></td>
+                        <td class="px-3 py-3 text-[12px] font-semibold @statusClass">@statusText</td>
+                        <td class="px-3 py-3 text-right">
+                            <div class="flex flex-wrap justify-end gap-1.5">
+                                <button onclick="openEditBookModal(@book.Id, '@book.Title.Replace("'", "\\'").Replace("\"", "&quot;")', '@book.Author.Replace("'", "\\'").Replace("\"", "&quot;")', '@(book.ISBN ?? "")', '@book.Description?.Replace("'", "\\'").Replace("\"", "&quot;")', @book.Price, @book.Stock, '@(book.ImageUrl ?? "")', '@(book.Category ?? "")')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-amber-600 border border-amber-200 rounded-full hover:bg-amber-50 transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                    Edit
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -149,14 +166,15 @@
 <!-- Pagination -->
 <div class="flex items-center justify-between mt-6" id="booksPagination">
     <p class="text-sm text-gray-500" id="booksPageInfo"></p>
-    <div class="flex items-center gap-1" id="booksPageBtns"></div>
+    <div class="be-pagination-shell" id="booksPageBtns"></div>
 </div>
+</div><!-- end font-poppins -->
 
 @section Scripts {
 <!-- Add Book Modal -->
 <div id="addBookModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
     <div class="fixed inset-0 bg-black/50" onclick="closeAddBookModal()"></div>
-    <div class="relative z-10 flex min-h-screen items-center justify-center p-4">
+    <div class="relative z-10 flex items-center justify-center min-h-screen p-4">
         <div class="relative w-full max-w-lg p-6 mx-4 overflow-y-auto bg-white shadow-2xl rounded-xl max-h-[90vh]">
             <div class="flex items-center justify-between mb-5">
                 <h3 class="text-lg font-bold text-gray-900">Add New Book</h3>
@@ -164,36 +182,49 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
-            <form method="post" asp-controller="Admin" asp-action="AddBook" class="space-y-4">
+            <form method="post" asp-controller="Admin" asp-action="AddBook" class="space-y-4" id="addBookForm">
+                <div>
+                    <label class="block mb-1.5 text-sm font-medium text-gray-700">ISBN</label>
+                    <div class="flex gap-2">
+                        <input type="text" name="isbn" id="addIsbnInput" maxlength="20" class="flex-1 px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none font-mono" placeholder="978-0-00-000000-0" />
+                        <button type="button" id="addFetchBtn" onclick="fetchBookByIsbn('add')" class="be-btn-primary rounded-full inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white transition whitespace-nowrap">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            Fetch Details
+                        </button>
+                    </div>
+                    <p id="addFetchStatus" class="hidden mt-1.5 text-xs"></p>
+                </div>
                 <div>
                     <label class="block mb-1.5 text-sm font-medium text-gray-700">Title *</label>
-                    <input type="text" name="title" required class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Enter book title" />
+                    <input type="text" name="title" id="addTitleInput" required class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" placeholder="Enter book title" />
                 </div>
                 <div>
                     <label class="block mb-1.5 text-sm font-medium text-gray-700">Author *</label>
-                    <input type="text" name="author" required class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Author name" />
-                </div>
-                <div>
-                    <label class="block mb-1.5 text-sm font-medium text-gray-700">ISBN</label>
-                    <input type="text" name="isbn" maxlength="20" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none font-mono" placeholder="978-0-00-000000-0" />
+                    <input type="text" name="author" id="addAuthorInput" required class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" placeholder="Author name" />
                 </div>
                 <div>
                     <label class="block mb-1.5 text-sm font-medium text-gray-700">Description</label>
-                    <textarea name="description" rows="3" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Book description"></textarea>
+                    <textarea name="description" id="addDescInput" rows="3" maxlength="500" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" placeholder="Book description"></textarea>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block mb-1.5 text-sm font-medium text-gray-700">Price (₱) *</label>
-                        <input type="number" name="price" required min="0" step="0.01" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="0.00" />
+                        <input type="number" name="price" id="addPriceInput" required min="0" step="0.01" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" placeholder="0.00" oninput="updateTaxDisplay('add')" />
                     </div>
                     <div>
                         <label class="block mb-1.5 text-sm font-medium text-gray-700">Stock *</label>
-                        <input type="number" name="stock" required min="0" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="0" />
+                        <input type="number" name="stock" required min="0" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" placeholder="0" />
                     </div>
+                </div>
+                <!-- Tax Breakdown -->
+                <div id="addTaxBreakdown" class="hidden p-3 text-sm border border-gray-200 rounded-lg bg-gray-50">
+                    <div class="flex justify-between text-gray-600"><span>Subtotal</span><span id="addTaxSubtotal">₱0.00</span></div>
+                    <div class="flex justify-between mt-1 text-gray-600"><span>VAT (12%)</span><span id="addTaxAmount">₱0.00</span></div>
+                    <div class="flex justify-between pt-1 mt-1 font-semibold text-gray-900 border-t border-gray-300"><span>Total incl. Tax</span><span id="addTaxTotal">₱0.00</span></div>
                 </div>
                 <div>
                     <label class="block mb-1.5 text-sm font-medium text-gray-700">Category</label>
-                    <select name="category" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    <select name="category" id="addCategorySelect" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none">
                         <option value="General">General</option>
                         <option value="Fiction">Fiction</option>
                         <option value="Non-Fiction">Non-Fiction</option>
@@ -206,7 +237,7 @@
                 <div>
                     <label class="block mb-1.5 text-sm font-medium text-gray-700">Book Image</label>
                     <input type="hidden" name="imageUrl" id="addBookImageUrlHidden" />
-                    <div id="addBookDropZone" class="flex flex-col items-center justify-center w-full p-5 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition">
+                    <div id="addBookDropZone" class="flex flex-col items-center justify-center w-full p-5 transition border-2 border-gray-300 border-dashed rounded-lg cursor-pointer hover:border-blue-400 hover:bg-blue-50">
                         <div id="addBookPreviewWrap" class="hidden mb-3">
                             <img id="addBookPreviewImg" src="" alt="Preview" class="object-cover w-16 h-16 border border-gray-200 rounded-lg" />
                         </div>
@@ -216,16 +247,10 @@
                         <input type="file" id="addBookFileInput" accept="image/*" class="hidden" />
                         <p id="addBookUploadStatus" class="hidden mt-2 text-xs text-blue-600"></p>
                     </div>
-                    <div class="flex items-center my-2">
-                        <div class="flex-1 border-t border-gray-200"></div>
-                        <span class="px-3 text-xs text-gray-400">or paste URL</span>
-                        <div class="flex-1 border-t border-gray-200"></div>
-                    </div>
-                    <input type="url" id="addBookImageUrlText" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="https://example.com/image.jpg" oninput="document.getElementById('addBookImageUrlHidden').value = this.value" />
                 </div>
                 <div class="flex justify-end gap-3 pt-4">
-                    <button type="button" onclick="closeAddBookModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</button>
-                    <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Save Book</button>
+                    <button type="button" onclick="closeAddBookModal()" class="px-4 py-2 text-sm font-medium text-gray-700 transition bg-gray-100 rounded-lg hover:bg-gray-200">Cancel</button>
+                    <button type="submit" class="be-btn-primary rounded-full px-4 py-2 text-sm font-semibold text-white transition">Save Book</button>
                 </div>
             </form>
         </div>
@@ -235,7 +260,7 @@
 <!-- Edit Book Modal -->
 <div id="editBookModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
     <div class="fixed inset-0 bg-black/50" onclick="closeEditBookModal()"></div>
-    <div class="relative z-10 flex min-h-screen items-center justify-center p-4">
+    <div class="relative z-10 flex items-center justify-center min-h-screen p-4">
         <div class="relative w-full max-w-lg p-6 mx-4 overflow-y-auto bg-white shadow-2xl rounded-xl max-h-[90vh]">
             <div class="flex items-center justify-between mb-5">
                 <h3 class="text-lg font-bold text-gray-900">Edit Book</h3>
@@ -243,37 +268,56 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
-            <form method="post" asp-controller="Admin" asp-action="EditBook" class="space-y-4">
+            <form method="post" asp-controller="Admin" asp-action="EditBook" class="space-y-4" id="editBookForm">
                 <input type="hidden" name="bookId" id="editBookId" />
                 <div>
+                    <label class="block mb-1.5 text-sm font-medium text-gray-700">ISBN</label>
+                    <div class="flex gap-2">
+                        <input type="text" name="isbn" id="editBookISBN" class="flex-1 px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none font-mono" />
+                        <button type="button" id="editFetchBtn" onclick="fetchBookByIsbn('edit')" class="be-btn-primary rounded-full inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white transition whitespace-nowrap">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            Fetch Details
+                        </button>
+                    </div>
+                    <p id="editFetchStatus" class="hidden mt-1.5 text-xs"></p>
+                </div>
+                <div>
                     <label class="block mb-1.5 text-sm font-medium text-gray-700">Title *</label>
-                    <input type="text" name="title" id="editBookTitle" required class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                    <input type="text" name="title" id="editBookTitle" required class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
                 </div>
                 <div>
                     <label class="block mb-1.5 text-sm font-medium text-gray-700">Author *</label>
-                    <input type="text" name="author" id="editBookAuthor" required class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-                </div>
-                <div>
-                    <label class="block mb-1.5 text-sm font-medium text-gray-700">ISBN</label>
-                    <input type="text" name="isbn" id="editBookISBN" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none font-mono" />
+                    <input type="text" name="author" id="editBookAuthor" required class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
                 </div>
                 <div>
                     <label class="block mb-1.5 text-sm font-medium text-gray-700">Description</label>
-                    <textarea name="description" id="editBookDescription" rows="3" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
+                    <textarea name="description" id="editBookDescription" rows="3" maxlength="500" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none"></textarea>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block mb-1.5 text-sm font-medium text-gray-700">Price (₱) *</label>
-                        <input type="number" name="price" id="editBookPrice" required min="0" step="0.01" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                        <input type="number" name="price" id="editBookPrice" required min="0" step="0.01" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" oninput="updateTaxDisplay('edit')" />
                     </div>
                     <div>
-                        <label class="block mb-1.5 text-sm font-medium text-gray-700">Stock *</label>
-                        <input type="number" name="stock" id="editBookStock" required min="0" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                        <label class="block mb-1.5 text-sm font-medium text-gray-700">Current Stock</label>
+                        <input type="text" id="editBookCurrentStockDisplay" readonly class="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-lg text-gray-700 font-semibold cursor-not-allowed" />
                     </div>
                 </div>
                 <div>
+                    <label class="block mb-1.5 text-sm font-medium text-gray-700">New Stock Quantity</label>
+                    <input type="number" id="editBookNewStock" min="0" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" placeholder="Enter new quantity" />
+                    <p class="mt-1 text-xs text-gray-500">Leave empty to keep current stock quantity.</p>
+                </div>
+                <input type="hidden" name="stock" id="editBookStock" />
+                <!-- Tax Breakdown -->
+                <div id="editTaxBreakdown" class="hidden p-3 text-sm border border-gray-200 rounded-lg bg-gray-50">
+                    <div class="flex justify-between text-gray-600"><span>Subtotal</span><span id="editTaxSubtotal">₱0.00</span></div>
+                    <div class="flex justify-between mt-1 text-gray-600"><span>VAT (12%)</span><span id="editTaxAmount">₱0.00</span></div>
+                    <div class="flex justify-between pt-1 mt-1 font-semibold text-gray-900 border-t border-gray-300"><span>Total incl. Tax</span><span id="editTaxTotal">₱0.00</span></div>
+                </div>
+                <div>
                     <label class="block mb-1.5 text-sm font-medium text-gray-700">Category</label>
-                    <select name="category" id="editBookCategory" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    <select name="category" id="editBookCategory" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none">
                         <option value="General">General</option>
                         <option value="Fiction">Fiction</option>
                         <option value="Non-Fiction">Non-Fiction</option>
@@ -284,62 +328,22 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block mb-1.5 text-sm font-medium text-gray-700">Image URL</label>
-                    <input type="url" name="imageUrl" id="editBookImageUrl" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                    <label class="block mb-1.5 text-sm font-medium text-gray-700">Book Image</label>
+                    <input type="hidden" name="imageUrl" id="editBookImageUrl" />
+                    <div id="editBookDropZone" class="flex flex-col items-center justify-center w-full p-5 transition border-2 border-gray-300 border-dashed rounded-lg cursor-pointer hover:border-blue-400 hover:bg-blue-50">
+                        <div id="editBookPreviewWrap" class="hidden mb-3">
+                            <img id="editBookPreviewImg" src="" alt="Preview" class="object-cover w-16 h-16 border border-gray-200 rounded-lg" />
+                        </div>
+                        <svg id="editBookUploadIcon" class="w-8 h-8 mb-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                        <p class="text-sm text-gray-500"><span class="font-semibold text-blue-600">Click to upload</span> or drag and drop</p>
+                        <p class="mt-1 text-xs text-gray-400">PNG, JPG, GIF up to 5MB</p>
+                        <input type="file" id="editBookFileInput" accept="image/*" class="hidden" />
+                        <p id="editBookUploadStatus" class="hidden mt-2 text-xs text-blue-600"></p>
+                    </div>
                 </div>
                 <div class="flex justify-end gap-3 pt-4">
-                    <button type="button" onclick="closeEditBookModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</button>
-                    <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Save Changes</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- Delete Book Modal -->
-<div id="deleteBookModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
-    <div class="fixed inset-0 bg-black/50" onclick="closeDeleteBookModal()"></div>
-    <div class="relative z-10 flex min-h-screen items-center justify-center p-4">
-        <div class="relative w-full max-w-sm p-6 mx-4 bg-white shadow-2xl rounded-xl">
-            <div class="text-center">
-                <div class="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-red-100 rounded-full">
-                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                </div>
-                <h3 class="text-lg font-bold text-gray-900 mb-2">Delete Book</h3>
-                <p id="deleteBookMsg" class="text-sm text-gray-500 mb-6"></p>
-                <form method="post" asp-controller="Admin" asp-action="DeleteBook">
-                    <input type="hidden" name="bookId" id="deleteBookId" />
-                    <div class="flex justify-center gap-3">
-                        <button type="button" onclick="closeDeleteBookModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</button>
-                        <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-lg hover:bg-red-700 transition">Delete</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Update Stock Modal -->
-<div id="stockModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
-    <div class="fixed inset-0 bg-black/50" onclick="closeStockModal()"></div>
-    <div class="relative z-10 flex min-h-screen items-center justify-center p-4">
-        <div class="relative w-full max-w-sm p-6 mx-4 bg-white shadow-2xl rounded-xl">
-            <div class="flex items-center justify-between mb-5">
-                <h3 class="text-lg font-bold text-gray-900">Update Stock</h3>
-                <button type="button" onclick="closeStockModal()" class="p-1 text-gray-400 transition hover:text-gray-600">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
-            <p id="stockBookTitle" class="text-sm text-gray-500 mb-4"></p>
-            <form method="post" asp-controller="Admin" asp-action="UpdateBookStock" class="space-y-4">
-                <input type="hidden" name="bookId" id="stockBookId" />
-                <div>
-                    <label class="block mb-1.5 text-sm font-medium text-gray-700">New Stock Quantity</label>
-                    <input type="number" name="stock" id="stockInput" required min="0" class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-                </div>
-                <div class="flex justify-end gap-3 pt-2">
-                    <button type="button" onclick="closeStockModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</button>
-                    <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-amber-600 rounded-lg hover:bg-amber-700 transition">Update Stock</button>
+                    <button type="button" onclick="closeEditBookModal()" class="px-4 py-2 text-sm font-medium text-gray-700 transition bg-gray-100 rounded-lg hover:bg-gray-200">Cancel</button>
+                    <button type="submit" class="be-btn-primary rounded-full px-4 py-2 text-sm font-semibold text-white transition">Save Changes</button>
                 </div>
             </form>
         </div>
@@ -361,33 +365,127 @@
         document.getElementById('editBookISBN').value = isbn;
         document.getElementById('editBookDescription').value = desc;
         document.getElementById('editBookPrice').value = price;
+        document.getElementById('editBookCurrentStockDisplay').value = stock;
+        document.getElementById('editBookNewStock').value = '';
         document.getElementById('editBookStock').value = stock;
         document.getElementById('editBookImageUrl').value = imageUrl;
+        if (window._initEditBookUpload) window._initEditBookUpload(imageUrl);
         var catSelect = document.getElementById('editBookCategory');
         for (var i = 0; i < catSelect.options.length; i++) {
             if (catSelect.options[i].value === category) { catSelect.selectedIndex = i; break; }
         }
+        document.getElementById('editFetchStatus').classList.add('hidden');
+        updateTaxDisplay('edit');
         document.getElementById('editBookModal').classList.remove('hidden');
         document.body.style.overflow = 'hidden';
     }
     function closeEditBookModal() { document.getElementById('editBookModal').classList.add('hidden'); document.body.style.overflow = ''; }
 
-    function openDeleteBookModal(id, title) {
-        document.getElementById('deleteBookId').value = id;
-        document.getElementById('deleteBookMsg').textContent = 'Are you sure you want to delete "' + title + '"? This action cannot be undone.';
-        document.getElementById('deleteBookModal').classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
-    }
-    function closeDeleteBookModal() { document.getElementById('deleteBookModal').classList.add('hidden'); document.body.style.overflow = ''; }
+    document.getElementById('editBookForm').addEventListener('submit', function() {
+        var currentStock = parseInt(document.getElementById('editBookCurrentStockDisplay').value || '0', 10);
+        var newStockValue = document.getElementById('editBookNewStock').value;
+        var finalStock = (newStockValue === '' || newStockValue === null) ? currentStock : parseInt(newStockValue, 10);
+        if (isNaN(finalStock) || finalStock < 0) {
+            finalStock = currentStock;
+        }
+        document.getElementById('editBookStock').value = finalStock;
+    });
 
-    function openStockModal(id, title, currentStock) {
-        document.getElementById('stockBookId').value = id;
-        document.getElementById('stockBookTitle').textContent = 'Update stock for "' + title + '"';
-        document.getElementById('stockInput').value = currentStock;
-        document.getElementById('stockModal').classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
+    // Fetch book details from Google Books by ISBN
+    function fetchBookByIsbn(mode) {
+        var isbnEl = mode === 'add' ? document.getElementById('addIsbnInput') : document.getElementById('editBookISBN');
+        var statusEl = mode === 'add' ? document.getElementById('addFetchStatus') : document.getElementById('editFetchStatus');
+        var fetchBtn = mode === 'add' ? document.getElementById('addFetchBtn') : document.getElementById('editFetchBtn');
+        var isbn = isbnEl.value.trim();
+
+        if (!isbn) {
+            statusEl.textContent = 'Please enter an ISBN first.';
+            statusEl.className = 'mt-1.5 text-xs text-red-500';
+            statusEl.classList.remove('hidden');
+            return;
+        }
+
+        fetchBtn.disabled = true;
+        fetchBtn.innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Fetching...';
+        statusEl.textContent = 'Searching Google Books...';
+        statusEl.className = 'mt-1.5 text-xs text-blue-600';
+        statusEl.classList.remove('hidden');
+
+        fetch('/Admin/FetchByIsbn?isbn=' + encodeURIComponent(isbn))
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                fetchBtn.disabled = false;
+                fetchBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> Fetch Details';
+
+                if (data.success) {
+                    if (mode === 'add') {
+                        document.getElementById('addTitleInput').value = data.title;
+                        document.getElementById('addAuthorInput').value = data.authors;
+                        document.getElementById('addDescInput').value = (data.description || '').slice(0, 500);
+                        document.getElementById('addPriceInput').value = data.suggestedPrice;
+                        document.getElementById('addBookImageUrlHidden').value = data.thumbnail;
+                        var addImageUrlText = document.getElementById('addBookImageUrlText');
+                        if (addImageUrlText) addImageUrlText.value = data.thumbnail;
+                        if (data.thumbnail) {
+                            document.getElementById('addBookPreviewImg').src = data.thumbnail;
+                            document.getElementById('addBookPreviewWrap').classList.remove('hidden');
+                            document.getElementById('addBookUploadIcon').classList.add('hidden');
+                        }
+                        var catSel = document.getElementById('addCategorySelect');
+                        for (var i = 0; i < catSel.options.length; i++) {
+                            if (catSel.options[i].value === data.category) { catSel.selectedIndex = i; break; }
+                        }
+                        updateTaxDisplay('add');
+                    } else {
+                        document.getElementById('editBookTitle').value = data.title;
+                        document.getElementById('editBookAuthor').value = data.authors;
+                        document.getElementById('editBookDescription').value = (data.description || '').slice(0, 500);
+                        document.getElementById('editBookPrice').value = data.suggestedPrice;
+                        document.getElementById('editBookImageUrl').value = data.thumbnail;
+                        if (data.thumbnail) {
+                            document.getElementById('editBookPreviewImg').src = data.thumbnail;
+                            document.getElementById('editBookPreviewWrap').classList.remove('hidden');
+                            document.getElementById('editBookUploadIcon').classList.add('hidden');
+                        }
+                        var catSel2 = document.getElementById('editBookCategory');
+                        for (var j = 0; j < catSel2.options.length; j++) {
+                            if (catSel2.options[j].value === data.category) { catSel2.selectedIndex = j; break; }
+                        }
+                        updateTaxDisplay('edit');
+                    }
+                    statusEl.textContent = 'Book details fetched successfully!';
+                    statusEl.className = 'mt-1.5 text-xs text-green-600 font-medium';
+                } else {
+                    statusEl.textContent = data.message || 'No book found.';
+                    statusEl.className = 'mt-1.5 text-xs text-red-500';
+                }
+            })
+            .catch(function() {
+                fetchBtn.disabled = false;
+                fetchBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> Fetch Details';
+                statusEl.textContent = 'Network error. Please try again.';
+                statusEl.className = 'mt-1.5 text-xs text-red-500';
+            });
     }
-    function closeStockModal() { document.getElementById('stockModal').classList.add('hidden'); document.body.style.overflow = ''; }
+
+    // Tax breakdown display
+    function updateTaxDisplay(mode) {
+        var priceEl = mode === 'add' ? document.getElementById('addPriceInput') : document.getElementById('editBookPrice');
+        var breakdownEl = mode === 'add' ? document.getElementById('addTaxBreakdown') : document.getElementById('editTaxBreakdown');
+        var subtotalEl = mode === 'add' ? document.getElementById('addTaxSubtotal') : document.getElementById('editTaxSubtotal');
+        var taxEl = mode === 'add' ? document.getElementById('addTaxAmount') : document.getElementById('editTaxAmount');
+        var totalEl = mode === 'add' ? document.getElementById('addTaxTotal') : document.getElementById('editTaxTotal');
+        var price = parseFloat(priceEl.value) || 0;
+        if (price > 0) {
+            var tax = price * 0.12;
+            subtotalEl.textContent = '₱' + price.toFixed(2);
+            taxEl.textContent = '₱' + tax.toFixed(2);
+            totalEl.textContent = '₱' + (price + tax).toFixed(2);
+            breakdownEl.classList.remove('hidden');
+        } else {
+            breakdownEl.classList.add('hidden');
+        }
+    }
 
     // Auto-hide toast
     var toast = document.getElementById('bookToast');
@@ -395,7 +493,7 @@
 
     // Pagination
     (function() {
-        var perPage = 10;
+        var perPage = 5;
         var rows = document.querySelectorAll('#booksTable tbody .book-row');
         var total = rows.length;
         var totalPages = Math.ceil(total / perPage) || 1;
@@ -405,12 +503,7 @@
             var start = total === 0 ? 0 : (current - 1) * perPage + 1;
             var end = Math.min(current * perPage, total);
             document.getElementById('booksPageInfo').textContent = 'Showing ' + start + ' to ' + end + ' of ' + total + ' books';
-            var btns = '<button onclick="booksGoPage(' + (current - 1) + ')" ' + (current === 1 ? 'disabled' : '') + ' class="px-3 py-1.5 text-sm font-medium ' + (current === 1 ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">Previous</button>';
-            for (var p = 1; p <= totalPages; p++) {
-                btns += '<button onclick="booksGoPage(' + p + ')" class="px-3 py-1.5 text-sm font-medium ' + (p === current ? 'text-white bg-blue-600' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">' + p + '</button>';
-            }
-            btns += '<button onclick="booksGoPage(' + (current + 1) + ')" ' + (current === totalPages ? 'disabled' : '') + ' class="px-3 py-1.5 text-sm font-medium ' + (current === totalPages ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">Next</button>';
-            document.getElementById('booksPageBtns').innerHTML = btns;
+            document.getElementById('booksPageBtns').innerHTML = window.beBuildCompactPagination(current, totalPages, 'booksGoPage');
         }
         window.booksGoPage = function(p) { if (p >= 1 && p <= totalPages) { current = p; render(); } };
         render();
@@ -458,6 +551,62 @@
                 })
                 .catch(function() { statusEl.textContent = 'Upload failed.'; statusEl.classList.remove('text-blue-600'); statusEl.classList.add('text-red-600'); });
         }
+    })();
+
+    (function() {
+        var dropZone = document.getElementById('editBookDropZone');
+        var fileInput = document.getElementById('editBookFileInput');
+        var hiddenUrl = document.getElementById('editBookImageUrl');
+        var preview = document.getElementById('editBookPreviewImg');
+        var previewWrap = document.getElementById('editBookPreviewWrap');
+        var uploadIcon = document.getElementById('editBookUploadIcon');
+        var statusEl = document.getElementById('editBookUploadStatus');
+
+        dropZone.addEventListener('click', function() { fileInput.click(); });
+        dropZone.addEventListener('dragover', function(e) { e.preventDefault(); dropZone.classList.add('border-blue-400', 'bg-blue-50'); });
+        dropZone.addEventListener('dragleave', function(e) { e.preventDefault(); dropZone.classList.remove('border-blue-400', 'bg-blue-50'); });
+        dropZone.addEventListener('drop', function(e) { e.preventDefault(); dropZone.classList.remove('border-blue-400', 'bg-blue-50'); if (e.dataTransfer.files.length > 0) uploadEditFile(e.dataTransfer.files[0]); });
+        fileInput.addEventListener('change', function() { if (fileInput.files.length > 0) uploadEditFile(fileInput.files[0]); });
+
+        function uploadEditFile(file) {
+            if (!file.type.startsWith('image/')) { alert('Please select an image file.'); return; }
+            if (file.size > 5 * 1024 * 1024) { alert('File must be under 5MB.'); return; }
+            statusEl.textContent = 'Uploading...';
+            statusEl.classList.remove('hidden');
+            var fd = new FormData();
+            fd.append('file', file);
+            fetch('/Admin/UploadBookImage', { method: 'POST', body: fd })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.success) {
+                        hiddenUrl.value = data.url;
+                        preview.src = data.url;
+                        previewWrap.classList.remove('hidden');
+                        uploadIcon.classList.add('hidden');
+                        statusEl.textContent = 'Uploaded!';
+                        statusEl.classList.remove('text-blue-600');
+                        statusEl.classList.add('text-green-600');
+                    } else {
+                        statusEl.textContent = data.message || 'Upload failed.';
+                        statusEl.classList.remove('text-blue-600');
+                        statusEl.classList.add('text-red-600');
+                    }
+                })
+                .catch(function() { statusEl.textContent = 'Upload failed.'; statusEl.classList.remove('text-blue-600'); statusEl.classList.add('text-red-600'); });
+        }
+
+        window._initEditBookUpload = function(currentUrl) {
+            hiddenUrl.value = currentUrl || '';
+            if (currentUrl) {
+                preview.src = currentUrl;
+                previewWrap.classList.remove('hidden');
+                uploadIcon.classList.add('hidden');
+            } else {
+                previewWrap.classList.add('hidden');
+                uploadIcon.classList.remove('hidden');
+            }
+            statusEl.classList.add('hidden');
+        };
     })();
 </script>
 }

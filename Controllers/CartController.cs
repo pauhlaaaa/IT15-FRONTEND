@@ -3,6 +3,7 @@ using BookEase.Models;
 using BookEase.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 
 namespace BookEase.Controllers
 {
@@ -15,6 +16,21 @@ namespace BookEase.Controllers
         public string? PostalCode { get; set; }
         public string? Phone { get; set; }
     }
+
+public class SessionAddressRequest
+{
+    public string? RecipientName { get; set; }
+    public string? AddressLine1 { get; set; }
+    public string? AddressLine2 { get; set; }
+    public string? City { get; set; }
+    public string? PostalCode { get; set; }
+    public string? PhoneNumber { get; set; }
+}
+
+public class SelectSavedAddressRequest
+{
+    public string? AddressId { get; set; }
+}
 
     public class CartController : Controller
     {
@@ -45,7 +61,57 @@ namespace BookEase.Controllers
                     .OrderBy(c => c.AddedAt)
                     .ToList();
             }
-            return new List<CartItem>();
+
+            return GetGuestCartAsCartItems();
+        }
+
+        private List<GuestCartItem> GetGuestCart()
+        {
+            var guestCartJson = HttpContext.Session.GetString("GuestCart");
+            if (string.IsNullOrWhiteSpace(guestCartJson))
+                return new List<GuestCartItem>();
+
+            try
+            {
+                return JsonSerializer.Deserialize<List<GuestCartItem>>(guestCartJson) ?? new List<GuestCartItem>();
+            }
+            catch
+            {
+                return new List<GuestCartItem>();
+            }
+        }
+
+        private void SaveGuestCart(List<GuestCartItem> guestCart)
+        {
+            HttpContext.Session.SetString("GuestCart", JsonSerializer.Serialize(guestCart));
+        }
+
+        private static string BuildFullAddress(string? addressLine1, string? addressLine2, string? city, string? postalCode)
+        {
+            return string.Join(", ", new[]
+            {
+                addressLine1 ?? string.Empty,
+                addressLine2 ?? string.Empty,
+                string.Join(" ", new[] { city ?? string.Empty, postalCode ?? string.Empty }.Where(v => !string.IsNullOrWhiteSpace(v)))
+            }.Where(v => !string.IsNullOrWhiteSpace(v)));
+        }
+
+        private List<CartItem> GetGuestCartAsCartItems()
+        {
+            var guestCart = GetGuestCart();
+            return guestCart
+                .Select((item, index) => new CartItem
+                {
+                    // Use negative IDs so existing update/remove form posts still work for guests.
+                    Id = -(index + 1),
+                    BookId = item.BookId,
+                    Title = item.Title,
+                    Price = item.Price,
+                    ImageUrl = item.ImageUrl,
+                    Quantity = item.Quantity,
+                    AddedAt = DateTime.UtcNow
+                })
+                .ToList();
         }
 
         [HttpGet]
@@ -58,27 +124,51 @@ namespace BookEase.Controllers
         }
 
         [AcceptVerbs("GET", "POST")]
-        public async Task<IActionResult> AddToCart(string bookTitle, decimal price, string imageUrl)
+        public async Task<IActionResult> AddToCart(int? bookId, string bookTitle, decimal price, string imageUrl)
         {
             var userId = GetLoggedInUserId();
             if (!userId.HasValue)
             {
-                TempData["Error"] = "Please log in to add items to your cart.";
-                return RedirectToAction("Login", "Account", new { returnUrl = Request.Headers["Referer"].ToString() });
+                var guestCart = GetGuestCart();
+                var existingGuestItem = guestCart.FirstOrDefault(c =>
+                    (bookId.HasValue && c.BookId.HasValue && c.BookId.Value == bookId.Value) ||
+                    (!bookId.HasValue && string.Equals(c.Title, bookTitle ?? string.Empty, StringComparison.OrdinalIgnoreCase)));
+
+                if (existingGuestItem != null)
+                {
+                    existingGuestItem.Quantity = Math.Min(99, existingGuestItem.Quantity + 1);
+                }
+                else
+                {
+                    guestCart.Add(new GuestCartItem
+                    {
+                        BookId = bookId,
+                        Title = bookTitle ?? string.Empty,
+                        Price = price,
+                        ImageUrl = imageUrl ?? string.Empty,
+                        Quantity = 1
+                    });
+                }
+
+                SaveGuestCart(guestCart);
+                return RedirectToAction("Index");
             }
 
             var existingItem = await _context.CartItems
-                .FirstOrDefaultAsync(c => c.UserId == userId.Value && c.Title == bookTitle);
+                .FirstOrDefaultAsync(c => c.UserId == userId.Value &&
+                    ((bookId.HasValue && c.BookId.HasValue && c.BookId.Value == bookId.Value) ||
+                     (!bookId.HasValue && c.Title == bookTitle)));
 
             if (existingItem != null)
             {
-                existingItem.Quantity++;
+                existingItem.Quantity = Math.Min(99, existingItem.Quantity + 1);
             }
             else
             {
                 _context.CartItems.Add(new CartItem
                 {
                     UserId = userId.Value,
+                    BookId = bookId,
                     Title = bookTitle ?? "",
                     Price = price,
                     ImageUrl = imageUrl ?? "",
@@ -107,6 +197,190 @@ namespace BookEase.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> GetSavedAddresses()
+        {
+            var userId = GetLoggedInUserId();
+            if (!userId.HasValue)
+                return Unauthorized(new { success = false, message = "Please log in first." });
+
+            var user = await _context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Id == userId.Value);
+            var userEmail = user?.Email ?? (User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? string.Empty);
+
+            var mapped = await _context.CustomerAddresses
+                .AsNoTracking()
+                .Where(a => a.UserId == userId.Value && a.IsActive)
+                .OrderByDescending(a => a.IsDefault)
+                .ThenByDescending(a => a.UpdatedAt)
+                .Select(a => new
+                {
+                    id = a.Id.ToString(),
+                    label = a.Label,
+                    recipientName = a.RecipientName,
+                    email = userEmail,
+                    addressLine1 = a.AddressLine1,
+                    addressLine2 = a.AddressLine2,
+                    city = a.City,
+                    postalCode = a.PostalCode,
+                    phoneNumber = a.PhoneNumber,
+                    fullAddress = BuildFullAddress(a.AddressLine1, a.AddressLine2, a.City, a.PostalCode),
+                    isDefault = a.IsDefault
+                })
+                .ToListAsync();
+
+            return Json(new { success = true, addresses = mapped });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateSessionAddress([FromBody] SessionAddressRequest request)
+        {
+            var userId = GetLoggedInUserId();
+            if (!userId.HasValue)
+                return Unauthorized(new { success = false, message = "Please log in to update shipping address." });
+
+            var recipientName = (request?.RecipientName ?? string.Empty).Trim();
+            var addressLine1 = (request?.AddressLine1 ?? string.Empty).Trim();
+            var addressLine2 = (request?.AddressLine2 ?? string.Empty).Trim();
+            var city = (request?.City ?? string.Empty).Trim();
+            var postalCode = (request?.PostalCode ?? string.Empty).Trim();
+            var phoneNumber = (request?.PhoneNumber ?? string.Empty).Trim();
+
+            if (string.IsNullOrWhiteSpace(recipientName) ||
+                string.IsNullOrWhiteSpace(addressLine1) ||
+                string.IsNullOrWhiteSpace(city) ||
+                string.IsNullOrWhiteSpace(postalCode) ||
+                string.IsNullOrWhiteSpace(phoneNumber))
+            {
+                return BadRequest(new { success = false, message = "Please complete all required address fields." });
+            }
+
+            if (!phoneNumber.All(char.IsDigit) || phoneNumber.Length != 11)
+            {
+                return BadRequest(new { success = false, message = "Phone number must be exactly 11 digits." });
+            }
+
+            var user = await _context.Users.FindAsync(userId.Value);
+            var userEmail = user?.Email ?? (User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? string.Empty);
+
+            var fullAddress = BuildFullAddress(addressLine1, addressLine2, city, postalCode);
+
+            HttpContext.Session.SetString("DeliveryName", recipientName);
+            HttpContext.Session.SetString("DeliveryEmail", userEmail);
+            HttpContext.Session.SetString("DeliveryAddress", fullAddress);
+            HttpContext.Session.SetString("DeliveryAddressLine1", addressLine1);
+            HttpContext.Session.SetString("DeliveryAddressLine2", addressLine2);
+            HttpContext.Session.SetString("DeliveryCity", city);
+            HttpContext.Session.SetString("DeliveryPostalCode", postalCode);
+            HttpContext.Session.SetString("DeliveryPhone", phoneNumber);
+
+            var existingAddresses = await _context.CustomerAddresses
+                .Where(a => a.UserId == userId.Value && a.IsActive)
+                .ToListAsync();
+            foreach (var address in existingAddresses)
+            {
+                address.IsDefault = false;
+                address.UpdatedAt = DateTime.UtcNow;
+            }
+
+            var newAddress = new CustomerAddress
+            {
+                UserId = userId.Value,
+                Label = $"Address {(existingAddresses.Count + 1)}",
+                RecipientName = recipientName,
+                AddressLine1 = addressLine1,
+                AddressLine2 = addressLine2,
+                City = city,
+                PostalCode = postalCode,
+                PhoneNumber = phoneNumber,
+                IsDefault = true,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            };
+            _context.CustomerAddresses.Add(newAddress);
+            await _context.SaveChangesAsync();
+
+            return Json(new
+            {
+                success = true,
+                savedAddressId = newAddress.Id.ToString(),
+                recipientName,
+                email = userEmail,
+                addressLine1,
+                addressLine2,
+                city,
+                postalCode,
+                phoneNumber,
+                fullAddress
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SelectSavedAddress([FromBody] SelectSavedAddressRequest request)
+        {
+            var userId = GetLoggedInUserId();
+            if (!userId.HasValue)
+                return Unauthorized(new { success = false, message = "Please log in to select a saved address." });
+
+            var addressId = (request?.AddressId ?? string.Empty).Trim();
+            if (!int.TryParse(addressId, out var selectedAddressId) || selectedAddressId <= 0)
+                return BadRequest(new { success = false, message = "Please select an address." });
+
+            var selected = await _context.CustomerAddresses
+                .FirstOrDefaultAsync(a => a.Id == selectedAddressId && a.UserId == userId.Value && a.IsActive);
+            if (selected == null)
+                return NotFound(new { success = false, message = "Selected address was not found." });
+
+            var allAddresses = await _context.CustomerAddresses
+                .Where(a => a.UserId == userId.Value && a.IsActive)
+                .ToListAsync();
+            foreach (var address in allAddresses)
+            {
+                address.IsDefault = address.Id == selectedAddressId;
+                address.UpdatedAt = DateTime.UtcNow;
+            }
+            await _context.SaveChangesAsync();
+
+            var recipientName = selected.RecipientName;
+            var user = await _context.Users.FindAsync(userId.Value);
+            var fallbackEmail = user?.Email ?? (User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? string.Empty);
+            var email = fallbackEmail;
+
+            var addressLine1 = selected.AddressLine1;
+            var addressLine2 = selected.AddressLine2;
+            var city = selected.City;
+            var postalCode = selected.PostalCode;
+            var fullAddress = BuildFullAddress(addressLine1, addressLine2, city, postalCode);
+            var phoneNumber = selected.PhoneNumber;
+
+            HttpContext.Session.SetString("DeliveryName", recipientName);
+            HttpContext.Session.SetString("DeliveryEmail", email);
+            HttpContext.Session.SetString("DeliveryAddress", fullAddress);
+            HttpContext.Session.SetString("DeliveryAddressLine1", addressLine1);
+            HttpContext.Session.SetString("DeliveryAddressLine2", addressLine2);
+            HttpContext.Session.SetString("DeliveryCity", city);
+            HttpContext.Session.SetString("DeliveryPostalCode", postalCode);
+            HttpContext.Session.SetString("DeliveryPhone", phoneNumber);
+
+            return Json(new
+            {
+                success = true,
+                savedAddressId = addressId,
+                recipientName,
+                email,
+                addressLine1,
+                addressLine2,
+                city,
+                postalCode,
+                phoneNumber,
+                fullAddress
+            });
+        }
+
+        [HttpGet]
         public async Task<IActionResult> Checkout()
         {
             var userId = GetLoggedInUserId();
@@ -120,7 +394,7 @@ namespace BookEase.Controllers
                 return RedirectToAction("Index");
             }
 
-            // PayMongo requires all line items to have amount > 0 (minimum 100 centavos / ₱1.00)
+            // PayMongo requires all line items to have amount > 0 (minimum 100 centavos / P1.00)
             // Filter out free items and ensure minimum price
             var payableItems = cart.Where(i => i.Price > 0).ToList();
             if (!payableItems.Any())
@@ -228,7 +502,22 @@ namespace BookEase.Controllers
         public async Task<IActionResult> RemoveFromCart(int itemId)
         {
             var userId = GetLoggedInUserId();
-            if (!userId.HasValue) return RedirectToAction("Index");
+            if (!userId.HasValue)
+            {
+                if (itemId < 0)
+                {
+                    var guestCart = GetGuestCart();
+                    var guestIndex = Math.Abs(itemId) - 1;
+                    if (guestIndex >= 0 && guestIndex < guestCart.Count)
+                    {
+                        guestCart.RemoveAt(guestIndex);
+                        SaveGuestCart(guestCart);
+                    }
+                }
+
+                return RedirectToAction("Index");
+            }
+
             var item = await _context.CartItems.FirstOrDefaultAsync(c => c.Id == itemId && c.UserId == userId.Value);
             if (item != null)
             {
@@ -242,7 +531,22 @@ namespace BookEase.Controllers
         public async Task<IActionResult> UpdateQuantity(int itemId, int quantity)
         {
             var userId = GetLoggedInUserId();
-            if (!userId.HasValue) return RedirectToAction("Index");
+            if (!userId.HasValue)
+            {
+                if (itemId < 0)
+                {
+                    var guestCart = GetGuestCart();
+                    var guestIndex = Math.Abs(itemId) - 1;
+                    if (guestIndex >= 0 && guestIndex < guestCart.Count)
+                    {
+                        guestCart[guestIndex].Quantity = Math.Max(1, Math.Min(99, quantity));
+                        SaveGuestCart(guestCart);
+                    }
+                }
+
+                return RedirectToAction("Index");
+            }
+
             var item = await _context.CartItems.FirstOrDefaultAsync(c => c.Id == itemId && c.UserId == userId.Value);
             if (item != null)
             {

@@ -26,11 +26,22 @@ namespace BookEase.Controllers
             _logger = logger;
         }
 
+        [HttpPost("toggle-status")]
+        [Authorize(Roles = "SuperAdmin,Admin")]
+        public async Task<IActionResult> ToggleStatus([FromBody] ToggleStatusRequest req)
+        {
+            var user = await _context.Users.FindAsync(req.UserId);
+            if (user == null) return NotFound(new { success = false, message = "User not found." });
+            user.Status = req.Status;
+            await _context.SaveChangesAsync();
+            return Ok(new { success = true, message = $"User status updated to {req.Status}." });
+        }
+
         [HttpGet]
-        [Authorize(Roles = "SuperAdmin")]
+        [Authorize(Roles = "SuperAdmin,Admin")]
         public async Task<IActionResult> GetUsers([FromQuery] string? role)
         {
-            var query = _context.Users.AsQueryable();
+            var query = _context.Users.Where(u => u.IsActive).AsQueryable();
 
             if (!string.IsNullOrEmpty(role))
             {
@@ -58,9 +69,23 @@ namespace BookEase.Controllers
         }
 
         [HttpPost("create-staff")]
-        [Authorize(Roles = "SuperAdmin")]
+        [Authorize(Roles = "SuperAdmin,Admin")]
         public async Task<IActionResult> CreateStaffAccount([FromBody] CreateUserRequest request)
         {
+            var requestedRole = (request.Role ?? string.Empty).Trim();
+
+            // SuperAdmin can only create Admin accounts from SuperAdmin area.
+            if (User.IsInRole("SuperAdmin") && !string.Equals(requestedRole, "Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                return Forbid();
+            }
+
+            // Only SuperAdmin can create Admin accounts.
+            if (!User.IsInRole("SuperAdmin") && string.Equals(requestedRole, "Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                return Forbid();
+            }
+
             if (!ModelState.IsValid)
             {
                 var errors = ModelState.Values
@@ -123,7 +148,7 @@ namespace BookEase.Controllers
                 FullName = fullName,
                 Email = email,
                 PasswordHash = passwordHash,
-                Role = request.Role,
+                Role = requestedRole,
                 Status = "Active",
                 CreatedAt = DateTime.UtcNow,
                 IsFirstLogin = true

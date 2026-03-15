@@ -26,10 +26,8 @@ namespace BookEase.Controllers
             return View();
         }
 
-        /// <summary>
-        /// API endpoint to search Google Books. Called via AJAX from the Catalog page.
-        /// GET /api/books/search?q=harry+potter
-        /// </summary>
+        /// <summary ni drea>
+       
         [HttpGet("/api/books/search")]
         public async Task<IActionResult> SearchGoogleBooks([FromQuery] string q, [FromQuery] int maxResults = 20)
         {

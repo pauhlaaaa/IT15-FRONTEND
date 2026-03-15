@@ -1,24 +1,26 @@
+@using BookEase.Models
 @{
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
     ViewData["Title"] = "My Invoices";
     ViewData["ActiveMenu"] = "invoices";
+    var invoices = ViewBag.Invoices as List<Invoice> ?? new List<Invoice>();
 }
 
 <div class="font-poppins">
     <!-- Page Header -->
-    <div class="flex flex-col gap-4 mb-6 sm:flex-row sm:items-center sm:justify-between">
+    <div class="be-page-header flex flex-col gap-4 mb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-xl font-bold text-gray-900">My Invoices</h1>
-            <p class="text-sm text-gray-500 mt-0.5">View and download your invoices</p>
+            <h1 class="text-2xl font-bold text-stone-800">My Invoices</h1>
+            <p class="mt-1 text-[13px] text-stone-600/70">View and download your invoices</p>
         </div>
         <div class="relative">
             <svg class="absolute w-4 h-4 text-gray-400 -translate-y-1/2 left-3 top-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-            <input type="text" id="invoiceSearch" placeholder="Search invoices..." class="pl-10 pr-4 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none w-[220px] transition" />
+            <input type="text" id="invoiceSearch" placeholder="Search invoices..." class="pl-10 pr-4 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none w-[220px] transition" />
         </div>
     </div>
 
     <!-- Table Card -->
-    <div class="overflow-hidden bg-white border border-gray-100 shadow-sm rounded-xl">
+    <div class="overflow-hidden be-card">
         <div class="overflow-x-auto">
             <table class="w-full" id="invoiceTable">
                 <thead>
@@ -32,33 +34,42 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-50">
-                    @{
-                        var invoices = new[] {
-                            new { InvId = "INV-2026-001", OrdId = "ORD-2026-001", Date = "Feb 10, 2026", Amount = "₱1,250.00", Status = "Paid", StatusBg = "bg-green-100", StatusTxt = "text-green-700" },
-                            new { InvId = "INV-2026-002", OrdId = "ORD-2026-002", Date = "Feb 11, 2026", Amount = "₱890.00", Status = "Pending", StatusBg = "bg-amber-100", StatusTxt = "text-amber-700" },
-                            new { InvId = "INV-2026-003", OrdId = "ORD-2026-003", Date = "Feb 12, 2026", Amount = "₱2,450.00", Status = "Paid", StatusBg = "bg-green-100", StatusTxt = "text-green-700" },
-                            new { InvId = "INV-2026-004", OrdId = "ORD-2026-004", Date = "Feb 13, 2026", Amount = "₱1,100.00", Status = "Paid", StatusBg = "bg-green-100", StatusTxt = "text-green-700" },
-                            new { InvId = "INV-2026-005", OrdId = "ORD-2026-005", Date = "Feb 14, 2026", Amount = "₱1,890.00", Status = "Pending", StatusBg = "bg-amber-100", StatusTxt = "text-amber-700" },
-                        };
-                    }
-                    @foreach (var inv in invoices)
+                    @if (!invoices.Any())
                     {
-                        <tr class="transition-colors invoice-row hover:bg-gray-50/50">
-                            <td class="py-3.5 px-5 text-sm font-bold text-gray-900 font-mono">@inv.InvId</td>
-                            <td class="py-3.5 px-5 text-sm text-gray-600">
-                                <a asp-controller="Customer" asp-action="OrderDetails" asp-route-id="@inv.OrdId" class="text-blue-600 hover:text-blue-700 hover:underline">@inv.OrdId</a>
-                            </td>
-                            <td class="py-3.5 px-5 text-sm text-gray-500">@inv.Date</td>
-                            <td class="py-3.5 px-5 text-sm font-semibold text-gray-900">@inv.Amount</td>
-                            <td class="py-3.5 px-5">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold @inv.StatusBg @inv.StatusTxt">@inv.Status</span>
-                            </td>
-                            <td class="py-3.5 px-5 text-center">
-                                <button type="button" onclick="downloadInvoicePDF('@inv.InvId', '@inv.OrdId', 'Customer', '@inv.Date', '@inv.Amount', '@inv.Status')" class="inline-flex items-center justify-center text-blue-600 transition border border-blue-200 rounded-lg w-9 h-9 hover:bg-blue-50 hover:border-blue-300">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                                </button>
-                            </td>
+                        <tr>
+                            <td colspan="6" class="py-10 px-5 text-center text-[13px] text-gray-400">No invoices found.</td>
                         </tr>
+                    }
+                    else
+                    {
+                        @foreach (var inv in invoices)
+                        {
+                            var invoiceId = string.IsNullOrWhiteSpace(inv.InvoiceNumber) ? $"INV-{inv.Id}" : inv.InvoiceNumber;
+                            var orderId = inv.Order?.OrderNumber ?? $"ORD-{inv.OrderId}";
+                            var invStatus = inv.InvoiceStatus == "Issued" ? (inv.Order?.PaymentStatus ?? "Pending") : inv.InvoiceStatus;
+                            var statusClass = invStatus == "Paid" ? "status-success" : (invStatus == "Refunded" ? "status-warning" : ((invStatus == "Voided" || invStatus == "Cancelled") ? "status-danger" : "status-warning"));
+                            var amount = $"₱{inv.Amount:N2}";
+                            var date = inv.InvoiceDate.ToString("MMM dd, yyyy");
+                            <tr class="transition-colors invoice-row hover:bg-gray-50/50">
+                                <td class="py-3.5 px-5 text-sm font-bold text-gray-900 font-mono">@invoiceId</td>
+                                <td class="py-3.5 px-5 text-sm text-gray-600">
+                                    <a asp-controller="Customer" asp-action="OrderDetails" asp-route-id="@(inv.Order?.OrderNumber ?? inv.OrderId.ToString())" class="text-blue-600 hover:text-blue-700 hover:underline">@orderId</a>
+                                </td>
+                                <td class="py-3.5 px-5 text-sm text-gray-500">@date</td>
+                                <td class="py-3.5 px-5 text-sm font-semibold text-gray-900">@amount</td>
+                                <td class="py-3.5 px-5">
+                                    <span class="status-text @statusClass">@invStatus</span>
+                                </td>
+                                <td class="py-3.5 px-5 text-center">
+                                    <button type="button" onclick="downloadInvoicePDF('@invoiceId', '@orderId', 'Customer', '@date', '@amount', '@invStatus')" class="invoice-download-btn">
+                                        <span>Download</span>
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v10m0 0l-3.5-3.5M12 14l3.5-3.5M5 18h14"></path>
+                                        </svg>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
                     }
                 </tbody>
             </table>
@@ -67,6 +78,32 @@
 </div>
 
 @section Scripts {
+<style>
+    .invoice-download-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.42rem 0.82rem;
+        border: 2px solid #d97706;
+        border-radius: 0.7rem;
+        background: transparent;
+        color: #b45309;
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+    .invoice-download-btn svg {
+        width: 13px;
+        height: 13px;
+    }
+    .invoice-download-btn:hover {
+        background: #fffbeb;
+        color: #92400e;
+        border-color: #b45309;
+        transform: translateY(-1px);
+    }
+</style>
 <script>
 document.getElementById('invoiceSearch')?.addEventListener('input', function() {
     var q = this.value.toLowerCase();

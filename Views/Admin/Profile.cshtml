@@ -16,76 +16,106 @@
     </div>
 }
 
-<div class="mb-8">
-    <h1 class="text-2xl font-bold text-gray-900">Profile Settings</h1>
-    <p class="mt-1 text-[13px] text-gray-500">Manage your admin account</p>
+<div class="be-page-header mb-8">
+    <h1 class="text-2xl font-bold text-stone-800">Profile Settings</h1>
+    <p class="mt-1 text-[13px] text-stone-600/70">Manage your account</p>
 </div>
 
-<div class="grid grid-cols-1 gap-6 mb-6 lg:grid-cols-2">
-    <!-- Personal Information -->
-    <div class="p-6 bg-white border border-gray-200 rounded-xl">
-        <h2 class="mb-6 text-[16px] font-semibold text-gray-900">Personal Information</h2>
-        <div class="flex flex-col items-center">
-            <div class="flex items-center justify-center w-20 h-20 mb-5 text-2xl font-bold text-white bg-blue-600 rounded-full">@initials</div>
-            <form asp-controller="Admin" asp-action="UpdateProfile" method="post" class="w-full space-y-4">
-                <div>
-                    <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Full Name</label>
-                    <input type="text" name="fullName" value="@adminName" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-                </div>
-                <div>
-                    <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Email</label>
-                    <input type="email" value="@adminEmail" readonly class="w-full px-4 py-2.5 text-[13px] bg-gray-50 border border-gray-200 rounded-lg text-gray-500 cursor-not-allowed" />
-                </div>
-                <div>
-                    <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Phone</label>
-                    <input type="tel" name="phone" value="@adminPhone" placeholder="Enter phone number" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-                </div>
-                <button type="submit" class="px-6 py-2.5 text-[13px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Save Changes</button>
-            </form>
+<!-- Profile Overview Card -->
+<div class="be-card-accent p-6 mb-6">
+    <div class="flex items-center gap-5">
+        <div class="w-24 h-24 be-avatar text-2xl flex-shrink-0 flex items-center justify-center">@initials</div>
+        <div>
+            <h2 class="text-lg font-bold text-stone-800">@adminName</h2>
+            <p class="text-[13px] text-stone-500">@adminEmail</p>
+            <p class="mt-2 text-[12px] font-semibold text-amber-700">Admin</p>
         </div>
     </div>
+</div>
 
-    <!-- Change Password -->
-    <div class="p-6 bg-white border border-gray-200 rounded-xl">
-        <h2 class="mb-6 text-[16px] font-semibold text-gray-900">Change Password</h2>
+<!-- Two column: Personal Info + Change Password -->
+<div class="grid grid-cols-1 gap-6 mb-6 lg:grid-cols-2">
+    <div class="be-card p-6">
+        <h2 class="text-[15px] font-semibold text-stone-800 mb-5">Personal Information</h2>
+        <form asp-controller="Admin" asp-action="UpdateProfile" method="post" class="space-y-4">
+            <div>
+                <label class="block mb-1.5 text-[12px] font-medium text-stone-500">Full Name</label>
+                <input type="text" name="fullName" value="@adminName" class="w-full px-4 py-2.5 text-[13px] bg-white border border-[#e8e0d4] rounded-xl focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition" />
+            </div>
+            <div>
+                <label class="block mb-1.5 text-[12px] font-medium text-stone-500">Email</label>
+                <input type="email" value="@adminEmail" readonly class="w-full px-4 py-2.5 text-[13px] bg-stone-50/50 border border-[#e8e0d4] rounded-xl text-stone-500 cursor-not-allowed" />
+            </div>
+            <div>
+                <label class="block mb-1.5 text-[12px] font-medium text-stone-500">Phone</label>
+                <input type="tel" name="phone" value="@adminPhone" placeholder="Enter phone number" class="w-full px-4 py-2.5 text-[13px] bg-white border border-[#e8e0d4] rounded-xl focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition" />
+            </div>
+            <button type="submit" class="be-btn-primary">Save Changes</button>
+        </form>
+    </div>
+    <div class="be-card p-6">
+        <h2 class="text-[15px] font-semibold text-stone-800 mb-5">Change Password</h2>
         <form asp-controller="Admin" asp-action="UpdatePassword" method="post" class="space-y-4">
             <div>
-                <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Current Password</label>
-                <input type="password" name="currentPassword" placeholder="Enter current password" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                <label class="block mb-1.5 text-[12px] font-medium text-stone-500">Current Password</label>
+                <div class="relative">
+                    <input type="password" id="adminCurrentPassword" name="currentPassword" placeholder="Enter current password" class="w-full px-4 py-2.5 pr-11 text-[13px] bg-white border border-[#e8e0d4] rounded-xl focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition" />
+                    <button type="button" class="absolute inset-y-0 right-0 flex items-center px-3 text-stone-400 hover:text-stone-600 transition" data-toggle-password="adminCurrentPassword" aria-label="Toggle password visibility">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    </button>
+                </div>
             </div>
             <div>
-                <label class="block mb-1.5 text-[12px] font-medium text-gray-600">New Password</label>
-                <input type="password" name="newPassword" placeholder="Enter new password" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                <label class="block mb-1.5 text-[12px] font-medium text-stone-500">New Password</label>
+                <div class="relative">
+                    <input type="password" name="newPassword" id="newPassword" placeholder="Enter new password" class="w-full px-4 py-2.5 pr-11 text-[13px] bg-white border border-[#e8e0d4] rounded-xl focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition" />
+                    <button type="button" class="absolute inset-y-0 right-0 flex items-center px-3 text-stone-400 hover:text-stone-600 transition" data-toggle-password="newPassword" aria-label="Toggle password visibility">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    </button>
+                </div>
+                <div class="flex gap-1 mt-2 h-1.5" id="strengthBar">
+                    <span class="flex-1 rounded-full bg-stone-200 transition-colors" data-segment="length" title="Length"></span>
+                    <span class="flex-1 rounded-full bg-stone-200 transition-colors" data-segment="upper" title="Uppercase"></span>
+                    <span class="flex-1 rounded-full bg-stone-200 transition-colors" data-segment="lower" title="Lowercase"></span>
+                    <span class="flex-1 rounded-full bg-stone-200 transition-colors" data-segment="number" title="Number"></span>
+                    <span class="flex-1 rounded-full bg-stone-200 transition-colors" data-segment="symbol" title="Special"></span>
+                </div>
+                <p class="mt-1.5 text-[11px] text-stone-500">Password strength: <span id="strengthLabel" class="text-stone-400">Enter password</span></p>
             </div>
             <div>
-                <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Confirm New Password</label>
-                <input type="password" name="confirmPassword" placeholder="Confirm new password" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                <label class="block mb-1.5 text-[12px] font-medium text-stone-500">Confirm New Password</label>
+                <div class="relative">
+                    <input type="password" id="adminConfirmPassword" name="confirmPassword" placeholder="Confirm new password" class="w-full px-4 py-2.5 pr-11 text-[13px] bg-white border border-[#e8e0d4] rounded-xl focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition" />
+                    <button type="button" class="absolute inset-y-0 right-0 flex items-center px-3 text-stone-400 hover:text-stone-600 transition" data-toggle-password="adminConfirmPassword" aria-label="Toggle password visibility">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    </button>
+                </div>
             </div>
-            <p class="text-[11px] text-gray-400">12-16 characters, uppercase, lowercase, number, and symbol</p>
-            <button type="submit" class="px-6 py-2.5 text-[13px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Update Password</button>
+            <p class="text-[11px] text-stone-500">12-16 characters, uppercase, lowercase, number, and symbol</p>
+            <button type="submit" class="be-btn-primary">Update Password</button>
         </form>
     </div>
 </div>
 
 <!-- Account Information -->
-<div class="p-6 bg-white border border-gray-200 rounded-xl">
-    <h2 class="mb-5 text-[16px] font-semibold text-gray-900">Account Information</h2>
+<div class="be-card p-6">
+    <h2 class="text-[15px] font-semibold text-stone-800 mb-5">Account Information</h2>
     <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div>
-            <p class="text-[12px] text-gray-400 mb-1">Role</p>
-            <span class="px-2.5 py-1 text-[11px] font-semibold text-blue-700 bg-blue-100 rounded-full">Admin</span>
+            <p class="text-[12px] text-stone-500 mb-1">Role</p>
+            <p class="text-[13px] font-semibold text-amber-700">Admin</p>
         </div>
         <div>
-            <p class="text-[12px] text-gray-400 mb-1">Account Created</p>
-            <p class="text-[13px] font-medium text-gray-900">January 15, 2025</p>
+            <p class="text-[12px] text-stone-500 mb-1">Email</p>
+            <p class="text-[13px] font-medium text-stone-800">@adminEmail</p>
         </div>
         <div>
-            <p class="text-[12px] text-gray-400 mb-1">Last Login</p>
-            <p class="text-[13px] font-medium text-gray-900">February 13, 2026</p>
+            <p class="text-[12px] text-stone-500 mb-1">Status</p>
+            <p class="text-[13px] font-semibold text-green-700">Active</p>
         </div>
         <div>
-            <p class="text-[12px] text-gray-400 mb-1">Status</p>
-            <span class="px-2.5 py-1 text-[11px] font-semibold text-green-700 bg-green-100 rounded-full">Active</span>
+            <p class="text-[12px] text-stone-500 mb-1">Last Login</p>
+            <p class="text-[13px] font-medium text-stone-800">February 13, 2026</p>
         </div>
     </div>
 </div>
@@ -94,5 +124,35 @@
 <script>
 var toast = document.getElementById('profile-toast');
 if (toast) { setTimeout(function() { toast.style.opacity='0'; toast.style.transition='opacity 0.5s'; setTimeout(function(){toast.remove()},500); },3000); }
+
+(function(){
+    function bindPasswordToggles() {
+        document.querySelectorAll('[data-toggle-password]').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var id = this.getAttribute('data-toggle-password');
+                var input = document.getElementById(id);
+                if (!input) return;
+                input.type = input.type === 'password' ? 'text' : 'password';
+            });
+        });
+    }
+
+    var np = document.getElementById('newPassword');
+    var strengthBar = document.getElementById('strengthBar');
+    var label = document.getElementById('strengthLabel');
+    if (!np || !strengthBar || !label) return;
+    var segments = strengthBar.querySelectorAll('[data-segment]');
+    var colors = { length: 'bg-red-400', upper: 'bg-amber-400', lower: 'bg-yellow-400', number: 'bg-lime-400', symbol: 'bg-green-500' };
+    var labels = ['Weak','Fair','Good','Strong','Very Strong'];
+    var keys = ['length','upper','lower','number','symbol'];
+    np.addEventListener('input', function(){
+        var val = this.value;
+        var checks = { length: val.length >= 12, upper: /[A-Z]/.test(val), lower: /[a-z]/.test(val), number: /\d/.test(val), symbol: /[!@@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(val) };
+        segments.forEach(function(seg, i){ seg.className = 'flex-1 rounded-full transition-colors ' + (checks[keys[i]] ? colors[keys[i]] : 'bg-stone-200'); });
+        var count = [checks.length,checks.upper,checks.lower,checks.number,checks.symbol].filter(Boolean).length;
+        label.textContent = val ? (labels[count - 1] || 'Weak') : 'Enter password';
+    });
+    bindPasswordToggles();
+})();
 </script>
 }

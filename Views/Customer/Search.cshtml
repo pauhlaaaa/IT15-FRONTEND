@@ -1,43 +1,49 @@
+@using BookEase.Models
 @{
     ViewData["Title"] = "Search Results";
     var query = ViewBag.Query as string ?? "";
     var category = ViewBag.Category as string ?? "";
+    var books = ViewBag.Books as List<GoogleBookResult> ?? new List<GoogleBookResult>();
+
+    var minPriceStr = Context.Request.Query["minPrice"].FirstOrDefault() ?? "";
+    var maxPriceStr = Context.Request.Query["maxPrice"].FirstOrDefault() ?? "";
+    var sortParam = Context.Request.Query["sort"].FirstOrDefault() ?? "price_asc";
+
+    decimal GetBookPrice(string bookId, string title) {
+        var hash = Math.Abs((bookId + title).GetHashCode());
+        return 299 + (hash % 451);
+    }
 }
 
+<div class="min-h-screen font-poppins text-[13px]" style="background-color: #f5f0e8;">
 <div class="max-w-7xl mx-auto px-4 py-8">
-    <!-- Back Button -->
-    <a href="javascript:history.back()" class="inline-flex items-center text-[13px] text-gray-600 hover:text-blue-600 mb-4 transition">
+    <a href="javascript:history.back()" class="inline-flex items-center text-[13px] text-gray-600 hover:text-amber-600 mb-4 transition">
         <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
         Back
     </a>
-    <!-- Search Header -->
-    <h1 class="text-xl font-bold text-gray-800 mb-6 text-[13px] md:text-base">
-        @if (!string.IsNullOrWhiteSpace(category))
-        {
-            <text>@category Books</text>
-        }
-        else if (!string.IsNullOrWhiteSpace(query))
-        {
-            <text>Search results for '@query'</text>
-        }
-        else
-        {
-            <text>All Books</text>
-        }
-    </h1>
+    <div class="be-page-header mb-6">
+        <h1 class="text-2xl font-bold text-stone-800">
+            @if (!string.IsNullOrWhiteSpace(category))
+            { <text>@category Books</text> }
+            else if (!string.IsNullOrWhiteSpace(query))
+            { <text>Search results for '@query'</text> }
+            else
+            { <text>All Books</text> }
+        </h1>
+    </div>
 
     <div class="flex flex-col md:flex-row gap-8">
         <!-- Left Sidebar - Filters -->
         <aside class="w-full md:w-64 flex-shrink-0 hidden md:block">
-            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sticky top-20">
-                <form method="get" asp-controller="Customer" asp-action="Search">
+            <div class="be-card p-4 sticky top-20">
+                <form method="get" asp-controller="Customer" asp-action="Search" id="filterForm">
                     <input type="hidden" name="q" value="@query" />
                     <div class="space-y-4">
                         <div>
                             <h3 class="font-semibold text-[13px] text-gray-800 mb-2">Price Range</h3>
                             <div class="flex gap-2">
-                                <input type="number" name="minPrice" placeholder="Min" class="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-                                <input type="number" name="maxPrice" placeholder="Max" class="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+                                <input type="number" name="minPrice" value="@minPriceStr" placeholder="Min" class="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400" />
+                                <input type="number" name="maxPrice" value="@maxPriceStr" placeholder="Max" class="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400" />
                             </div>
                         </div>
                         <div>
@@ -47,49 +53,27 @@
                                     var filterCats = new[] { "Fiction", "Non-Fiction", "Academic", "Business", "Self-Help" };
                                 }
                                 <label class="flex items-center gap-2 text-[13px] cursor-pointer">
-                                    <input type="radio" name="category" value="" class="border-gray-300 text-blue-600 focus:ring-blue-500 cat-radio" @(string.IsNullOrWhiteSpace(category) ? "checked" : "") />
+                                    <input type="radio" name="category" value="" class="border-gray-300 text-amber-600 focus:ring-amber-400 cat-radio" @(string.IsNullOrWhiteSpace(category) ? "checked" : "") />
                                     <span>All</span>
                                 </label>
                                 @foreach (var cat in filterCats)
                                 {
                                     <label class="flex items-center gap-2 text-[13px] cursor-pointer">
-                                        <input type="radio" name="category" value="@cat" class="border-gray-300 text-blue-600 focus:ring-blue-500 cat-radio" @(category == cat ? "checked" : "") />
+                                        <input type="radio" name="category" value="@cat" class="border-gray-300 text-amber-600 focus:ring-amber-400 cat-radio" @(category == cat ? "checked" : "") />
                                         <span>@cat</span>
                                     </label>
                                 }
                             </div>
                         </div>
                         <div>
-                            <h3 class="font-semibold text-[13px] text-gray-800 mb-2">Rating</h3>
-                            <div class="space-y-2">
-                                <label class="flex items-center gap-2 text-[13px] cursor-pointer">
-                                    <input type="radio" name="rating" value="4" class="border-gray-300 text-blue-600 focus:ring-blue-500" />
-                                    <span>4+ stars</span>
-                                </label>
-                                <label class="flex items-center gap-2 text-[13px] cursor-pointer">
-                                    <input type="radio" name="rating" value="3" class="border-gray-300 text-blue-600 focus:ring-blue-500" />
-                                    <span>3+ stars</span>
-                                </label>
-                                <label class="flex items-center gap-2 text-[13px] cursor-pointer">
-                                    <input type="radio" name="rating" value="2" class="border-gray-300 text-blue-600 focus:ring-blue-500" />
-                                    <span>2+ stars</span>
-                                </label>
-                                <label class="flex items-center gap-2 text-[13px] cursor-pointer">
-                                    <input type="radio" name="rating" value="1" class="border-gray-300 text-blue-600 focus:ring-blue-500" checked />
-                                    <span>Any rating</span>
-                                </label>
-                            </div>
-                        </div>
-                        <div>
                             <h3 class="font-semibold text-[13px] text-gray-800 mb-2">Sort By</h3>
-                            <select name="sort" class="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                                <option value="price_asc">Price Low to High</option>
-                                <option value="price_desc">Price High to Low</option>
-                                <option value="bestselling">Best Selling</option>
-                                <option value="newest">Newest</option>
+                            <select name="sort" class="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400">
+                                <!option value="price_asc" @(sortParam == "price_asc" ? "selected" : "")>Price Low to High</!option>
+                                <!option value="price_desc" @(sortParam == "price_desc" ? "selected" : "")>Price High to Low</!option>
+                                <!option value="newest" @(sortParam == "newest" ? "selected" : "")>Newest</!option>
                             </select>
                         </div>
-                        <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-medium text-[13px] rounded-lg hover:bg-blue-700 transition">Apply Filters</button>
+                        <button type="submit" class="w-full py-2.5 be-btn-primary text-[13px] rounded-lg transition">Apply Filters</button>
                     </div>
                 </form>
             </div>
@@ -98,44 +82,70 @@
         <!-- Right - Books Grid -->
         <div class="flex-1 min-w-0">
             @{
-                var books = ViewBag.Books as List<BookEase.Models.GoogleBookResult> ?? new List<BookEase.Models.GoogleBookResult>();
-                var defaultThumb = "https://via.placeholder.com/300x400?text=No+Cover";
+                var booksWithPrices = books.Select(b => new { Book = b, Price = GetBookPrice(b.Id, b.Title) }).ToList();
+
+                if (decimal.TryParse(minPriceStr, out var minFilter))
+                    booksWithPrices = booksWithPrices.Where(bp => bp.Price >= minFilter).ToList();
+                if (decimal.TryParse(maxPriceStr, out var maxFilter))
+                    booksWithPrices = booksWithPrices.Where(bp => bp.Price <= maxFilter).ToList();
+
+                if (sortParam == "price_asc")
+                    booksWithPrices = booksWithPrices.OrderBy(bp => bp.Price).ToList();
+                else if (sortParam == "price_desc")
+                    booksWithPrices = booksWithPrices.OrderByDescending(bp => bp.Price).ToList();
             }
 
-            <p class="text-[13px] text-gray-500 mb-4">@books.Count results found</p>
+            <p class="text-[13px] text-gray-500 mb-4">@booksWithPrices.Count results found</p>
             <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-                @foreach (var book in books)
+                @foreach (var bp in booksWithPrices)
                 {
-                    var thumb = !string.IsNullOrEmpty(book.ThumbnailUrl) ? book.ThumbnailUrl : defaultThumb;
-                    <div class="book-card bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                        <div class="relative h-44 overflow-hidden bg-gray-50 flex items-center justify-center">
-                            <img src="@thumb" alt="@book.Title" class="h-full object-contain" loading="lazy" />
+                    var book = bp.Book;
+                    var price = bp.Price;
+                    var hasThumb = !string.IsNullOrEmpty(book.ThumbnailUrl);
+                    <div class="book-card bg-white border border-[#ece7dd] rounded-2xl overflow-hidden hover:shadow-md transition">
+                        <div class="relative h-44 overflow-hidden bg-[#f8f4ec] flex items-center justify-center">
+                            @if (hasThumb)
+                            {
+                                <img src="@book.ThumbnailUrl" alt="@book.Title" class="h-full object-contain" loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="flex flex-col items-center justify-center text-gray-300">
+                                    <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                    <span class="text-[10px] mt-1">No Cover</span>
+                                </div>
+                            }
                         </div>
                         <div class="p-3">
                             <h3 class="font-semibold text-[13px] text-gray-800 truncate" title="@book.Title">@book.Title</h3>
                             <p class="text-[12px] text-gray-500 truncate">@book.AuthorsDisplay</p>
-                            <span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-medium text-blue-600 bg-blue-50 rounded-full">@book.Category</span>
-                            <p class="text-[11px] text-gray-400 mt-1 line-clamp-2">@book.Description</p>
-                            <p class="text-[11px] text-gray-400 mt-1">@book.PublishedDate</p>
+                            <div class="flex items-center gap-0.5 mt-1">
+                                @for (var i = 0; i < 5; i++)
+                                {
+                                    <svg class="w-3.5 h-3.5 text-amber-400 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                                }
+                            </div>
+                            <p class="text-[16px] font-bold text-stone-800 mt-2">₱@price.ToString("N2")</p>
                             <div class="flex gap-2 mt-2">
-                                <a asp-controller="Cart" asp-action="AddToCart" asp-route-bookTitle="@book.Title" asp-route-price="0" asp-route-imageUrl="@thumb" class="flex-1 py-2 text-center text-[12px] font-medium border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition">Add to Cart</a>
-                                <a asp-controller="Customer" asp-action="BookDetails" asp-route-id="@book.Id" class="flex-1 py-2 text-center text-[12px] font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">View Details</a>
+                                <button type="button" onclick="flyToCart(this, '@Url.Action("AddToCart", "Cart", new { bookTitle = book.Title, price = (int)price, imageUrl = book.ThumbnailUrl })')" class="flex-1 py-2 text-center text-[12px] font-medium border border-amber-500 text-amber-700 rounded-lg hover:bg-amber-50 transition cursor-pointer">Add to Cart</button>
+                                <a asp-controller="Customer" asp-action="BookDetails" asp-route-id="@book.Id" class="flex-1 py-2 text-center text-[12px] font-semibold text-white rounded-lg transition hover:opacity-90" style="background: linear-gradient(90deg,#f59e0b,#d97706);">View</a>
                             </div>
                         </div>
                     </div>
                 }
             </div>
 
-            @if (books.Count == 0)
+            @if (booksWithPrices.Count == 0)
             {
                 <div class="text-center py-16">
                     <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                    <p class="text-gray-500 text-[13px]">No books found. Try a different search term.</p>
-                    <a asp-controller="Customer" asp-action="Search" class="inline-block mt-3 text-blue-600 hover:underline text-[13px] font-medium">Browse all books</a>
+                    <p class="text-gray-500 text-[13px]">No books found. Try a different search or adjust your filters.</p>
+                    <a asp-controller="Customer" asp-action="Search" class="inline-block mt-3 text-amber-600 hover:underline text-[13px] font-medium">Browse all books</a>
                 </div>
             }
         </div>
     </div>
+</div>
 </div>
 
 @section Scripts {

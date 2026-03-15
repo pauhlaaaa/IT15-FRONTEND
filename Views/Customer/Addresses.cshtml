@@ -9,19 +9,19 @@
 <!-- Toast -->
 @if (!string.IsNullOrEmpty(msg))
 {
-    <div id="addr-toast" class="fixed top-16 right-5 z-[9999] px-5 py-3 rounded-lg shadow-lg text-[13px] font-medium flex items-center gap-2 text-white transition-opacity duration-500" style="background-color:#3b82f6;">
+    <div id="addr-toast" class="fixed top-16 right-5 z-[9999] px-5 py-3 rounded-lg shadow-lg text-[13px] font-medium flex items-center gap-2 text-white transition-opacity duration-500 be-btn-primary">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
         @msg
     </div>
 }
 
 <div class="font-poppins text-[13px]">
-    <div class="flex items-center justify-between mb-5">
+    <div class="be-page-header flex flex-col sm:flex-row sm:items-center sm:justify-between mb-5">
         <div>
-            <h1 class="text-[18px] font-bold text-gray-900">Saved Addresses</h1>
-            <p class="text-gray-500 text-[12px] mt-0.5">Manage your delivery addresses</p>
+            <h1 class="text-2xl font-bold text-stone-800">Saved Addresses</h1>
+            <p class="mt-1 text-[13px] text-stone-600/70">Manage your delivery addresses</p>
         </div>
-        <button type="button" onclick="openAddressModal()" class="inline-flex items-center gap-2 px-4 py-2.5 text-white text-[12px] font-semibold rounded-xl transition shadow-sm hover:opacity-90" style="background-color:#3b82f6;">
+        <button type="button" onclick="openAddressModal()" class="be-btn-primary inline-flex items-center gap-2 px-4 py-2.5 text-white text-[12px] font-semibold rounded-xl transition shadow-sm hover:opacity-90">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
             Add New Address
         </button>
@@ -29,7 +29,7 @@
 
     @if (addresses.Count == 0)
     {
-        <div class="p-12 text-center bg-white border border-gray-100 rounded-xl">
+        <div class="p-12 text-center be-card">
             <div class="flex items-center justify-center w-16 h-16 mx-auto mb-4 rounded-full" style="background-color:rgb(254,243,199);">
                 <svg class="w-8 h-8 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
             </div>
@@ -44,7 +44,7 @@
             {
                 var addrId = addr["id"];
                 var isDefault = addr.ContainsKey("isDefault") && addr["isDefault"] == "true";
-                <div class="overflow-hidden transition bg-white border border-gray-100 rounded-xl hover:shadow-sm" id="addr-card-@addrId">
+                <div class="overflow-hidden transition be-card hover:shadow-sm" id="addr-card-@addrId">
                     <!-- View Mode -->
                     <div class="p-5 addr-view" data-id="@addrId">
                         <div class="flex items-center gap-2 mb-3">
@@ -63,35 +63,35 @@
                             @addr["phone"]
                         </p>
                         <div class="flex gap-2 pl-10">
-                            <button type="button" onclick="editAddress('@addrId')" class="px-3.5 py-1.5 text-[12px] font-medium rounded-lg border transition hover:bg-blue-50" style="border-color:#3b82f6; color:#3b82f6;">Edit</button>
+                            <button type="button" onclick="editAddress('@addrId')" class="px-3.5 py-1.5 text-[12px] font-medium rounded-lg border transition hover:bg-amber-50 border-amber-500 text-amber-700">Edit</button>
                             <form asp-controller="Customer" asp-action="DeleteAddress" method="post" class="inline">
                                 <input type="hidden" name="id" value="@addrId" />
-                                <button type="submit" onclick="return confirm('Delete this address?')" class="px-3.5 py-1.5 text-[12px] font-medium rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition">Delete</button>
+                                <button type="submit" onclick="return confirm('Remove this address?')" class="px-3.5 py-1.5 text-[12px] font-medium rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition">Remove</button>
                             </form>
                         </div>
                     </div>
-                    <!-- Edit Mode (hidden) -->
+                    <!-- Edit Mode ni siya sa Address -->
                     <div class="hidden p-5 addr-edit" data-id="@addrId">
                         <form asp-controller="Customer" asp-action="SaveAddress" method="post" class="space-y-3">
                             <input type="hidden" name="id" value="@addrId" />
                             <div>
                                 <label class="block text-[11px] text-gray-500 mb-1 font-medium">Label</label>
-                                <input type="text" name="label" value="@addr["label"]" class="w-full px-3 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                                <input type="text" name="label" value="@addr["label"]" class="w-full px-3 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
                             </div>
                             <div>
                                 <label class="block text-[11px] text-gray-500 mb-1 font-medium">Full Address</label>
-                                <textarea name="address" rows="2" class="w-full px-3 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none">@addr["address"]</textarea>
+                                <textarea name="address" rows="2" class="w-full px-3 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none resize-none">@addr["address"]</textarea>
                             </div>
                             <div>
                                 <label class="block text-[11px] text-gray-500 mb-1 font-medium">Contact Number</label>
-                                <input type="text" name="phone" value="@addr["phone"]" class="w-full px-3 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                                <input type="text" name="phone" value="@addr["phone"]" class="w-full px-3 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
                             </div>
                             <label class="flex items-center gap-2 text-[12px] text-gray-600">
-                                <input type="checkbox" name="isDefault" value="true" class="border-gray-300 rounded focus:ring-blue-500" style="accent-color:#3b82f6;" @(isDefault ? "checked" : "") />
+                                <input type="checkbox" name="isDefault" value="true" class="border-gray-300 rounded focus:ring-amber-500" style="accent-color:#d97706;" @(isDefault ? "checked" : "") />
                                 Set as default address
                             </label>
                             <div class="flex gap-2 pt-1">
-                                <button type="submit" class="px-4 py-2.5 text-[12px] font-semibold text-white rounded-lg transition hover:opacity-90" style="background-color:#3b82f6;">Save</button>
+                                <button type="submit" class="be-btn-primary px-4 py-2.5 text-[12px] font-semibold text-white rounded-lg transition hover:opacity-90">Save</button>
                                 <button type="button" onclick="cancelEdit('@addrId')" class="px-4 py-2.5 text-[12px] font-semibold text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition">Cancel</button>
                             </div>
                         </form>
@@ -103,9 +103,9 @@
 </div>
 
 <!-- Add Address Modal -->
-<div id="add-address-modal" class="hidden fixed inset-0 z-[9999] flex items-center justify-center">
+<div id="add-address-modal" class="hidden fixed inset-0 z-[9999] items-center justify-center">
     <div class="fixed inset-0 bg-black/40" onclick="closeAddressModal()"></div>
-    <div class="relative z-10 w-full max-w-md p-6 mx-4 bg-white border border-gray-100 shadow-xl rounded-xl">
+    <div class="relative z-10 w-full max-w-md p-6 mx-4 be-card shadow-xl">
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-[16px] font-bold text-gray-900">Add New Address</h2>
             <button type="button" onclick="closeAddressModal()" class="text-gray-400 hover:text-gray-600">
@@ -116,22 +116,22 @@
             <input type="hidden" name="id" value="0" />
             <div>
                 <label class="block text-[11px] text-gray-500 mb-1 font-medium">Label</label>
-                <input type="text" name="label" placeholder="e.g. Home, Office, School" required class="w-full px-3 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                <input type="text" name="label" placeholder="e.g. Home, Office, School" required class="w-full px-3 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
             </div>
             <div>
                 <label class="block text-[11px] text-gray-500 mb-1 font-medium">Full Address</label>
-                <textarea name="address" rows="3" required placeholder="Street, Barangay, City, Province, ZIP" class="w-full px-3 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none"></textarea>
+                <textarea name="address" rows="3" required placeholder="Street, Barangay, City, Province, ZIP" class="w-full px-3 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none resize-none"></textarea>
             </div>
             <div>
                 <label class="block text-[11px] text-gray-500 mb-1 font-medium">Contact Number</label>
-                <input type="text" name="phone" placeholder="+63 9XX XXX XXXX" required class="w-full px-3 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                <input type="text" name="phone" placeholder="+63 9XX XXX XXXX" required class="w-full px-3 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
             </div>
             <label class="flex items-center gap-2 text-[12px] text-gray-600">
-                <input type="checkbox" name="isDefault" value="true" class="border-gray-300 rounded focus:ring-blue-500" style="accent-color:#3b82f6;" />
+                <input type="checkbox" name="isDefault" value="true" class="border-gray-300 rounded focus:ring-amber-500" style="accent-color:#d97706;" />
                 Set as default address
             </label>
             <div class="flex gap-2 pt-2">
-                <button type="submit" class="flex-1 py-2.5 text-[13px] font-semibold text-white rounded-lg transition hover:opacity-90" style="background-color:#3b82f6;">Add Address</button>
+                <button type="submit" class="be-btn-primary flex-1 py-2.5 text-[13px] font-semibold text-white rounded-lg transition hover:opacity-90">Add Address</button>
                 <button type="button" onclick="closeAddressModal()" class="px-4 py-2.5 text-[13px] font-semibold text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition">Cancel</button>
             </div>
         </form>
@@ -149,10 +149,14 @@ function cancelEdit(id) {
     document.querySelector('.addr-edit[data-id="'+id+'"]').classList.add('hidden');
 }
 function openAddressModal() {
-    document.getElementById('add-address-modal').classList.remove('hidden');
+    var modal = document.getElementById('add-address-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
 }
 function closeAddressModal() {
-    document.getElementById('add-address-modal').classList.add('hidden');
+    var modal = document.getElementById('add-address-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
 }
 document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeAddressModal(); });
 var toast = document.getElementById('addr-toast');

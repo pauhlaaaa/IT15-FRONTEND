@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
 using BookEase.Data;
 using BookEase.Models;
 using BookEase.Services;
@@ -14,11 +15,13 @@ namespace BookEase.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly AuditLogService _audit;
+        private readonly IEmailService _emailService;
 
-        public AccountController(ApplicationDbContext context, AuditLogService audit)
+        public AccountController(ApplicationDbContext context, AuditLogService audit, IEmailService emailService)
         {
             _context = context;
             _audit = audit;
+            _emailService = emailService;
         }
 
         [HttpGet]
@@ -27,18 +30,37 @@ namespace BookEase.Controllers
             // If user is already logged in, redirect appropriately
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
-                var role = User.FindFirst(ClaimTypes.Role)?.Value;
+                var claimUserIdStr = User.FindFirst("UserId")?.Value;
+                var claimEmail = User.FindFirst(ClaimTypes.Email)?.Value;
+                User? signedInUser = null;
+
+                if (int.TryParse(claimUserIdStr, out var claimUserId))
+                {
+                    signedInUser = await _context.Users.FindAsync(claimUserId);
+                }
+                if (signedInUser == null && !string.IsNullOrWhiteSpace(claimEmail))
+                {
+                    var normalizedClaimEmail = claimEmail.Trim().ToLower();
+                    signedInUser = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedClaimEmail);
+                }
+
+                // Prevent redirect loops caused by stale/invalid auth cookies.
+                if (signedInUser == null || !signedInUser.IsActive || !string.Equals(signedInUser.Status, "Active", StringComparison.OrdinalIgnoreCase))
+                {
+                    await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                    HttpContext.Session.Clear();
+                    ViewData["SelectedBook"] = book;
+                    ViewData["ReturnUrl"] = returnUrl ?? "/Customer/Account";
+                    return View();
+                }
+
+                var role = signedInUser.Role;
 
                 // Check if the authenticated user still needs to change their password
                 if (role == "Admin" || role == "Staff")
                 {
-                    var userIdStr = User.FindFirst("UserId")?.Value;
-                    if (int.TryParse(userIdStr, out var uid))
-                    {
-                        var existingUser = await _context.Users.FindAsync(uid);
-                        if (existingUser != null && existingUser.IsFirstLogin)
-                            return RedirectToAction("ForceChangePassword");
-                    }
+                    if (signedInUser.IsFirstLogin)
+                        return RedirectToAction("ForceChangePassword");
                 }
 
                 // If there's a valid local returnUrl, honour it instead of going to dashboard
@@ -60,7 +82,7 @@ namespace BookEase.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Login(string email, string password, string returnUrl = null)
+        public async Task<IActionResult> Login(string email, string password, string returnUrl = "")
         {
             if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
             {
@@ -74,13 +96,23 @@ namespace BookEase.Controllers
 
             if (user == null || !BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
             {
+                await _audit.LogAsync("Login Failed", "Security", $"Failed login attempt for {email.Trim().ToLower()}: invalid credentials.");
                 ModelState.AddModelError("", "Invalid email or password. Please try again.");
+                ViewData["ReturnUrl"] = returnUrl;
+                return View();
+            }
+
+            if (!user.IsActive)
+            {
+                await _audit.LogAsync("Login Failed", "Security", $"Failed login attempt for {user.Email}: account is archived.");
+                ModelState.AddModelError("", "This account has been deactivated.");
                 ViewData["ReturnUrl"] = returnUrl;
                 return View();
             }
 
             if (user.Status != "Active")
             {
+                await _audit.LogAsync("Login Failed", "Security", $"Failed login attempt for {user.Email}: account status is {user.Status}.");
                 ModelState.AddModelError("", "Your account has been deactivated. Please contact an administrator.");
                 ViewData["ReturnUrl"] = returnUrl;
                 return View();
@@ -112,6 +144,30 @@ namespace BookEase.Controllers
             HttpContext.Session.SetString("UserEmail", user.Email);
             HttpContext.Session.SetString("UserRole", user.Role);
             HttpContext.Session.SetString("UserFullName", user.FullName);
+
+            // Merge guest cart into DB cart for this user
+            var guestCartJson = HttpContext.Session.GetString("GuestCart");
+            if (!string.IsNullOrEmpty(guestCartJson))
+            {
+                var guestItems = System.Text.Json.JsonSerializer.Deserialize<List<GuestCartItem>>(guestCartJson)
+                                 ?? new List<GuestCartItem>();
+                foreach (var g in guestItems)
+                {
+                    var existing = await _context.CartItems
+                        .FirstOrDefaultAsync(c => c.UserId == user.Id && c.Title == g.Title);
+                    if (existing != null) { existing.Quantity += g.Quantity; }
+                    else
+                    {
+                        _context.CartItems.Add(new Models.CartItem
+                        {
+                            UserId = user.Id, Title = g.Title, Price = g.Price,
+                            ImageUrl = g.ImageUrl, Quantity = g.Quantity, AddedAt = DateTime.UtcNow
+                        });
+                    }
+                }
+                await _context.SaveChangesAsync();
+                HttpContext.Session.Remove("GuestCart");
+            }
 
             // Log the login action
             _context.AuditLogs.Add(new AuditLog
@@ -148,12 +204,18 @@ namespace BookEase.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Register(string firstName, string lastName, string email, string password, string confirmPassword)
+        public async Task<IActionResult> Register(string firstName, string lastName, string email, string password, string confirmPassword, bool acceptedTerms = false)
         {
             if (string.IsNullOrEmpty(firstName) || string.IsNullOrEmpty(lastName) ||
                 string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
             {
                 ModelState.AddModelError("", "All fields are required");
+                return View("Login");
+            }
+
+            if (!acceptedTerms)
+            {
+                ModelState.AddModelError("", "You must agree to the Terms of Service and Privacy Policy to create an account.");
                 return View("Login");
             }
 
@@ -278,6 +340,12 @@ namespace BookEase.Controllers
                 await _context.SaveChangesAsync();
             }
 
+            if (!user.IsActive)
+            {
+                TempData["GoogleError"] = "This account has been deactivated.";
+                return RedirectToAction("Login");
+            }
+
             if (user.Status != "Active")
             {
                 TempData["GoogleError"] = "Your account has been deactivated. Please contact an administrator.";
@@ -310,6 +378,39 @@ namespace BookEase.Controllers
             HttpContext.Session.SetString("UserRole", user.Role);
             HttpContext.Session.SetString("UserFullName", user.FullName);
 
+            // Merge guest cart into DB cart for this user.
+            var guestCartJson = HttpContext.Session.GetString("GuestCart");
+            if (!string.IsNullOrEmpty(guestCartJson))
+            {
+                var guestItems = System.Text.Json.JsonSerializer.Deserialize<List<GuestCartItem>>(guestCartJson)
+                                 ?? new List<GuestCartItem>();
+                foreach (var g in guestItems)
+                {
+                    var existing = await _context.CartItems
+                        .FirstOrDefaultAsync(c => c.UserId == user.Id && c.Title == g.Title);
+                    if (existing != null)
+                    {
+                        existing.Quantity = Math.Min(99, existing.Quantity + g.Quantity);
+                    }
+                    else
+                    {
+                        _context.CartItems.Add(new CartItem
+                        {
+                            UserId = user.Id,
+                            BookId = g.BookId,
+                            Title = g.Title,
+                            Price = g.Price,
+                            ImageUrl = g.ImageUrl,
+                            Quantity = Math.Max(1, Math.Min(99, g.Quantity)),
+                            AddedAt = DateTime.UtcNow
+                        });
+                    }
+                }
+
+                await _context.SaveChangesAsync();
+                HttpContext.Session.Remove("GuestCart");
+            }
+
             // Force password change for first-time Admin/Staff
             if (user.IsFirstLogin && (user.Role == "Admin" || user.Role == "Staff"))
             {
@@ -328,6 +429,150 @@ namespace BookEase.Controllers
                 "Staff" => RedirectToAction("Dashboard", "Staff"),
                 _ => RedirectToAction("Account", "Customer")
             };
+        }
+
+        [HttpGet]
+        public IActionResult ForgotPassword()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                ModelState.AddModelError(string.Empty, "Please enter your email.");
+                return View();
+            }
+
+            var normalizedEmail = email.Trim().ToLower();
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail && u.IsActive);
+
+            // Always show a generic success message to avoid account enumeration.
+            TempData["ForgotPasswordMessage"] = "If your email is registered, we sent a password reset link.";
+
+            if (user == null)
+            {
+                return RedirectToAction(nameof(ForgotPassword));
+            }
+
+            var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+            user.PasswordResetToken = token;
+            user.PasswordResetRequestedAt = DateTime.UtcNow;
+            user.PasswordResetTokenExpiresAt = DateTime.UtcNow.AddMinutes(30);
+            await _context.SaveChangesAsync();
+
+            var resetUrl = Url.Action(nameof(ResetPassword), "Account", new { token }, Request.Scheme)
+                           ?? $"{Request.Scheme}://{Request.Host}/Account/ResetPassword?token={Uri.EscapeDataString(token)}";
+
+            try
+            {
+                await _emailService.SendPasswordResetEmailAsync(user.Email, user.FullName, resetUrl);
+            }
+            catch
+            {
+                // Keep generic success for user flow; keep debug fallback for localhost.
+                if (HttpContext.Request.Host.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase))
+                {
+                    TempData["ForgotPasswordDebugLink"] = resetUrl;
+                }
+            }
+
+            return RedirectToAction(nameof(ForgotPassword));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ResetPassword(string token)
+        {
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                TempData["ResetPasswordError"] = "Invalid password reset link.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            var user = await _context.Users.FirstOrDefaultAsync(u =>
+                u.PasswordResetToken == token &&
+                u.PasswordResetTokenExpiresAt.HasValue &&
+                u.PasswordResetTokenExpiresAt.Value > DateTime.UtcNow);
+
+            if (user == null)
+            {
+                TempData["ResetPasswordError"] = "This password reset link is invalid or expired.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            ViewData["ResetToken"] = token;
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(string token, string newPassword, string confirmPassword)
+        {
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                TempData["ResetPasswordError"] = "Invalid password reset request.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            var user = await _context.Users.FirstOrDefaultAsync(u =>
+                u.PasswordResetToken == token &&
+                u.PasswordResetTokenExpiresAt.HasValue &&
+                u.PasswordResetTokenExpiresAt.Value > DateTime.UtcNow);
+
+            if (user == null)
+            {
+                TempData["ResetPasswordError"] = "This password reset link is invalid or expired.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            if (string.IsNullOrWhiteSpace(newPassword) || string.IsNullOrWhiteSpace(confirmPassword))
+            {
+                ModelState.AddModelError(string.Empty, "All fields are required.");
+                ViewData["ResetToken"] = token;
+                return View();
+            }
+
+            newPassword = newPassword.Trim();
+            confirmPassword = confirmPassword.Trim();
+
+            if (newPassword != confirmPassword)
+            {
+                ModelState.AddModelError(string.Empty, "Passwords do not match.");
+                ViewData["ResetToken"] = token;
+                return View();
+            }
+
+            if (!IsValidPassword(newPassword, out var validationMessage))
+            {
+                ModelState.AddModelError(string.Empty, validationMessage);
+                ViewData["ResetToken"] = token;
+                return View();
+            }
+
+            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+            user.PasswordResetToken = null;
+            user.PasswordResetRequestedAt = null;
+            user.PasswordResetTokenExpiresAt = null;
+
+            _context.AuditLogs.Add(new AuditLog
+            {
+                UserId = user.Id,
+                UserEmail = user.Email,
+                UserRole = user.Role,
+                Action = "Update",
+                Module = "Users",
+                Details = "Password reset via forgot password flow",
+                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1",
+                Timestamp = DateTime.UtcNow
+            });
+
+            await _context.SaveChangesAsync();
+
+            TempData["RegistrationSuccess"] = "Password reset successful. You can now sign in.";
+            return RedirectToAction(nameof(Login));
         }
 
         [HttpGet]
@@ -432,6 +677,38 @@ namespace BookEase.Controllers
             }
             TempData["ProfileSuccess"] = "Password changed successfully!";
             return RedirectToAction("Profile");
+        }
+
+        private static bool IsValidPassword(string password, out string message)
+        {
+            if (password.Length < 12 || password.Length > 16)
+            {
+                message = $"Password must be between 12 and 16 characters. Current length: {password.Length}.";
+                return false;
+            }
+            if (!password.Any(char.IsUpper))
+            {
+                message = "Password must contain at least one uppercase letter.";
+                return false;
+            }
+            if (!password.Any(char.IsLower))
+            {
+                message = "Password must contain at least one lowercase letter.";
+                return false;
+            }
+            if (!password.Any(char.IsDigit))
+            {
+                message = "Password must contain at least one number.";
+                return false;
+            }
+            if (!password.Any(c => !char.IsLetterOrDigit(c)))
+            {
+                message = "Password must contain at least one symbol.";
+                return false;
+            }
+
+            message = string.Empty;
+            return true;
         }
 
         private bool IsUserLoggedIn()

@@ -4,58 +4,63 @@
 }
 
 <!-- Page Header -->
-<div class="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between">
+<div class="be-page-header flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between">
     <div>
-        <h1 class="text-2xl font-bold text-gray-900">Admin Accounts</h1>
-        <p class="mt-1 text-[13px] text-gray-500">Manage administrator accounts</p>
+        <h1 class="text-2xl font-bold text-stone-800">Admin Accounts</h1>
+        <p class="mt-1 text-[13px] text-stone-600/70">Manage administrator accounts</p>
     </div>
-    <button type="button" id="createAdminBtn" class="inline-flex items-center px-4 py-2.5 text-[13px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition shrink-0">
-        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-        Create Admin
-    </button>
+    <div>
+        <button type="button" id="createAdminBtn" class="inline-flex items-center px-4 py-2.5 text-[13px] font-semibold rounded-full be-btn-primary transition shrink-0">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+            Create Admin
+        </button>
+    </div>
 </div>
 
 <!-- Stats Cards -->
-<div class="grid grid-cols-1 gap-4 mb-6 sm:grid-cols-3">
-    <div class="p-5 bg-white border border-gray-200 rounded-xl">
-        <div class="flex items-center justify-between mb-2">
+<div class="sa-kpi-grid-3 mb-6">
+    <div class="be-stat-card sa-kpi-card p-4">
+        <div class="flex items-start justify-between mb-3">
+            <p class="text-[10px] font-semibold tracking-widest uppercase text-gray-500">Total Admins</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
                 <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900" id="statTotal">--</p>
-        <p class="text-[12px] font-medium text-gray-500">Total Admins</p>
+        <p class="text-3xl font-bold text-gray-900 leading-none" id="statTotal">--</p>
+        <p class="mt-2 text-[12px] font-medium text-indigo-600">Management access</p>
     </div>
-    <div class="p-5 bg-white border border-gray-200 rounded-xl">
-        <div class="flex items-center justify-between mb-2">
+    <div class="be-stat-card sa-kpi-card p-4">
+        <div class="flex items-start justify-between mb-3">
+            <p class="text-[10px] font-semibold tracking-widest uppercase text-gray-500">Active</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-50">
                 <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900" id="statActive">--</p>
-        <p class="text-[12px] font-medium text-gray-500">Active</p>
+        <p class="text-3xl font-bold text-gray-900 leading-none" id="statActive">--</p>
+        <p class="mt-2 text-[12px] font-medium text-emerald-600">Operational now</p>
     </div>
-    <div class="p-5 bg-white border border-gray-200 rounded-xl">
-        <div class="flex items-center justify-between mb-2">
+    <div class="be-stat-card sa-kpi-card p-4">
+        <div class="flex items-start justify-between mb-3">
+            <p class="text-[10px] font-semibold tracking-widest uppercase text-gray-500">Inactive</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50">
                 <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900" id="statInactive">--</p>
-        <p class="text-[12px] font-medium text-gray-500">Inactive</p>
+        <p class="text-3xl font-bold text-gray-900 leading-none" id="statInactive">--</p>
+        <p class="mt-2 text-[12px] font-medium text-rose-600">Needs review</p>
     </div>
 </div>
 
 <!-- Search -->
-<div class="p-4 mb-6 bg-white border border-gray-200 rounded-xl">
+<div class="be-card p-5 mb-6">
     <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div class="relative flex-1">
+        <div class="relative w-full lg:max-w-md">
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
             </div>
-            <input type="text" id="searchInput" placeholder="Search by name or email..." class="w-full pl-10 pr-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <input type="text" id="searchInput" placeholder="Search by name or email..." class="sa-filter-control w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400">
         </div>
-        <select id="filterStatus" class="lg:w-40 px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+        <select id="filterStatus" class="sa-filter-control lg:w-40 px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400">
             <option value="">All Status</option>
             <option value="Active">Active</option>
             <option value="Inactive">Inactive</option>
@@ -64,7 +69,7 @@
 </div>
 
 <!-- Admin Table -->
-<div class="overflow-hidden bg-white border border-gray-200 rounded-xl">
+<div class="overflow-hidden be-card">
     <div class="overflow-x-auto">
         <table class="w-full" id="adminTable">
             <thead>
@@ -92,7 +97,7 @@
 <div id="adminModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
     <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20">
         <div id="adminModalBackdrop" class="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75"></div>
-        <div class="relative w-full max-w-lg bg-[rgb(254,243,199)] rounded-xl shadow-xl p-2">
+        <div class="relative w-full max-w-lg rounded-xl shadow-xl p-2" style="background: linear-gradient(135deg, #fef3c7, #fde68a);">
             <div class="bg-white rounded-lg p-6">
                 <div class="flex items-center justify-between mb-5">
                     <h3 id="adminModalTitle" class="text-[16px] font-bold text-gray-900">Create Admin Account</h3>
@@ -105,21 +110,21 @@
                     <div>
                         <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Full Name <span class="text-red-500">*</span></label>
                         <input type="text" id="adminFullName" required minlength="2" maxlength="100"
-                            class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                            class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition"
                             placeholder="e.g. Maria Santos" />
                         <p class="hidden mt-1 text-[11px] text-red-500" id="fullNameError">Full name is required (2-100 characters).</p>
                     </div>
                     <div>
                         <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Email <span class="text-red-500">*</span></label>
                         <input type="email" id="adminEmail" required maxlength="150"
-                            class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                            class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition"
                             placeholder="admin@@bookease.com" />
                         <p class="hidden mt-1 text-[11px] text-red-500" id="emailError">A valid email address is required.</p>
                     </div>
                     <p class="text-[11px] text-gray-400">A secure password will be generated automatically and sent to the admin's Gmail.</p>
                     <div class="flex justify-end gap-3 pt-2">
                         <button type="button" id="adminModalCancelBtn" class="px-4 py-2.5 text-[13px] font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</button>
-                        <button type="submit" id="adminModalSubmitBtn" class="inline-flex items-center px-5 py-2.5 text-[13px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                        <button type="submit" id="adminModalSubmitBtn" class="inline-flex items-center px-5 py-2.5 text-[13px] font-semibold rounded-full be-btn-primary transition disabled:opacity-50 disabled:cursor-not-allowed">
                             <svg id="submitSpinner" class="hidden w-4 h-4 mr-2 animate-spin" viewBox="0 0 24 24" fill="none">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -169,15 +174,15 @@
         admins.forEach(function (u) {
             var date = new Date(u.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
             var statusClass = u.status === 'Active'
-                ? 'text-green-700 bg-green-100'
-                : 'text-red-700 bg-red-100';
+                ? 'text-green-700'
+                : 'text-red-700';
             html += '<tr class="transition hover:bg-gray-50">' +
                 '<td class="px-6 py-4 text-[13px] font-medium text-gray-900">' + escHtml(u.fullName) + '</td>' +
                 '<td class="px-6 py-4 text-[13px] text-gray-600">' + escHtml(u.email) + '</td>' +
-                '<td class="px-6 py-4"><span class="px-2.5 py-1 text-[11px] font-semibold ' + statusClass + ' rounded-full">' + u.status + '</span></td>' +
+                '<td class="px-6 py-4 text-[13px] font-semibold ' + statusClass + '">' + u.status + '</td>' +
                 '<td class="px-6 py-4 text-[13px] text-gray-600">' + date + '</td>' +
                 '<td class="px-6 py-4 text-right"><div class="flex justify-end gap-1.5">' +
-                '<button type="button" onclick="openDeleteModal(\'Are you sure you want to delete ' + escHtml(u.fullName) + '?\', this)" class="px-2.5 py-1.5 text-[11px] font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition">Delete</button>' +
+                '<button type="button" onclick="openDeleteModal(\'Are you sure you want to archive ' + escHtml(u.fullName) + '?\', this)" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-600 border border-red-200 rounded-full hover:bg-red-50 transition"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>Archive</button>' +
                 '</div></td></tr>';
         });
         tbody.innerHTML = html;
@@ -196,11 +201,14 @@
         var searchInput = document.getElementById('searchInput');
         var filterStatus = document.getElementById('filterStatus');
         function applyFilters() {
-            var q = searchInput.value.toLowerCase();
-            var s = filterStatus.value;
+            var q = (searchInput.value || '').trim().toLowerCase();
+            var s = (filterStatus.value || '').toLowerCase();
             var filtered = allAdmins.filter(function (u) {
-                var matchSearch = !q || u.fullName.toLowerCase().indexOf(q) >= 0 || u.email.toLowerCase().indexOf(q) >= 0;
-                var matchStatus = !s || u.status === s;
+                var fullName = ((u && u.fullName) || '').toLowerCase();
+                var email = ((u && u.email) || '').toLowerCase();
+                var status = ((u && u.status) || '').toLowerCase();
+                var matchSearch = !q || fullName.indexOf(q) >= 0 || email.indexOf(q) >= 0;
+                var matchStatus = !s || status === s;
                 return matchSearch && matchStatus;
             });
             renderTable(filtered);

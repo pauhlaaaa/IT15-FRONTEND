@@ -1,18 +1,25 @@
+@inject BookEase.Services.ModuleAccessService ModuleAccess
 @{
     var activeMenu = ViewData["ActiveMenu"] as string ?? "overview";
-    var navActive = "bg-[rgb(254,243,199)] text-gray-900 font-semibold";
-    var navDefault = "text-gray-600 hover:bg-gray-50 hover:text-gray-900";
+    var navActive = "be-nav-active";
+    var navDefault = "be-nav-default";
     var userEmail = Context.Session.GetString("UserEmail") ?? "";
     var displayName = !string.IsNullOrEmpty(userEmail) && userEmail.Contains("@") ? userEmail.Split('@')[0].Replace(".", " ").Trim() : "Customer";
     if (string.IsNullOrEmpty(displayName)) displayName = "Customer";
     var initials = displayName.Length >= 2 ? displayName.Substring(0, 2).ToUpperInvariant() : "CU";
+    var enabledModules = await ModuleAccess.GetEnabledModulesAsync("Customer");
+    var canAccount = enabledModules.Contains(BookEase.Services.ModuleAccessService.AccountManagement);
+    var canOrderBillingInquiry = enabledModules.Contains(BookEase.Services.ModuleAccessService.OrderAndBillingInquiry);
+    var canSupport = enabledModules.Contains(BookEase.Services.ModuleAccessService.SupportRequests);
+    var canReports = enabledModules.Contains(BookEase.Services.ModuleAccessService.SelfServiceReports);
+    var canBilling = enabledModules.Contains(BookEase.Services.ModuleAccessService.BillingAndInvoiceManagement);
 }
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
     <title>@ViewData["Title"] - BookEase</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,40 +42,100 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <style>
         * { font-family: 'Poppins', sans-serif; }
+        .cu-header {
+            transition: box-shadow 0.2s ease;
+        }
         .cu-navbar { background: rgb(254, 243, 199); border-bottom: 1px solid #fde68a; }
-        .cu-search:focus { box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+        .cu-brand { color: #b45309; }
+        .cu-search:focus { box-shadow: 0 0 0 3px rgba(245,158,11,0.2); }
+        .cu-search::placeholder { color: #9ca3af; opacity: 1; }
         .cu-profile-dd { display: none; }
         .cu-profile-trigger:hover .cu-profile-dd, .cu-profile-dd:hover { display: block; }
-        .cu-main-bg { background-color: #f9fafb; }
-        #cuSidebar { background: #ffffff; border-right: 1px solid #f0f0f0; }
-        .cu-main-bg .bg-white { border-color: #e5e7eb !important; box-shadow: 0 1px 2px 0 rgba(0,0,0,0.03) !important; }
+        .cu-main-bg { background-color: #f5f0e8; }
+        #cuSidebar { background: #faf9f6; border-right: 1px solid #e8e0d4; }
+        .cu-main-bg .bg-white { border-color: #e8e0d4 !important; box-shadow: 0 1px 2px 0 rgba(0,0,0,0.03) !important; }
         .cu-main-content::-webkit-scrollbar { width: 5px; }
         .cu-main-content::-webkit-scrollbar-track { background: transparent; }
         .cu-main-content::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 4px; }
         .cu-main-content::-webkit-scrollbar-thumb:hover { background: #d1d5db; }
-        .cu-main-bg table thead tr { background-color: #f9fafb; }
+        .cu-main-bg table thead tr { background-color: #f5f0e8; }
         .cu-main-bg table thead th { color: #6b7280; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
         .cu-main-bg table tbody tr { transition: background-color 0.15s; }
-        .cu-main-bg table tbody tr:hover { background-color: #f9fafb; }
+        .cu-main-bg table tbody tr:hover { background-color: #f5f0e8; }
+        .customer-theme .bg-blue-600 { background: linear-gradient(135deg, #f59e0b, #d97706) !important; border-color: #d97706 !important; color: #fff !important; }
+        .customer-theme .hover\:bg-blue-700:hover { background: linear-gradient(135deg, #d97706, #b45309) !important; border-color: #b45309 !important; color: #fff !important; }
+        .customer-theme .bg-blue-50 { background-color: #fff8eb !important; }
+        .customer-theme .bg-blue-100 { background-color: #ffedd5 !important; }
+        .customer-theme .border-blue-200 { border-color: #fcd9a4 !important; }
+        .customer-theme .border-blue-300 { border-color: #f9c67a !important; }
+        .customer-theme .border-blue-600 { border-color: #d97706 !important; }
+        .customer-theme .hover\:bg-blue-50:hover { background-color: #fff3db !important; }
+        .customer-theme .focus\:border-blue-500:focus { border-color: #d97706 !important; }
+        .customer-theme .focus\:ring-blue-500:focus { --tw-ring-color: rgba(245, 158, 11, 0.35) !important; }
+        .customer-theme .ring-blue-100 { --tw-ring-color: rgba(245, 158, 11, 0.22) !important; }
+        .customer-theme .text-blue-600, .customer-theme .text-blue-700 { color: #b45309 !important; }
+        .customer-theme .hover\:text-blue-600:hover, .customer-theme .hover\:text-blue-700:hover { color: #92400e !important; }
+        .status-text { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.01em; }
+        .status-success { color: #15803d; }
+        .status-warning { color: #b45309; }
+        .status-danger { color: #dc2626; }
+        .status-info { color: #4f46e5; }
+        .status-processing { color: #2563eb; }
+        .cu-main-content .be-card,
+        .cu-main-content .be-stat-card,
+        .cu-main-content .be-order-card,
+        .cu-main-content .bg-white.rounded-xl.border {
+            background: #ffffff !important;
+            border: 1px solid #e8decd !important;
+            border-radius: 1rem !important;
+            box-shadow: 0 2px 8px rgba(120, 100, 70, 0.06) !important;
+            min-height: 0;
+            height: auto;
+        }
+        .cu-main-content .be-card:hover,
+        .cu-main-content .be-stat-card:hover,
+        .cu-main-content .be-order-card:hover {
+            box-shadow: 0 8px 20px rgba(120, 100, 70, 0.1) !important;
+        }
+        .cu-main-content .grid > .be-card,
+        .cu-main-content .grid > .be-stat-card {
+            height: 100%;
+        }
+        .cu-main-content .cu-card-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+        .cu-main-content .cu-card-text {
+            font-size: 0.78rem;
+            color: #6b7280;
+            line-height: 1.45;
+        }
+        .cu-clamp-2 {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+        }
     </style>
 </head>
-<body class="font-poppins bg-white text-base">
-    <div class="min-h-screen bg-white">
+<body class="customer-theme font-poppins text-base" style="background-color: #f5f0e8;">
+    <div class="min-h-screen" style="background-color: #f5f0e8;">
 
         <!-- ═══════════ TOP NAVBAR (cream, same as homepage) ═══════════ -->
-        <header class="fixed top-0 left-0 right-0 z-50 cu-navbar" style="overflow:visible;">
+        <header id="cuHeader" class="cu-header fixed top-0 left-0 right-0 z-50 cu-navbar" style="overflow:visible;">
             <div class="max-w-[1800px] mx-auto px-4" style="overflow:visible;">
                 <div class="flex items-center justify-between h-14" style="overflow:visible;">
                     <!-- Left: Logo -->
                     <a href="/" class="flex items-center space-x-2 flex-shrink-0">
                         <img src="~/images/logo.png" alt="BookEase" class="w-8 h-8 object-contain rounded-full" />
-                        <span class="text-lg font-bold text-blue-700">BookEase</span>
+                        <span class="text-lg font-bold cu-brand">BookEase</span>
                     </a>
 
                     <!-- Center: Search -->
                     <div class="flex-1 max-w-xl mx-6 hidden md:block">
                         <form asp-controller="Customer" asp-action="Search" method="get" class="flex">
-                            <input type="text" name="q" placeholder="Search books, authors, ISBN..." class="cu-search flex-1 px-4 py-2 text-[13px] rounded-l-lg border border-gray-300 border-r-0 outline-none bg-white text-gray-900 placeholder-gray-400 focus:border-blue-500" />
+                            <input type="text" name="q" placeholder="Search books, authors, ISBN..." class="cu-search flex-1 px-4 py-2 text-[13px] rounded-l-lg border border-gray-300 border-r-0 outline-none bg-white text-gray-900 placeholder-gray-400 focus:border-amber-500" />
                             <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 rounded-r-lg transition">
                                 <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                             </button>
@@ -77,12 +144,12 @@
 
                     <!-- Right: Cart + Notifications + Profile -->
                     <div class="flex items-center space-x-2 flex-shrink-0" style="overflow:visible;">
-                        <a href="/Cart" class="relative text-gray-700 hover:text-blue-700 transition p-1.5" title="Cart">
+                        <a href="/Cart" class="relative text-gray-700 hover:text-amber-700 transition p-1.5" title="Cart">
                             <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                            <span class="absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 rounded-full leading-none">0</span>
+                            @await Component.InvokeAsync("CartSummary")
                         </a>
                         <div class="relative" id="cuNotifContainer">
-                            <button id="cuNotifBellBtn" class="relative text-gray-700 hover:text-blue-700 transition p-1.5" title="Notifications">
+                            <button id="cuNotifBellBtn" class="relative text-gray-700 hover:text-amber-700 transition p-1.5" title="Notifications">
                                 <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
                                 <span id="cuNotifBadge" class="absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 rounded-full leading-none" style="display:none;">0</span>
                             </button>
@@ -95,7 +162,7 @@
                                     <div class="px-4 py-6 text-center text-[12px] text-gray-400">Loading...</div>
                                 </div>
                                 <div class="px-4 py-2.5 border-t border-gray-100 text-center">
-                                    <a href="/Customer/Orders" class="text-[12px] font-medium text-blue-600 hover:text-blue-700">View all orders</a>
+                                    <a href="/Customer/Orders" class="text-[12px] font-medium text-amber-700 hover:text-amber-800">View all orders</a>
                                 </div>
                             </div>
                         </div>
@@ -105,7 +172,7 @@
                         <!-- Profile Dropdown (always logged in on customer pages) -->
                         <div class="relative cu-profile-trigger">
                             <button class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-black/5 transition">
-                                <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
+                                <div class="w-8 h-8 rounded-full be-avatar flex items-center justify-center">
                                     <span class="text-[12px] font-bold text-white leading-none">@initials</span>
                                 </div>
                                 <span class="text-[13px] font-medium text-gray-700 hidden md:block">@displayName</span>
@@ -113,7 +180,7 @@
                             </button>
                             <div class="cu-profile-dd absolute right-0 top-full mt-1 w-56 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-[999]">
                                 <div class="flex items-center gap-3 px-4 py-3 border-b border-gray-100">
-                                    <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center flex-shrink-0">
+                                    <div class="w-10 h-10 rounded-full be-avatar flex items-center justify-center flex-shrink-0">
                                         <span class="text-[14px] font-bold text-white">@initials</span>
                                     </div>
                                     <div class="min-w-0">
@@ -122,22 +189,34 @@
                                     </div>
                                 </div>
                                 <div class="py-1">
-                                    <a asp-controller="Customer" asp-action="Account" class="flex items-center gap-3 px-4 py-2 text-[13px] text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition">
-                                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-                                        My Account
-                                    </a>
-                                    <a asp-controller="Customer" asp-action="Orders" class="flex items-center gap-3 px-4 py-2 text-[13px] text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition">
-                                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
-                                        My Orders
-                                    </a>
-                                    <a asp-controller="Customer" asp-action="Invoices" class="flex items-center gap-3 px-4 py-2 text-[13px] text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition">
-                                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                        My Invoices
-                                    </a>
-                                    <a asp-controller="Customer" asp-action="Support" class="flex items-center gap-3 px-4 py-2 text-[13px] text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition">
-                                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                                        Support Center
-                                    </a>
+                                    @if (canAccount)
+                                    {
+                                        <a asp-controller="Customer" asp-action="Account" class="flex items-center gap-3 px-4 py-2 text-[13px] text-gray-700 hover:bg-amber-50 hover:text-amber-700 transition">
+                                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                            My Account
+                                        </a>
+                                    }
+                                    @if (canOrderBillingInquiry)
+                                    {
+                                        <a asp-controller="Customer" asp-action="Orders" class="flex items-center gap-3 px-4 py-2 text-[13px] text-gray-700 hover:bg-amber-50 hover:text-amber-700 transition">
+                                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                                            My Orders
+                                        </a>
+                                    }
+                                    @if (canBilling)
+                                    {
+                                        <a asp-controller="Customer" asp-action="Invoices" class="flex items-center gap-3 px-4 py-2 text-[13px] text-gray-700 hover:bg-amber-50 hover:text-amber-700 transition">
+                                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                            My Invoices
+                                        </a>
+                                    }
+                                    @if (canSupport)
+                                    {
+                                        <a asp-controller="Customer" asp-action="Support" class="flex items-center gap-3 px-4 py-2 text-[13px] text-gray-700 hover:bg-amber-50 hover:text-amber-700 transition">
+                                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                                            Support Center
+                                        </a>
+                                    }
                                 </div>
                                 <div class="border-t border-gray-100 py-1">
                                     <a asp-controller="Account" asp-action="Logout" class="flex items-center gap-3 px-4 py-2 text-[13px] text-red-600 hover:bg-red-50 transition">
@@ -172,53 +251,76 @@
                     <!-- Navigation -->
                     <div class="sidebar-nav-section">
                         <nav class="space-y-0.5">
-                            <a asp-controller="Customer" asp-action="Account" data-tooltip="Dashboard"
-                               class="flex items-center px-3 py-2 space-x-3 text-[13px] rounded-lg transition-all duration-150 @(activeMenu == "overview" ? navActive : navDefault)">
-                                <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-                                <span>Dashboard</span>
-                            </a>
+                            <p class="px-3 pt-1 pb-1 text-[10px] font-semibold tracking-widest text-amber-600/60 uppercase">System</p>
+                            @if (canAccount)
+                            {
+                                <a asp-controller="Customer" asp-action="Account" data-tooltip="Dashboard"
+                                   class="flex items-center px-3 py-2 space-x-3 text-[13px] rounded-lg transition-all duration-150 @(activeMenu == "overview" ? navActive : navDefault)">
+                                    <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                                    <span>Dashboard</span>
+                                </a>
+                            }
 
-                            <a asp-controller="Customer" asp-action="Orders" data-tooltip="Orders"
-                               class="flex items-center px-3 py-2 space-x-3 text-[13px] rounded-lg transition-all duration-150 @(activeMenu == "orders" ? navActive : navDefault)">
-                                <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
-                                <span>My Orders</span>
-                            </a>
+                            @if (canAccount)
+                            {
+                                <a asp-controller="Customer" asp-action="Addresses" data-tooltip="Addresses"
+                                   class="flex items-center px-3 py-2 space-x-3 text-[13px] rounded-lg transition-all duration-150 @(activeMenu == "addresses" ? navActive : navDefault)">
+                                    <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                    <span>Saved Addresses</span>
+                                </a>
+                            }
 
-                            <a asp-controller="Customer" asp-action="Invoices" data-tooltip="Invoices"
-                               class="flex items-center px-3 py-2 space-x-3 text-[13px] rounded-lg transition-all duration-150 @(activeMenu == "invoices" ? navActive : navDefault)">
-                                <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                <span>My Invoices</span>
-                            </a>
+                            @if (canAccount)
+                            {
+                                <a asp-controller="Customer" asp-action="ChangePassword" data-tooltip="Password"
+                                   class="flex items-center px-3 py-2 space-x-3 text-[13px] rounded-lg transition-all duration-150 @(activeMenu == "password" ? navActive : navDefault)">
+                                    <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                                    <span>Change Password</span>
+                                </a>
+                            }
 
-                            <a asp-controller="Customer" asp-action="PaymentHistory" data-tooltip="Payments"
-                               class="flex items-center px-3 py-2 space-x-3 text-[13px] rounded-lg transition-all duration-150 @(activeMenu == "payments" ? navActive : navDefault)">
-                                <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
-                                <span>Payment History</span>
-                            </a>
+                            <p class="px-3 pt-3 pb-1 text-[10px] font-semibold tracking-widest text-amber-600/60 uppercase">Operations</p>
+                            @if (canOrderBillingInquiry)
+                            {
+                                <a asp-controller="Customer" asp-action="Orders" data-tooltip="Orders"
+                                   class="flex items-center px-3 py-2 space-x-3 text-[13px] rounded-lg transition-all duration-150 @(activeMenu == "orders" ? navActive : navDefault)">
+                                    <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                                    <span>My Orders</span>
+                                </a>
+                            }
 
-                            <a asp-controller="Customer" asp-action="Addresses" data-tooltip="Addresses"
-                               class="flex items-center px-3 py-2 space-x-3 text-[13px] rounded-lg transition-all duration-150 @(activeMenu == "addresses" ? navActive : navDefault)">
-                                <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                                <span>Saved Addresses</span>
-                            </a>
+                            @if (canBilling)
+                            {
+                                <a asp-controller="Customer" asp-action="Invoices" data-tooltip="Invoices"
+                                   class="flex items-center px-3 py-2 space-x-3 text-[13px] rounded-lg transition-all duration-150 @(activeMenu == "invoices" ? navActive : navDefault)">
+                                    <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                    <span>My Invoices</span>
+                                </a>
 
-                            <a asp-controller="Customer" asp-action="Support" data-tooltip="Support"
-                               class="flex items-center px-3 py-2 space-x-3 text-[13px] rounded-lg transition-all duration-150 @(activeMenu == "support" ? navActive : navDefault)">
-                                <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                                <span>Support Tickets</span>
-                            </a>
+                                <a asp-controller="Customer" asp-action="PaymentHistory" data-tooltip="Payments"
+                                   class="flex items-center px-3 py-2 space-x-3 text-[13px] rounded-lg transition-all duration-150 @(activeMenu == "payments" ? navActive : navDefault)">
+                                    <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                                    <span>Payment History</span>
+                                </a>
+                            }
 
-                            <a asp-controller="Customer" asp-action="PurchaseReports" data-tooltip="Reports"
-                               class="flex items-center px-3 py-2 space-x-3 text-[13px] rounded-lg transition-all duration-150 @(activeMenu == "reports" ? navActive : navDefault)">
-                                <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-                                <span>Purchase Reports</span>
-                            </a>
+                            @if (canSupport)
+                            {
+                                <a asp-controller="Customer" asp-action="Support" data-tooltip="Support"
+                                   class="flex items-center px-3 py-2 space-x-3 text-[13px] rounded-lg transition-all duration-150 @(activeMenu == "support" ? navActive : navDefault)">
+                                    <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                                    <span>Support Tickets</span>
+                                </a>
+                            }
 
-                            <a asp-controller="Customer" asp-action="ChangePassword" data-tooltip="Password"
-                               class="flex items-center px-3 py-2 space-x-3 text-[13px] rounded-lg transition-all duration-150 @(activeMenu == "password" ? navActive : navDefault)">
-                                <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-                                <span>Change Password</span>
-                            </a>
+                            @if (canReports)
+                            {
+                                <a asp-controller="Customer" asp-action="PurchaseReports" data-tooltip="Reports"
+                                   class="flex items-center px-3 py-2 space-x-3 text-[13px] rounded-lg transition-all duration-150 @(activeMenu == "reports" ? navActive : navDefault)">
+                                    <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                                    <span>Purchase Reports</span>
+                                </a>
+                            }
                         </nav>
                     </div>
 
@@ -226,7 +328,7 @@
             </div>
 
             <!-- ═══════════ MAIN CONTENT ═══════════ -->
-            <main class="flex-1 p-8 cu-main-bg cu-main-content" style="max-height:calc(100vh - 56px); overflow-y:auto;">
+            <main id="cuMainContent" class="flex-1 p-8 cu-main-bg cu-main-content" style="max-height:calc(100vh - 56px); overflow-y:auto;">
                 <div class="max-w-7xl mx-auto">
                     @RenderBody()
                 </div>
@@ -247,10 +349,38 @@
             var notifCountLabel = document.getElementById('cuNotifCountLabel');
             var isDropdownOpen = false;
 
+            function getReadNotifications() {
+                try {
+                    var raw = localStorage.getItem('be-customer-read-notifs');
+                    return raw ? JSON.parse(raw) : [];
+                } catch (_) {
+                    return [];
+                }
+            }
+
+            function saveReadNotifications(items) {
+                localStorage.setItem('be-customer-read-notifs', JSON.stringify(items));
+            }
+
+            function getNotificationKey(n) {
+                return (n.link || '') + '|' + (n.message || '');
+            }
+
+            function markNotificationsRead(notifications) {
+                if (!notifications || notifications.length === 0) return;
+                var seen = getReadNotifications();
+                notifications.forEach(function (n) {
+                    var key = getNotificationKey(n);
+                    if (seen.indexOf(key) === -1) seen.push(key);
+                });
+                if (seen.length > 300) seen = seen.slice(seen.length - 300);
+                saveReadNotifications(seen);
+            }
+
             function showDropdown() {
                 dropdown.style.display = 'block';
                 isDropdownOpen = true;
-                loadCuNotifications();
+                loadCuNotifications(true);
             }
 
             function hideDropdown() {
@@ -291,28 +421,51 @@
                 return '<div class="flex-shrink-0 w-9 h-9 rounded-full ' + cls + ' flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">' + (icons[type] || icons.order) + '</svg></div>';
             }
 
-            function loadCuNotifications() {
+            function loadCuNotifications(markAsViewed) {
                 fetch('/Home/GetCustomerNotifications')
                     .then(function (r) { return r.json(); })
                     .then(function (data) {
-                        if (data.count > 0) {
-                            badge.textContent = data.count > 9 ? '9+' : data.count;
+                        var seen = new Set(getReadNotifications());
+                        var unread = (data.notifications || []).filter(function (n) {
+                            return !seen.has(getNotificationKey(n));
+                        });
+
+                        if (unread.length > 0) {
+                            badge.textContent = unread.length > 9 ? '9+' : unread.length;
                             badge.style.display = 'flex';
                         } else {
                             badge.style.display = 'none';
                         }
-                        notifCountLabel.textContent = data.count + ' notification' + (data.count !== 1 ? 's' : '');
-                        if (data.notifications.length === 0) {
+                        notifCountLabel.textContent = unread.length + ' notification' + (unread.length !== 1 ? 's' : '');
+                        if (unread.length === 0) {
                             notifList.innerHTML = '<div class="px-4 py-8 text-center"><svg class="w-10 h-10 mx-auto text-gray-200 mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg><p class="text-[12px] text-gray-400">No new notifications</p></div>';
                         } else {
                             var html = '';
-                            data.notifications.forEach(function (n) {
-                                html += '<a href="' + n.link + '" class="flex items-start gap-3 px-4 py-3 hover:bg-gray-50 transition border-b border-gray-50 last:border-0">';
+                            unread.forEach(function (n) {
+                                var key = encodeURIComponent(getNotificationKey(n));
+                                html += '<a href="' + n.link + '" data-notif-key="' + key + '" class="flex items-start gap-3 px-4 py-3 hover:bg-gray-50 transition border-b border-gray-50 last:border-0">';
                                 html += getCuNotifIcon(n.icon);
                                 html += '<div class="min-w-0 flex-1"><p class="text-[12px] text-gray-700 leading-snug">' + n.message + '</p><p class="text-[10px] text-gray-400 mt-0.5">' + n.time + '</p></div>';
                                 html += '</a>';
                             });
                             notifList.innerHTML = html;
+                            notifList.querySelectorAll('a[data-notif-key]').forEach(function (link) {
+                                link.addEventListener('click', function () {
+                                    var key = decodeURIComponent(link.getAttribute('data-notif-key') || '');
+                                    if (!key) return;
+                                    var seenList = getReadNotifications();
+                                    if (seenList.indexOf(key) === -1) {
+                                        seenList.push(key);
+                                        saveReadNotifications(seenList);
+                                    }
+                                });
+                            });
+
+                            if (markAsViewed) {
+                                markNotificationsRead(unread);
+                                badge.style.display = 'none';
+                                notifCountLabel.textContent = '0 notifications';
+                            }
                         }
                     })
                     .catch(function () {

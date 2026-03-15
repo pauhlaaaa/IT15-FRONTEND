@@ -40,6 +40,7 @@
         display: none;
     }
     #appSidebar.collapsed nav a > span,
+    #appSidebar.collapsed nav button > span,
     #appSidebar.collapsed .sidebar-logout > span,
     #cuSidebar.collapsed nav a > span,
     #cuSidebar.collapsed .sidebar-logout > span {
@@ -48,33 +49,43 @@
     /* Hide submenu toggle button text when collapsed */
     #appSidebar.collapsed .sidebar-submenu-toggle span,
     #appSidebar.collapsed .sidebar-submenu-toggle .sa-arrow,
-    #appSidebar.collapsed button[onclick*="toggleSASubmenu"] span,
-    #appSidebar.collapsed button[onclick*="toggleSASubmenu"] .sa-arrow {
+    #appSidebar.collapsed button[onclick*="toggleAdminSubmenu"] span,
+    #appSidebar.collapsed button[onclick*="toggleAdminSubmenu"] .sa-arrow,
+    #appSidebar.collapsed button[onclick*="toggleStaffSubmenu"] span,
+    #appSidebar.collapsed button[onclick*="toggleStaffSubmenu"] .sa-arrow {
         display: none;
     }
     /* Center submenu toggle buttons when collapsed */
     #appSidebar.collapsed .sidebar-submenu-toggle,
-    #appSidebar.collapsed button[onclick*="toggleSASubmenu"] {
+    #appSidebar.collapsed button[onclick*="toggleAdminSubmenu"],
+    #appSidebar.collapsed button[onclick*="toggleStaffSubmenu"] {
         justify-content: center;
         padding-left: 0.75rem;
         padding-right: 0.75rem;
     }
     #appSidebar.collapsed .sidebar-submenu-toggle > div,
-    #appSidebar.collapsed button[onclick*="toggleSASubmenu"] > div {
+    #appSidebar.collapsed button[onclick*="toggleAdminSubmenu"] > div,
+    #appSidebar.collapsed button[onclick*="toggleStaffSubmenu"] > div {
         justify-content: center;
     }
     #appSidebar.collapsed .sidebar-submenu-toggle > div > span,
-    #appSidebar.collapsed button[onclick*="toggleSASubmenu"] > div > span {
+    #appSidebar.collapsed button[onclick*="toggleAdminSubmenu"] > div > span,
+    #appSidebar.collapsed button[onclick*="toggleStaffSubmenu"] > div > span {
         display: none;
     }
     /* Center nav icons */
     #appSidebar.collapsed nav a,
+    #appSidebar.collapsed nav button,
     #appSidebar.collapsed .sidebar-logout,
     #cuSidebar.collapsed nav a,
     #cuSidebar.collapsed .sidebar-logout {
         justify-content: center;
         padding-left: 0.75rem;
         padding-right: 0.75rem;
+    }
+    #appSidebar.collapsed nav button {
+        gap: 0;
+        column-gap: 0;
     }
     #appSidebar.collapsed nav a > svg,
     #appSidebar.collapsed .sidebar-logout > svg,

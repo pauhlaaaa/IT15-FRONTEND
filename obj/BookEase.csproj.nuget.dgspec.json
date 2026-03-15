@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\user\\source\\repos\\BookEase\\BookEase\\BookEase.csproj": {}
+    "D:\\Project\\BookEase\\BookEase.csproj": {}
   },
   "projects": {
-    "C:\\Users\\user\\source\\repos\\BookEase\\BookEase\\BookEase.csproj": {
+    "D:\\Project\\BookEase\\BookEase.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\user\\source\\repos\\BookEase\\BookEase\\BookEase.csproj",
+        "projectUniqueName": "D:\\Project\\BookEase\\BookEase.csproj",
         "projectName": "BookEase",
-        "projectPath": "C:\\Users\\user\\source\\repos\\BookEase\\BookEase\\BookEase.csproj",
+        "projectPath": "D:\\Project\\BookEase\\BookEase.csproj",
         "packagesPath": "C:\\Users\\user\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\user\\source\\repos\\BookEase\\BookEase\\obj\\",
+        "outputPath": "D:\\Project\\BookEase\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

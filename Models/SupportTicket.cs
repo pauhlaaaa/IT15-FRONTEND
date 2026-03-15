@@ -25,9 +25,15 @@ namespace BookEase.Models
         [StringLength(2000)]
         public string Description { get; set; } = "";
 
+        [StringLength(2000)]
+        public string Message { get; set; } = "";
+
+        [StringLength(2000)]
+        public string? StaffReply { get; set; }
+
         [Required]
         [StringLength(30)]
-        public string Status { get; set; } = "Open"; // Open, In Progress, Resolved, Closed
+        public string Status { get; set; } = "Pending"; // Pending, In Review, Return Authorized, Replied, Closed
 
         [StringLength(20)]
         public string Priority { get; set; } = "Normal"; // Low, Normal, High, Urgent
@@ -42,7 +48,12 @@ namespace BookEase.Models
         [ForeignKey("OrderId")]
         public Order? Order { get; set; }
 
+        [StringLength(500)]
+        public string? AttachmentPath { get; set; }
+
         public List<TicketReply> Replies { get; set; } = new();
+        public bool IsActive { get; set; } = true;
+        public bool IsViewed { get; set; } = false;
     }
 
     [Table("TicketReplies")]

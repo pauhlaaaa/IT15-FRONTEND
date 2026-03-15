@@ -22,17 +22,25 @@ namespace BookEase.Models
 
         [Required]
         [StringLength(30)]
-        public string PaymentStatus { get; set; } = "Pending"; // Pending, Paid, Failed, Refunded
+        public string PaymentStatus { get; set; } = "Pending"; // Pending, Paid, Failed, Refunded, Voided
 
         [Required]
         [StringLength(30)]
-        public string ShippingStatus { get; set; } = "Pending"; // Pending, Processing, Shipped, Delivered, Cancelled
+        public string ShippingStatus { get; set; } = "Pending"; // Pending, Processing, Shipped, Delivered, Returned, Cancellation Requested, In Review, Cancelled
+
+        public DateTime? ShippedDate { get; set; }
+        public DateTime? DeliveredDate { get; set; }
+        [StringLength(1000)]
+        public string? CancellationReason { get; set; }
 
         [ForeignKey("UserId")]
         public User? User { get; set; }
 
         public List<OrderItem> Items { get; set; } = new();
         public List<Payment> Payments { get; set; } = new();
+        public bool IsActive { get; set; } = true;
+        public bool InventorySynced { get; set; } = false;
+        public bool InventoryReversed { get; set; } = false;
     }
 
     [Table("OrderItems")]

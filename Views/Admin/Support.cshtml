@@ -19,52 +19,69 @@
     </div>
 }
 
-<div class="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between">
+<div class="flex flex-col gap-4 mb-8 be-page-header sm:flex-row sm:items-center sm:justify-between">
     <div>
         <h1 class="text-2xl font-bold text-gray-900">Support Monitoring</h1>
-        <p class="mt-1 text-[13px] text-gray-500">Monitor and manage customer support tickets</p>
-    </div>
-    <div class="flex items-center gap-3">
-        <a href="@Url.Action("ExportSupportExcel", "Admin")"
-           class="inline-flex items-center px-4 py-2.5 text-[13px] font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition shrink-0">
-            <svg class="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-            Export Excel
-        </a>
-        <a href="@Url.Action("ExportSupportPdf", "Admin")"
-           class="inline-flex items-center px-5 py-2.5 text-[13px] font-semibold text-white rounded-lg hover:opacity-90 transition shrink-0"
-           style="background-color: #2D60FF; border-radius: 8px;">
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-            Generate Monthly Report
-        </a>
+        <p class="mt-1 text-[13px] text-gray-500">Monitor staff responses and customer conversations</p>
     </div>
 </div>
 
 <!-- Stats Row -->
-<div class="grid grid-cols-2 gap-4 mb-6 lg:grid-cols-5">
-    <div class="p-5 bg-white border border-gray-200 rounded-xl">
-        <p class="text-2xl font-bold text-gray-900">@totalCount</p>
-        <p class="text-[12px] font-medium text-gray-500">Total Tickets</p>
+<div class="ad-stats-grid ad-stats-5 mb-6">
+    <div class="be-stat-card ad-stat-card border-l-4 border-blue-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Total Tickets</p>
+            <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-blue-50">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+            </div>
+        </div>
+        <p class="ad-stat-value text-gray-900">@totalCount</p>
+        <p class="ad-stat-note text-blue-700">All support items</p>
     </div>
-    <div class="p-5 bg-white border border-gray-200 rounded-xl">
-        <p class="text-2xl font-bold text-blue-600">@openCount</p>
-        <p class="text-[12px] font-medium text-gray-500">Open</p>
+    <div class="be-stat-card ad-stat-card border-l-4 border-sky-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Pending</p>
+            <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-sky-50">
+                <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+        </div>
+        <p class="ad-stat-value text-sky-600">@openCount</p>
+        <p class="ad-stat-note text-sky-700">New requests</p>
     </div>
-    <div class="p-5 bg-white border border-gray-200 rounded-xl">
-        <p class="text-2xl font-bold text-amber-600">@inProgressCount</p>
-        <p class="text-[12px] font-medium text-gray-500">In Progress</p>
+    <div class="be-stat-card ad-stat-card border-l-4 border-amber-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Replied</p>
+            <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-amber-50">
+                <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            </div>
+        </div>
+        <p class="ad-stat-value text-amber-600">@inProgressCount</p>
+        <p class="ad-stat-note text-amber-700">In progress</p>
     </div>
-    <div class="p-5 bg-white border border-gray-200 rounded-xl">
-        <p class="text-2xl font-bold text-green-600">@resolvedCount</p>
-        <p class="text-[12px] font-medium text-gray-500">Resolved</p>
+    <div class="be-stat-card ad-stat-card border-l-4 border-green-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Resolved</p>
+            <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-green-50">
+                <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+        </div>
+        <p class="ad-stat-value text-green-600">@resolvedCount</p>
+        <p class="ad-stat-note text-green-700">Resolved items</p>
     </div>
-    <div class="p-5 bg-white border border-gray-200 rounded-xl">
-        <p class="text-2xl font-bold text-gray-600">@closedCount</p>
-        <p class="text-[12px] font-medium text-gray-500">Closed</p>
+    <div class="be-stat-card ad-stat-card border-l-4 border-gray-400">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Closed</p>
+            <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-gray-100">
+                <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </div>
+        </div>
+        <p class="ad-stat-value text-gray-600">@closedCount</p>
+        <p class="ad-stat-note text-gray-600">Finalized</p>
     </div>
 </div>
 
 <!-- Tickets Table -->
-<div class="overflow-hidden bg-white border border-gray-200 rounded-xl">
+<div class="overflow-hidden be-card">
     <div class="overflow-x-auto">
         <table class="w-full" id="ticketsTable">
             <thead>
@@ -85,53 +102,34 @@
                 }
                 @foreach (var t in tickets)
                 {
-                    var priClass = t.Priority switch { "High" => "text-amber-700 bg-amber-100", "Urgent" => "text-red-700 bg-red-100", "Normal" => "text-blue-700 bg-blue-100", _ => "text-gray-700 bg-gray-100" };
-                    var statClass = t.Status switch { "Open" => "text-blue-700 bg-blue-100", "In Progress" => "text-amber-700 bg-amber-100", "Resolved" => "text-green-700 bg-green-100", "Closed" => "text-gray-600 bg-gray-200", _ => "text-gray-700 bg-gray-100" };
+                    var canArchive = t.Status == "Closed" || t.Status == "Resolved" || t.Status == "Rejected";
+                    var priClass = t.Priority switch { "High" => "text-amber-700", "Urgent" => "text-red-700", "Normal" => "text-blue-700", _ => "text-gray-700" };
+                    var statClass = t.Status switch { "Pending" => "text-amber-700", "In Review" => "text-indigo-700", "Replied" => "text-blue-700", "Closed" => "text-green-700", _ => "text-gray-700" };
                     var customerName = t.User?.FullName ?? "Unknown";
                     <tr class="hover:bg-gray-50 ticket-row">
                         <td class="px-5 py-4 text-[13px] font-medium text-blue-600">@t.TicketNumber</td>
                         <td class="px-5 py-4 text-[13px] text-gray-900">@customerName</td>
                         <td class="px-5 py-4 text-[13px] text-gray-600 max-w-[200px] truncate">@t.Subject</td>
-                        <td class="px-5 py-4"><span class="px-2 py-0.5 text-[11px] font-semibold @priClass rounded-full">@t.Priority</span></td>
-                        <td class="px-5 py-4"><span class="px-2 py-0.5 text-[11px] font-semibold @statClass rounded-full">@t.Status</span></td>
+                        <td class="px-5 py-4"><span class="text-[11px] font-semibold @priClass">@t.Priority</span></td>
+                        <td class="px-5 py-4"><span class="text-[11px] font-semibold @statClass">@t.Status</span></td>
                         <td class="px-5 py-4 text-[13px] text-gray-500">@t.CreatedDate.ToString("MMM dd, yyyy")</td>
                         <td class="px-5 py-4">
-                            <div class="relative inline-block text-left w-full flex justify-center">
-                                <button type="button" onclick="event.stopPropagation(); toggleTktMenu(this)" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
-                                    Actions <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                                </button>
-                                <div class="absolute right-0 z-20 mt-8 w-48 py-1 bg-white border border-gray-200 rounded-lg shadow-lg hidden tkt-menu max-h-60 overflow-y-auto" onclick="event.stopPropagation()">
-                                    <p class="px-4 py-1.5 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Change Status</p>
-                                    @foreach (var s in new[] { "Open", "In Progress", "Resolved", "Closed" })
-                                    {
-                                        if (t.Status != s)
-                                        {
-                                            <form method="post" asp-controller="Admin" asp-action="UpdateTicketStatus" class="inline">
-                                                <input type="hidden" name="ticketId" value="@t.Id" />
-                                                <input type="hidden" name="status" value="@s" />
-                                                <button type="submit" class="block w-full px-4 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-50">@s</button>
-                                            </form>
-                                        }
-                                    }
-                                    <div class="my-1 border-t border-gray-100"></div>
-                                    <p class="px-4 py-1.5 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Change Priority</p>
-                                    @foreach (var p in new[] { "Low", "Normal", "High", "Urgent" })
-                                    {
-                                        if (t.Priority != p)
-                                        {
-                                            <form method="post" asp-controller="Admin" asp-action="UpdateTicketPriority" class="inline">
-                                                <input type="hidden" name="ticketId" value="@t.Id" />
-                                                <input type="hidden" name="priority" value="@p" />
-                                                <button type="submit" class="block w-full px-4 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-50">@p</button>
-                                            </form>
-                                        }
-                                    }
-                                    <div class="my-1 border-t border-gray-100"></div>
-                                    <form method="post" asp-controller="Admin" asp-action="DeleteTicket" class="inline">
+                            <div class="relative text-left w-full flex justify-center gap-1.5">
+                                <a asp-controller="Admin" asp-action="TicketChat" asp-route-id="@t.Id" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-200 rounded-full hover:bg-blue-50 transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                                    View Chat
+                                </a>
+                                @if (canArchive)
+                                {
+                                    <form asp-controller="Admin" asp-action="DeleteTicket" method="post" class="inline" onsubmit="return confirm('Archive this ticket?');">
+                                        @Html.AntiForgeryToken()
                                         <input type="hidden" name="ticketId" value="@t.Id" />
-                                        <button type="submit" onclick="return confirm('Delete this ticket?')" class="block w-full px-4 py-1.5 text-left text-sm text-red-600 hover:bg-red-50">Delete Ticket</button>
+                                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-600 border border-red-200 rounded-full hover:bg-red-50 transition">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8l1-3h12l1 3M4 8h16v10a2 2 0 01-2 2H6a2 2 0 01-2-2V8zm6 4h4"></path></svg>
+                                            Archive
+                                        </button>
                                     </form>
-                                </div>
+                                }
                             </div>
                         </td>
                     </tr>
@@ -142,7 +140,7 @@
     <!-- Pagination -->
     <div class="flex items-center justify-between px-6 py-4 border-t border-gray-100" id="tktPagination">
         <p class="text-[13px] text-gray-500" id="tktPageInfo"></p>
-        <div class="flex gap-1" id="tktPageBtns"></div>
+        <div class="be-pagination-shell" id="tktPageBtns"></div>
     </div>
 </div>
 
@@ -153,16 +151,9 @@
 
 @section Scripts {
 <script>
-    function toggleTktMenu(btn) {
-        var menu = btn.nextElementSibling;
-        document.querySelectorAll('.tkt-menu').forEach(function(m) { if (m !== menu) m.classList.add('hidden'); });
-        menu.classList.toggle('hidden');
-    }
-    document.addEventListener('click', function() { document.querySelectorAll('.tkt-menu').forEach(function(m) { m.classList.add('hidden'); }); });
-
     // Pagination
     (function() {
-        var perPage = 10;
+        var perPage = 5;
         var rows = document.querySelectorAll('#ticketsTable tbody .ticket-row');
         var total = rows.length;
         var totalPages = Math.ceil(total / perPage) || 1;
@@ -176,13 +167,7 @@
             var end = Math.min(current * perPage, total);
             document.getElementById('tktPageInfo').textContent = 'Showing ' + start + ' to ' + end + ' of ' + total + ' tickets';
 
-            var btns = '';
-            btns += '<button onclick="tktGoPage(' + (current - 1) + ')" ' + (current === 1 ? 'disabled' : '') + ' class="px-3 py-1.5 text-[13px] font-medium ' + (current === 1 ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">Previous</button>';
-            for (var p = 1; p <= totalPages; p++) {
-                btns += '<button onclick="tktGoPage(' + p + ')" class="px-3 py-1.5 text-[13px] font-medium ' + (p === current ? 'text-white bg-blue-600' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">' + p + '</button>';
-            }
-            btns += '<button onclick="tktGoPage(' + (current + 1) + ')" ' + (current === totalPages ? 'disabled' : '') + ' class="px-3 py-1.5 text-[13px] font-medium ' + (current === totalPages ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">Next</button>';
-            document.getElementById('tktPageBtns').innerHTML = btns;
+            document.getElementById('tktPageBtns').innerHTML = window.beBuildCompactPagination(current, totalPages, 'tktGoPage');
         }
         window.tktGoPage = function(p) { if (p >= 1 && p <= totalPages) { current = p; render(); } };
         render();

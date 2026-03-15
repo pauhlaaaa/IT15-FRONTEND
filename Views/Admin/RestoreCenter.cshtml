@@ -1,0 +1,30 @@
+@{
+    ViewData["Title"] = "Restore Center";
+    Layout = "_AdminLayout";
+    var orders = ViewBag.Orders as List<BookEase.Models.Order> ?? new List<BookEase.Models.Order>();
+    var invoices = ViewBag.Invoices as List<BookEase.Models.Invoice> ?? new List<BookEase.Models.Invoice>();
+    var tickets = ViewBag.Tickets as List<BookEase.Models.SupportTicket> ?? new List<BookEase.Models.SupportTicket>();
+}
+
+<div class="be-page-header mb-8">
+    <h1 class="text-2xl font-bold text-stone-800">Restore Center</h1>
+    <p class="mt-1 text-[13px] text-stone-600/70">Recover archived records for finance, operations, and support modules.</p>
+</div>
+
+<div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+    <a asp-action="ArchivedOrders" class="be-card p-5 block hover:no-underline transition hover:shadow-sm">
+        <h3 class="text-base font-semibold text-gray-900">Archived Orders</h3>
+        <p class="mt-1 text-[13px] text-gray-500">Restore archived order transactions.</p>
+        <p class="mt-2 text-[12px] text-gray-400">@orders.Count record(s)</p>
+    </a>
+    <a asp-action="ArchivedInvoices" class="be-card p-5 block hover:no-underline transition hover:shadow-sm">
+        <h3 class="text-base font-semibold text-gray-900">Archived Invoices</h3>
+        <p class="mt-1 text-[13px] text-gray-500">Restore archived invoice records.</p>
+        <p class="mt-2 text-[12px] text-gray-400">@invoices.Count record(s)</p>
+    </a>
+    <a asp-action="ArchivedTickets" class="be-card p-5 block hover:no-underline transition hover:shadow-sm">
+        <h3 class="text-base font-semibold text-gray-900">Archived Support Tickets</h3>
+        <p class="mt-1 text-[13px] text-gray-500">Restore archived support records.</p>
+        <p class="mt-2 text-[12px] text-gray-400">@tickets.Count record(s)</p>
+    </a>
+</div>

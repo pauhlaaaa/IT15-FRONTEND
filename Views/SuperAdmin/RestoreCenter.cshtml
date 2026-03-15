@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "Restore Center";
+    Layout = "_SuperAdminLayout";
+}
+
+<div class="be-page-header mb-8">
+    <h1 class="text-2xl font-bold text-stone-800">Restore Center</h1>
+    <p class="mt-1 text-[13px] text-stone-600/70">Central archive recovery for all BookEase ERP domains.</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <a asp-action="ArchivedAdmins" class="be-card p-5 block hover:no-underline">
+        <h3 class="text-base font-semibold text-gray-900">Archived Admins</h3>
+        <p class="text-[13px] text-gray-500 mt-1">Restore archived admin accounts.</p>
+    </a>
+    <a asp-action="ArchivedStaff" class="be-card p-5 block hover:no-underline">
+        <h3 class="text-base font-semibold text-gray-900">Archived Staff</h3>
+        <p class="text-[13px] text-gray-500 mt-1">Restore archived staff members.</p>
+    </a>
+    <a asp-action="ArchivedCustomers" class="be-card p-5 block hover:no-underline">
+        <h3 class="text-base font-semibold text-gray-900">Archived Customers</h3>
+        <p class="text-[13px] text-gray-500 mt-1">Reactivate customer accounts.</p>
+    </a>
+    <a asp-action="ArchivedBooks" class="be-card p-5 block hover:no-underline">
+        <h3 class="text-base font-semibold text-gray-900">Archived Books</h3>
+        <p class="text-[13px] text-gray-500 mt-1">Restore archived catalog records.</p>
+    </a>
+    <a asp-action="ArchivedOrders" class="be-card p-5 block hover:no-underline">
+        <h3 class="text-base font-semibold text-gray-900">Archived Orders</h3>
+        <p class="text-[13px] text-gray-500 mt-1">Restore archived orders.</p>
+    </a>
+</div>

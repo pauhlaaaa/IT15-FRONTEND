@@ -1,3 +1,4 @@
+@using BookEase.Models
 @{
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
     ViewData["Title"] = "Dashboard";
@@ -9,9 +10,32 @@
     var initials = profileName.Length >= 2 ? profileName.Substring(0, 2).ToUpper() : "CU";
     var profileUpdated = ViewBag.ProfileUpdated as string;
     var profileDeleted = ViewBag.ProfileDeleted as string;
+    var totalOrders = (int)(ViewBag.TotalOrders ?? 0);
+    var totalSpent = (decimal)(ViewBag.TotalSpent ?? 0m);
+    var pendingPayments = (int)(ViewBag.PendingPayments ?? 0);
+    var activeTickets = (int)(ViewBag.ActiveTickets ?? 0);
+    var recentOrders = ViewBag.RecentOrders as List<Order> ?? new List<Order>();
+    var recentInvoices = ViewBag.RecentInvoices as List<Invoice> ?? new List<Invoice>();
+    var spendingRange = ViewBag.SpendingRange as string ?? "12m";
+    var spendingLabels = ViewBag.SpendingLabels as List<string> ?? new List<string>();
+    var spendingData = ViewBag.SpendingData as List<decimal> ?? new List<decimal>();
+    var spendingFromDate = ViewBag.SpendingFromDate as string ?? "";
+    var spendingToDate = ViewBag.SpendingToDate as string ?? "";
+    var spendingLabelsJson = System.Text.Json.JsonSerializer.Serialize(spendingLabels);
+    var spendingDataJson = System.Text.Json.JsonSerializer.Serialize(spendingData);
+    var completedOrders = (int)(ViewBag.CompletedOrders ?? 0);
+    var processingOrders = (int)(ViewBag.ProcessingOrders ?? 0);
+    var toPayOrders = (int)(ViewBag.ToPayOrders ?? 0);
+    var cancelledOrders = (int)(ViewBag.CancelledOrders ?? 0);
+    var orderStatusTotal = completedOrders + processingOrders + toPayOrders + cancelledOrders;
+    var orderStatusBase = orderStatusTotal > 0 ? orderStatusTotal : 1;
+    var completedPct = (int)Math.Round((double)completedOrders / orderStatusBase * 100);
+    var processingPct = (int)Math.Round((double)processingOrders / orderStatusBase * 100);
+    var toPayPct = (int)Math.Round((double)toPayOrders / orderStatusBase * 100);
+    var cancelledPct = (int)Math.Round((double)cancelledOrders / orderStatusBase * 100);
 }
 
-<!-- Toast -->
+<!-- Toast ni drea na part-->
 @if (profileUpdated == "true")
 {
     <div id="toast-success" class="fixed top-5 right-5 z-[9999] bg-green-500 text-white px-5 py-3 rounded-lg shadow-lg text-[13px] font-medium flex items-center gap-2">
@@ -28,70 +52,72 @@
 }
 
 <!-- Page Header -->
-<div class="mb-6">
-    <h1 class="text-[22px] font-bold text-gray-900">Customer Dashboard</h1>
-    <p class="text-[13px] text-gray-500 mt-0.5">Overview of your account and orders</p>
+<div class="be-page-header mb-6">
+    <h1 class="text-2xl font-bold text-stone-800">Customer Dashboard</h1>
+    <p class="mt-1 text-[13px] text-stone-600/70">Overview of your account and orders</p>
 </div>
 
-<!-- ══════════ SUMMARY CARDS (matching Admin style) ══════════ -->
-<div class="grid grid-cols-2 gap-5 mb-6 lg:grid-cols-4">
-    <!-- Total Orders -->
-    <div class="p-5 bg-white border border-gray-100 rounded-xl">
-        <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-50">
+<!-- ══════════ SUMMARY CARDS  ══════════ -->
+<div class="grid grid-cols-1 gap-4 mb-6 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="be-stat-card p-4 border-l-4 border-blue-500">
+        <div class="flex items-start justify-between mb-3">
+            <p class="text-[10px] font-semibold tracking-widest uppercase text-gray-500">Total Orders</p>
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
                 <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
             </div>
-            <span class="text-[11px] font-semibold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">+12%</span>
         </div>
-        <p class="text-[22px] font-bold text-gray-900">24</p>
-        <p class="text-[12px] text-gray-500 mt-0.5">Total Orders</p>
+        <p class="text-3xl font-bold text-gray-900 leading-none">@totalOrders</p>
+        <p class="text-[12px] font-medium text-blue-700">All records</p>
     </div>
-    <!-- Total Spent -->
-    <div class="p-5 bg-white border border-gray-100 rounded-xl">
-        <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-green-50">
-                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    <div class="be-stat-card p-4 border-l-4 border-emerald-500">
+        <div class="flex items-start justify-between mb-3">
+            <p class="text-[10px] font-semibold tracking-widest uppercase text-gray-500">Total Spent</p>
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-50">
+                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
-            <span class="text-[11px] font-semibold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">+8%</span>
         </div>
-        <p class="text-[22px] font-bold text-gray-900">₱15,430</p>
-        <p class="text-[12px] text-gray-500 mt-0.5">Total Spent</p>
+        <p class="text-3xl font-bold text-gray-900 leading-none">₱@totalSpent.ToString("N2")</p>
+        <p class="text-[12px] font-medium text-emerald-700">Paid invoices</p>
     </div>
-    <!-- Pending Payments -->
-    <div class="p-5 bg-white border border-gray-100 rounded-xl">
-        <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-amber-50">
+    <div class="be-stat-card p-4 border-l-4 border-amber-500">
+        <div class="flex items-start justify-between mb-3">
+            <p class="text-[10px] font-semibold tracking-widest uppercase text-gray-500">Pending Payments</p>
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-50">
                 <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
-            <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">3 pending</span>
         </div>
-        <p class="text-[22px] font-bold text-gray-900">3</p>
-        <p class="text-[12px] text-gray-500 mt-0.5">Pending Payments</p>
+        <p class="text-3xl font-bold text-gray-900 leading-none">@pendingPayments</p>
+        <p class="text-[12px] font-medium text-amber-700">Awaiting payment</p>
     </div>
-    <!-- Active Tickets -->
-    <div class="p-5 bg-white border border-gray-100 rounded-xl">
-        <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-purple-50">
+    <div class="be-stat-card p-4 border-l-4 border-purple-500">
+        <div class="flex items-start justify-between mb-3">
+            <p class="text-[10px] font-semibold tracking-widest uppercase text-gray-500">Active Tickets</p>
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-purple-50">
                 <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
             </div>
-            <span class="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">+2 new</span>
         </div>
-        <p class="text-[22px] font-bold text-gray-900">2</p>
-        <p class="text-[12px] text-gray-500 mt-0.5">Active Tickets</p>
+        <p class="text-3xl font-bold text-gray-900 leading-none">@activeTickets</p>
+        <p class="text-[12px] font-medium text-purple-700">Need follow-up</p>
     </div>
 </div>
 
 <!-- ══════════ TWO COLUMN: SPENDING CHART + ORDER STATUS ══════════ -->
 <div class="grid grid-cols-1 gap-5 mb-6 lg:grid-cols-3">
     <!-- Monthly Spending (2 cols) -->
-    <div class="p-6 bg-white border border-gray-100 lg:col-span-2 rounded-xl">
+    <div class="be-stat-card p-6 lg:col-span-2">
         <div class="flex items-center justify-between mb-4">
             <h3 class="text-[16px] font-bold text-gray-900">Monthly Spending</h3>
-            <select class="px-3 py-1.5 text-[12px] font-medium text-gray-600 bg-gray-50 border border-gray-200 rounded-lg">
-                <option>Last 12 Months</option>
-                <option>Last 6 Months</option>
-                <option>This Year</option>
-            </select>
+            <form id="spendingFilterForm" method="get" asp-controller="Customer" asp-action="Account" class="flex items-end gap-2">
+                <select id="spendingRangeSelect" name="spendingRange" onchange="handleSpendingRangeChange()" class="px-3 py-1.5 text-[12px] font-medium text-gray-600 bg-gray-50 border border-gray-200 rounded-lg">
+                    <option value="12m" selected="@(spendingRange == "12m" ? "selected" : null)">Last 12 Months</option>
+                    <option value="6m" selected="@(spendingRange == "6m" ? "selected" : null)">Last 6 Months</option>
+                    <option value="ytd" selected="@(spendingRange == "ytd" ? "selected" : null)">This Year</option>
+                    <option value="custom" selected="@(spendingRange == "custom" ? "selected" : null)">From - To</option>
+                </select>
+                <input id="spendingFromDate" name="fromDate" type="date" value="@spendingFromDate" class="@(spendingRange == "custom" ? "" : "hidden") px-2.5 py-1.5 text-[12px] font-medium text-gray-600 bg-gray-50 border border-gray-200 rounded-lg" />
+                <input id="spendingToDate" name="toDate" type="date" value="@spendingToDate" class="@(spendingRange == "custom" ? "" : "hidden") px-2.5 py-1.5 text-[12px] font-medium text-gray-600 bg-gray-50 border border-gray-200 rounded-lg" />
+                <button id="spendingApplyBtn" type="submit" class="@(spendingRange == "custom" ? "" : "hidden") be-btn-primary px-3 py-1.5 text-[12px] font-semibold rounded-lg">Apply</button>
+            </form>
         </div>
         <div>
             <canvas id="cuSpendingChart" height="220"></canvas>
@@ -99,43 +125,43 @@
     </div>
 
     <!-- Order Status -->
-    <div class="p-6 bg-white border border-gray-100 rounded-xl">
+    <div class="be-stat-card p-6">
         <h3 class="text-[16px] font-bold text-gray-900 mb-5">Order Status</h3>
         <div class="space-y-4">
             <div>
                 <div class="flex items-center justify-between mb-1.5">
                     <span class="text-[13px] text-gray-700">Completed</span>
-                    <span class="text-[13px] font-bold text-green-600">18</span>
+                    <span class="text-[13px] font-bold text-green-600">@completedOrders</span>
                 </div>
                 <div class="w-full h-2 overflow-hidden bg-gray-100 rounded-full">
-                    <div class="h-full bg-green-500 rounded-full" style="width:75%"></div>
+                    <div class="h-full bg-green-500 rounded-full" style="width:@(completedPct)%"></div>
                 </div>
             </div>
             <div>
                 <div class="flex items-center justify-between mb-1.5">
                     <span class="text-[13px] text-gray-700">Processing</span>
-                    <span class="text-[13px] font-bold text-blue-600">3</span>
+                    <span class="text-[13px] font-bold text-blue-600">@processingOrders</span>
                 </div>
                 <div class="w-full h-2 overflow-hidden bg-gray-100 rounded-full">
-                    <div class="h-full bg-blue-500 rounded-full" style="width:12.5%"></div>
+                    <div class="h-full bg-blue-500 rounded-full" style="width:@(processingPct)%"></div>
                 </div>
             </div>
             <div>
                 <div class="flex items-center justify-between mb-1.5">
                     <span class="text-[13px] text-gray-700">To Pay</span>
-                    <span class="text-[13px] font-bold text-amber-600">2</span>
+                    <span class="text-[13px] font-bold text-amber-600">@toPayOrders</span>
                 </div>
                 <div class="w-full h-2 overflow-hidden bg-gray-100 rounded-full">
-                    <div class="h-full rounded-full bg-amber-400" style="width:8.3%"></div>
+                    <div class="h-full rounded-full bg-amber-400" style="width:@(toPayPct)%"></div>
                 </div>
             </div>
             <div>
                 <div class="flex items-center justify-between mb-1.5">
                     <span class="text-[13px] text-gray-700">Cancelled</span>
-                    <span class="text-[13px] font-bold text-red-600">1</span>
+                    <span class="text-[13px] font-bold text-red-600">@cancelledOrders</span>
                 </div>
                 <div class="w-full h-2 overflow-hidden bg-gray-100 rounded-full">
-                    <div class="h-full bg-red-400 rounded-full" style="width:4.2%"></div>
+                    <div class="h-full bg-red-400 rounded-full" style="width:@(cancelledPct)%"></div>
                 </div>
             </div>
         </div>
@@ -143,7 +169,7 @@
 </div>
 
 <!-- ══════════ RECENT ORDERS TABLE ══════════ -->
-<div class="mb-6 bg-white border border-gray-100 rounded-xl">
+<div class="mb-6 be-card">
     <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
         <h3 class="text-[16px] font-bold text-gray-900">Recent Orders</h3>
         <a asp-controller="Customer" asp-action="Orders" class="text-[12px] text-blue-600 hover:underline font-medium">View All &rsaquo;</a>
@@ -161,27 +187,85 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-50">
-                @{
-                    var recentOrders = new[] {
-                        new { Id = "ORD-2026-1843", Book = "Noli Me Tangere", Date = "Feb 14, 2026", Amount = "₱299", Status = "Completed", StatusBg = "bg-green-100", StatusTxt = "text-green-700" },
-                        new { Id = "ORD-2026-1842", Book = "Atomic Habits", Date = "Feb 14, 2026", Amount = "₱1,300", Status = "Processing", StatusBg = "bg-blue-100", StatusTxt = "text-blue-700" },
-                        new { Id = "ORD-2026-1841", Book = "The Alchemist", Date = "Feb 13, 2026", Amount = "₱399", Status = "To Pay", StatusBg = "bg-amber-100", StatusTxt = "text-amber-700" },
-                        new { Id = "ORD-2026-1840", Book = "Rich Dad Poor Dad", Date = "Feb 12, 2026", Amount = "₱550", Status = "Completed", StatusBg = "bg-green-100", StatusTxt = "text-green-700" },
-                        new { Id = "ORD-2026-1839", Book = "El Filibusterismo", Date = "Feb 11, 2026", Amount = "₱349", Status = "Cancelled", StatusBg = "bg-red-100", StatusTxt = "text-red-700" },
-                    };
-                }
-                @foreach (var o in recentOrders)
+                @if (!recentOrders.Any())
                 {
-                    <tr class="transition hover:bg-gray-50/50">
-                        <td class="py-3 px-6 text-[13px] font-medium text-gray-900">@o.Id</td>
-                        <td class="py-3 px-6 text-[13px] text-gray-700">@o.Book</td>
-                        <td class="py-3 px-6 text-[13px] text-gray-500">@o.Date</td>
-                        <td class="py-3 px-6 text-[13px] font-semibold text-gray-900">@o.Amount</td>
-                        <td class="px-6 py-3"><span class="px-2.5 py-1 text-[11px] font-semibold rounded-full @o.StatusBg @o.StatusTxt">@o.Status</span></td>
-                        <td class="px-6 py-3 text-right">
-                            <a asp-controller="Customer" asp-action="OrderDetails" asp-route-id="@o.Id" class="text-[12px] font-medium text-blue-600 hover:underline">View</a>
-                        </td>
+                    <tr>
+                        <td colspan="6" class="py-8 px-6 text-center text-[13px] text-gray-400">No recent orders found.</td>
                     </tr>
+                }
+                else
+                {
+                    foreach (var o in recentOrders)
+                    {
+                        var firstItem = o.Items?.FirstOrDefault()?.BookTitle ?? "-";
+                        var status = o.ShippingStatus == "Delivered" ? "Completed" : o.ShippingStatus;
+                        var statusTxt = status == "Completed" ? "status-success" :
+                                        status == "Returned" ? "status-warning" :
+                                        status == "In Review" ? "status-info" :
+                                        status == "Processing" ? "status-processing" :
+                                        status == "Pending" ? "status-warning" :
+                                        status == "Cancelled" ? "status-danger" :
+                                        "status-info";
+                        <tr class="transition hover:bg-gray-50/50">
+                            <td class="py-3 px-6 text-[13px] font-medium text-gray-900">@(string.IsNullOrWhiteSpace(o.OrderNumber) ? $"ORD-{o.Id}" : o.OrderNumber)</td>
+                            <td class="py-3 px-6 text-[13px] text-gray-700">@firstItem</td>
+                            <td class="py-3 px-6 text-[13px] text-gray-500">@o.OrderDate.ToString("MMM dd, yyyy")</td>
+                            <td class="py-3 px-6 text-[13px] font-semibold text-gray-900">₱@o.TotalAmount.ToString("N2")</td>
+                            <td class="px-6 py-3"><span class="status-text @statusTxt">@status</span></td>
+                            <td class="px-6 py-3 text-right">
+                                <a asp-controller="Customer" asp-action="OrderDetails" asp-route-id="@o.Id" class="text-[12px] font-medium text-blue-600 hover:underline">View</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ══════════ RECENT INVOICES TABLE ══════════ -->
+<div class="be-card">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <h3 class="text-[16px] font-bold text-gray-900">Recent Invoices</h3>
+        <a asp-controller="Customer" asp-action="Invoices" class="text-[12px] text-blue-600 hover:underline font-medium">View All &rsaquo;</a>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="border-b border-gray-100">
+                    <th class="text-left py-3 px-6 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Invoice ID</th>
+                    <th class="text-left py-3 px-6 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Order ID</th>
+                    <th class="text-left py-3 px-6 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Date</th>
+                    <th class="text-left py-3 px-6 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Amount</th>
+                    <th class="text-left py-3 px-6 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                @if (!recentInvoices.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="py-8 px-6 text-center text-[13px] text-gray-400">No recent invoices found.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var inv in recentInvoices)
+                    {
+                        var invStatus = inv.InvoiceStatus == "Issued"
+                            ? (inv.Order?.PaymentStatus ?? "Pending")
+                            : inv.InvoiceStatus;
+                        var invTxt = invStatus == "Paid" ? "status-success"
+                            : invStatus == "Refunded" ? "status-warning"
+                            : (invStatus == "Voided" || invStatus == "Cancelled") ? "status-danger"
+                            : "status-warning";
+                        <tr class="transition hover:bg-gray-50/50">
+                            <td class="py-3 px-6 text-[13px] font-medium text-gray-900">@inv.InvoiceNumber</td>
+                            <td class="py-3 px-6 text-[13px] text-gray-700">@(inv.Order?.OrderNumber ?? $"ORD-{inv.OrderId}")</td>
+                            <td class="py-3 px-6 text-[13px] text-gray-500">@inv.InvoiceDate.ToString("MMM dd, yyyy")</td>
+                            <td class="py-3 px-6 text-[13px] font-semibold text-gray-900">₱@inv.Amount.ToString("N2")</td>
+                            <td class="px-6 py-3"><span class="status-text @invTxt">@invStatus</span></td>
+                        </tr>
+                    }
                 }
             </tbody>
         </table>
@@ -207,19 +291,19 @@
                 </div>
                 <div>
                     <label class="block text-[12px] font-medium text-gray-600 mb-1.5">Full Name</label>
-                    <input type="text" name="fullName" value="@profileName" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                    <input type="text" name="fullName" value="@profileName" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
                 </div>
                 <div>
                     <label class="block text-[12px] font-medium text-gray-600 mb-1.5">Email</label>
-                    <input type="email" name="email" value="@profileEmail" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                    <input type="email" name="email" value="@profileEmail" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
                 </div>
                 <div>
                     <label class="block text-[12px] font-medium text-gray-600 mb-1.5">Phone</label>
-                    <input type="text" name="phone" value="@profilePhone" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                    <input type="text" name="phone" value="@profilePhone" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
                 </div>
                 <div>
                     <label class="block text-[12px] font-medium text-gray-600 mb-1.5">Address</label>
-                    <input type="text" name="address" value="@profileAddress" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                    <input type="text" name="address" value="@profileAddress" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
                 </div>
                 <div class="flex gap-3 pt-2">
                     <button type="submit" class="flex-1 py-2.5 text-[13px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Save Changes</button>
@@ -249,10 +333,10 @@
         new Chart(ctx, {
             type: 'line',
             data: {
-                labels: ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'],
+                labels: @Html.Raw(spendingLabelsJson),
                 datasets: [{
                     label: 'Spending',
-                    data: [1200, 890, 1450, 980, 1680, 1320, 2100, 1750, 1900, 2400, 1580, 1838],
+                    data: @Html.Raw(spendingDataJson),
                     borderColor: '#3b82f6',
                     backgroundColor: gradient,
                     pointBackgroundColor: '#3b82f6',
@@ -291,6 +375,26 @@
                 }
             }
         });
+
+        window.handleSpendingRangeChange = function () {
+            var select = document.getElementById('spendingRangeSelect');
+            var from = document.getElementById('spendingFromDate');
+            var to = document.getElementById('spendingToDate');
+            var apply = document.getElementById('spendingApplyBtn');
+            if (!select || !from || !to || !apply) return;
+
+            if (select.value === 'custom') {
+                from.classList.remove('hidden');
+                to.classList.remove('hidden');
+                apply.classList.remove('hidden');
+                return;
+            }
+
+            from.classList.add('hidden');
+            to.classList.add('hidden');
+            apply.classList.add('hidden');
+            document.getElementById('spendingFilterForm').submit();
+        };
 
         // Profile modal
         function openProfileModal() { document.getElementById('profileModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; }

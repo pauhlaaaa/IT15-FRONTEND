@@ -2,22 +2,25 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using BookEase.Data;
 using BookEase.Models;
+using BookEase.Services;
 
 namespace BookEase.Controllers.Staff
 {
     public class BooksController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly AuditLogService _audit;
 
-        public BooksController(ApplicationDbContext context)
+        public BooksController(ApplicationDbContext context, AuditLogService audit)
         {
             _context = context;
+            _audit = audit;
         }
 
         // GET: Staff/Books
         public async Task<IActionResult> Index()
         {
-            var books = await _context.Books.ToListAsync();
+            var books = await _context.Books.Where(b => b.IsActive).ToListAsync();
             return View(books);
         }
 
@@ -30,6 +33,7 @@ namespace BookEase.Controllers.Staff
             }
 
             var book = await _context.Books
+                .Where(b => b.IsActive)
                 .FirstOrDefaultAsync(m => m.Id == id);
             
             if (book == null)
@@ -55,6 +59,24 @@ namespace BookEase.Controllers.Staff
             {
                 _context.Add(book);
                 await _context.SaveChangesAsync();
+
+                var inventory = await _context.Inventory.FirstOrDefaultAsync(i => i.BookId == book.Id);
+                if (inventory == null)
+                {
+                    _context.Inventory.Add(new Inventory
+                    {
+                        BookId = book.Id,
+                        Quantity = book.Stock,
+                        LowStockThreshold = 5,
+                        LastUpdated = DateTime.UtcNow
+                    });
+                }
+                else
+                {
+                    inventory.Quantity = book.Stock;
+                    inventory.LastUpdated = DateTime.UtcNow;
+                }
+                await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
             return View(book);
@@ -68,7 +90,9 @@ namespace BookEase.Controllers.Staff
                 return NotFound();
             }
 
-            var book = await _context.Books.FindAsync(id);
+            var book = await _context.Books
+                .Where(b => b.IsActive)
+                .FirstOrDefaultAsync(b => b.Id == id);
             if (book == null)
             {
                 return NotFound();
@@ -92,6 +116,27 @@ namespace BookEase.Controllers.Staff
                 {
                     _context.Update(book);
                     await _context.SaveChangesAsync();
+
+                    var inventory = await _context.Inventory.FirstOrDefaultAsync(i => i.BookId == book.Id);
+                    if (inventory == null)
+                    {
+                        _context.Inventory.Add(new Inventory
+                        {
+                            BookId = book.Id,
+                            Quantity = book.Stock,
+                            LowStockThreshold = 5,
+                            LastUpdated = DateTime.UtcNow
+                        });
+                    }
+                    else
+                    {
+                        inventory.Quantity = book.Stock;
+                        inventory.LastUpdated = DateTime.UtcNow;
+                    }
+                    await _context.SaveChangesAsync();
+
+                    var actorEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "unknown";
+                    await _audit.LogAsync("Update", "Security", $"Book edited in Book Management by Staff ({actorEmail}): {book.Title} (ID: {book.Id})");
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -118,6 +163,7 @@ namespace BookEase.Controllers.Staff
             }
 
             var book = await _context.Books
+                .Where(b => b.IsActive)
                 .FirstOrDefaultAsync(m => m.Id == id);
                 
             if (book == null)
@@ -134,14 +180,47 @@ namespace BookEase.Controllers.Staff
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var book = await _context.Books.FindAsync(id);
-            _context.Books.Remove(book);
-            await _context.SaveChangesAsync();
+            if (book != null)
+            {
+                book.IsActive = false;
+                await _context.SaveChangesAsync();
+            }
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateStock(int bookId, int stock)
+        {
+            var book = await _context.Books.FindAsync(bookId);
+            if (book != null)
+            {
+                book.Stock = stock;
+                var inventory = await _context.Inventory.FirstOrDefaultAsync(i => i.BookId == book.Id);
+                if (inventory == null)
+                {
+                    _context.Inventory.Add(new Inventory
+                    {
+                        BookId = book.Id,
+                        Quantity = stock,
+                        LowStockThreshold = 5,
+                        LastUpdated = DateTime.UtcNow
+                    });
+                }
+                else
+                {
+                    inventory.Quantity = stock;
+                    inventory.LastUpdated = DateTime.UtcNow;
+                }
+                await _context.SaveChangesAsync();
+                TempData["BookMsg"] = $"Stock for \"{book.Title}\" updated to {stock}.";
+            }
             return RedirectToAction(nameof(Index));
         }
 
         private bool BookExists(int id)
         {
-            return _context.Books.Any(e => e.Id == id);
+            return _context.Books.Any(e => e.Id == id && e.IsActive);
         }
     }
 }

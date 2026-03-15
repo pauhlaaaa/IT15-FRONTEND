@@ -18,10 +18,10 @@
 }
 
 <!-- Page Header -->
-<div class="flex flex-col mb-8 sm:flex-row sm:items-center sm:justify-between">
+<div class="be-page-header flex flex-col mb-8 sm:flex-row sm:items-center sm:justify-between">
     <div>
-        <h1 class="text-3xl font-bold text-gray-800">Payments Management</h1>
-        <p class="mt-1 text-gray-500">Monitor and verify payment transactions</p>
+        <h1 class="text-3xl font-bold text-stone-800">Payments Management</h1>
+        <p class="mt-1 text-stone-600/70">Monitor and verify payment transactions</p>
     </div>
     <div class="flex gap-3 mt-4 sm:mt-0">
         <a href="#" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-red-600 rounded-xl hover:bg-red-700 transition">
@@ -37,7 +37,7 @@
 
 <!-- Stat Cards -->
 <div class="grid grid-cols-1 gap-4 mb-8 sm:grid-cols-2 lg:grid-cols-4">
-    <div class="p-5 bg-white rounded-xl border border-gray-100 shadow-sm">
+    <div class="be-stat-card">
         <div class="flex items-center justify-between mb-3">
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-100">
                 <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
@@ -46,7 +46,7 @@
         <p class="text-2xl font-bold text-gray-800">₱@totalPaid.ToString("N2")</p>
         <p class="text-xs text-gray-500 mt-1">Total Paid</p>
     </div>
-    <div class="p-5 bg-white rounded-xl border border-gray-100 shadow-sm">
+    <div class="be-stat-card">
         <div class="flex items-center justify-between mb-3">
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-100">
                 <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -55,7 +55,7 @@
         <p class="text-2xl font-bold text-gray-800">₱@totalPending.ToString("N2")</p>
         <p class="text-xs text-gray-500 mt-1">Total Pending</p>
     </div>
-    <div class="p-5 bg-white rounded-xl border border-gray-100 shadow-sm">
+    <div class="be-stat-card">
         <div class="flex items-center justify-between mb-3">
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-purple-100">
                 <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
@@ -64,7 +64,7 @@
         <p class="text-2xl font-bold text-gray-800">₱@totalRefunded.ToString("N2")</p>
         <p class="text-xs text-gray-500 mt-1">Total Refunded</p>
     </div>
-    <div class="p-5 bg-white rounded-xl border border-gray-100 shadow-sm">
+    <div class="be-stat-card">
         <div class="flex items-center justify-between mb-3">
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-100">
                 <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -76,7 +76,7 @@
 </div>
 
 <!-- Filters Card -->
-<div class="p-5 mb-6 bg-white rounded-xl border border-gray-100 shadow-sm">
+<div class="be-card p-5 mb-6">
     <div class="flex flex-wrap gap-2">
         <button type="button" class="filter-tab px-4 py-2 text-sm font-semibold text-white rounded-lg bg-blue-600" data-filter="all">All</button>
         <button type="button" class="filter-tab px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 transition" data-filter="Paid">Verified/Paid</button>
@@ -87,7 +87,7 @@
 </div>
 
 <!-- Table Card -->
-<div class="overflow-hidden bg-white rounded-xl border border-gray-100 shadow-sm">
+<div class="overflow-hidden be-card">
     <div class="overflow-x-auto">
         <table class="w-full text-sm">
             <thead>
@@ -126,32 +126,26 @@
                         <td class="px-6 py-4"><span class="px-2 py-0.5 text-xs font-medium rounded-full @statusBadgeClass">@p.PaymentStatus</span></td>
                         <td class="px-6 py-4 text-gray-600">@datePaidDisplay</td>
                         <td class="px-6 py-4 text-right">
-                            <div class="flex justify-end space-x-2">
+                            <div class="flex justify-end gap-1.5">
                                 @if (isPaid)
                                 {
-                                    <button type="button" class="px-3 py-1.5 text-xs font-medium text-gray-500 bg-gray-100 rounded-lg cursor-not-allowed" disabled>Verify</button>
+                                    <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-gray-200 rounded-full cursor-not-allowed" disabled>
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                        Verify
+                                    </button>
                                 }
                                 else
                                 {
                                     <form asp-controller="SuperAdmin" asp-action="UpdatePaymentStatus" method="post" class="inline">
                                         <input type="hidden" name="paymentId" value="@p.Id" />
                                         <input type="hidden" name="status" value="Paid" />
-                                        <button type="submit" class="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Verify</button>
+                                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-green-600 border border-green-200 rounded-full hover:bg-green-50 transition">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                            Verify
+                                        </button>
                                     </form>
                                 }
-                                @if (isPaid)
-                                {
-                                    <form asp-controller="SuperAdmin" asp-action="UpdatePaymentStatus" method="post" class="inline">
-                                        <input type="hidden" name="paymentId" value="@p.Id" />
-                                        <input type="hidden" name="status" value="Refunded" />
-                                        <button type="submit" class="px-3 py-1.5 text-xs font-medium text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition">Refund</button>
-                                    </form>
-                                }
-                                else
-                                {
-                                    <button type="button" class="px-3 py-1.5 text-xs font-medium text-gray-400 rounded-lg cursor-not-allowed" disabled>Refund</button>
-                                }
-                                <button type="button" class="view-payment-btn px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition"
+                                <button type="button" class="view-payment-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-200 rounded-full hover:bg-blue-50 transition"
                                         data-id="@p.Id"
                                         data-order-id="@p.OrderId"
                                         data-order-number="@orderNumber"
@@ -159,8 +153,10 @@
                                         data-amount="@p.Amount.ToString("N2")"
                                         data-method="@(p.PaymentMethod ?? "—")"
                                         data-status="@p.PaymentStatus"
-                                        data-date="@datePaidDisplay"
-                                        data-transaction="@(p.TransactionId ?? "—")">View</button>
+                                        data-date="@datePaidDisplay">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                    View
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -177,11 +173,7 @@
     <!-- Pagination -->
     <div id="paginationContainer" class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
         <p class="text-sm text-gray-500">Showing <span id="paginationInfo" class="font-medium text-gray-700">0</span> of <span id="totalCount" class="font-medium text-gray-700">@payments.Count</span> results</p>
-        <nav class="flex items-center space-x-2" id="paginationNav">
-            <button type="button" id="prevBtn" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition disabled:opacity-50 disabled:cursor-not-allowed">Previous</button>
-            <div id="pageNumbers" class="flex space-x-1"></div>
-            <button type="button" id="nextBtn" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
-        </nav>
+        <nav class="be-pagination-shell" id="paginationNav"></nav>
     </div>
 </div>
 
@@ -197,12 +189,6 @@
                 </button>
             </div>
             <div class="p-6 space-y-6">
-                <div>
-                    <h4 class="mb-2 text-sm font-semibold text-gray-800">Transaction Reference</h4>
-                    <div class="p-4 rounded-lg bg-gray-50">
-                        <p id="modalTransactionId" class="text-sm font-mono text-gray-800">—</p>
-                    </div>
-                </div>
                 <div>
                     <h4 class="mb-2 text-sm font-semibold text-gray-800">Transaction Info</h4>
                     <div class="p-4 rounded-lg bg-gray-50 space-y-2">
@@ -234,7 +220,7 @@
 </style>
 <script>
 (function() {
-    var ITEMS_PER_PAGE = 10;
+    var ITEMS_PER_PAGE = 5;
     var currentFilter = 'all';
     var currentPage = 1;
 
@@ -288,32 +274,15 @@
         document.getElementById('paginationInfo').textContent = total === 0 ? '0' : (start + 1) + ' to ' + end;
         document.getElementById('totalCount').textContent = total;
 
-        document.getElementById('prevBtn').disabled = currentPage <= 1;
-        document.getElementById('nextBtn').disabled = currentPage >= totalPages;
-
-        document.getElementById('prevBtn').onclick = function() {
-            if (currentPage > 1) { currentPage--; applyFilterAndPagination(); }
-        };
-        document.getElementById('nextBtn').onclick = function() {
-            if (currentPage < totalPages) { currentPage++; applyFilterAndPagination(); }
-        };
-
-        var pageNumbers = document.getElementById('pageNumbers');
-        pageNumbers.innerHTML = '';
-        for (var p = 1; p <= totalPages; p++) {
-            var pageBtn = document.createElement('button');
-            pageBtn.type = 'button';
-            pageBtn.className = 'inline-flex items-center justify-center min-w-[2rem] px-3 py-2 text-sm font-medium rounded-lg transition ' + (p === currentPage ? 'text-white bg-blue-600' : 'text-gray-600 border border-gray-200 bg-white hover:bg-gray-50');
-            pageBtn.textContent = p;
-            (function(page) {
-                pageBtn.addEventListener('click', function() {
-                    currentPage = page;
-                    applyFilterAndPagination();
-                });
-            })(p);
-            pageNumbers.appendChild(pageBtn);
-        }
+        document.getElementById('paginationNav').innerHTML = window.beBuildCompactPagination(currentPage, totalPages, 'saPayGoPage');
     }
+    window.saPayGoPage = function(page) {
+        var totalPages = Math.max(1, Math.ceil(getVisibleRows().length / ITEMS_PER_PAGE));
+        if (page >= 1 && page <= totalPages) {
+            currentPage = page;
+            applyFilterAndPagination();
+        }
+    };
 
     applyFilterAndPagination();
 
@@ -321,7 +290,6 @@
     document.querySelectorAll('.view-payment-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
             document.getElementById('modalPaymentId').textContent = 'Payment Details - PAY-' + btn.getAttribute('data-id');
-            document.getElementById('modalTransactionId').textContent = btn.getAttribute('data-transaction') || '—';
             document.getElementById('modalPaymentMethod').textContent = btn.getAttribute('data-method') || '—';
             document.getElementById('modalStatus').textContent = btn.getAttribute('data-status') || '—';
             document.getElementById('modalDatePaid').textContent = btn.getAttribute('data-date') || '—';

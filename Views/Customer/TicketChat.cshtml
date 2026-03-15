@@ -1,140 +1,148 @@
+@using BookEase.Models
 @{
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
     ViewData["ActiveMenu"] = "support";
-    var ticketId = ViewBag.TicketId ?? "TKT-001";
-    ViewData["Title"] = "Ticket #" + ticketId;
+    var ticket = ViewBag.Ticket as SupportTicket;
+    ViewData["Title"] = ticket != null ? $"Ticket #{ticket.TicketNumber}" : "Ticket";
+
+    var statClass = (ticket?.Status ?? "") switch {
+        "Pending" => "status-warning",
+        "In Review" => "status-info",
+        "Return Authorized" => "status-processing",
+        "Replied" => "status-processing",
+        "Closed" => "status-success",
+        _ => "status-info"
+    };
 }
+
 <div class="font-poppins text-[13px] min-h-screen">
     <div class="max-w-3xl mx-auto">
         <div class="mb-6">
             <a asp-controller="Customer" asp-action="Support"
-               class="inline-flex items-center mb-2 font-medium transition hover:underline" style="color:#3b82f6;">
+               class="inline-flex items-center mb-2 font-medium text-amber-700 transition hover:text-amber-800 hover:underline">
                 ← Back to Support
             </a>
-            <div class="flex items-center gap-3 mt-2">
-                <h1 class="text-2xl font-semibold text-gray-900">Ticket #@ticketId</h1>
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-100 text-blue-700">Open</span>
-            </div>
+
+            @if (ticket != null)
+            {
+                <div class="be-page-header flex items-center gap-3 mt-2">
+                    <h1 class="text-2xl font-bold text-stone-800">Ticket #@ticket.TicketNumber</h1>
+                    <span class="status-text @statClass">@ticket.Status</span>
+                    @if (ticket.IsViewed)
+                    {
+                        <span class="status-text status-success">Viewed</span>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="be-page-header mt-2">
+                    <h1 class="text-2xl font-bold text-stone-800">Ticket not found</h1>
+                </div>
+            }
         </div>
 
-        <div class="overflow-hidden bg-white border border-gray-100 rounded-xl">
-            <div class="flex items-center gap-3 p-4 border-b border-gray-100">
-                <span class="font-mono font-medium text-gray-700">@ticketId</span>
-                <span class="text-gray-600 text-[13px]">Unable to access my booking confirmation</span>
+        @if (ticket != null)
+        {
+            <div class="overflow-hidden be-card">
+                <!-- Ticket header -->
+                <div class="p-4 border-b border-gray-100">
+                    <div class="flex items-center gap-3">
+                        <span class="font-mono font-medium text-gray-700">@ticket.TicketNumber</span>
+                        <span class="text-gray-600 text-[13px]">@ticket.Subject</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(ticket.AttachmentPath))
+                    {
+                        <a href="@ticket.AttachmentPath" target="_blank" class="inline-flex items-center gap-1.5 mt-2 text-[12px] text-blue-600 hover:underline">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                            View Attachment
+                        </a>
+                    }
+                </div>
+
+                <!-- Messages -->
+                <div id="chat-messages" class="p-5 space-y-4 min-h-[320px] max-h-[500px] overflow-y-auto">
+                    <!-- Original description as first message -->
+                    <div class="flex justify-end">
+                        <div class="max-w-[70%]">
+                            <div class="bg-blue-50 rounded-2xl rounded-br-md px-4 py-2.5">
+                                <p class="text-gray-800">@(!string.IsNullOrWhiteSpace(ticket.Message) ? ticket.Message : ticket.Description)</p>
+                            </div>
+                            <p class="text-[11px] text-gray-400 mt-1 text-right">@ticket.CreatedDate.ToString("MMM dd, yyyy h:mm tt")</p>
+                        </div>
+                    </div>
+
+                    @if (ticket.Replies != null)
+                    {
+                        @foreach (var reply in ticket.Replies)
+                        {
+                            var isCustomer = reply.AuthorRole == "Customer";
+                            if (isCustomer)
+                            {
+                                <div class="flex justify-end">
+                                    <div class="max-w-[70%]">
+                                        <div class="bg-blue-50 rounded-2xl rounded-br-md px-4 py-2.5">
+                                            <p class="text-gray-800">@reply.Message</p>
+                                        </div>
+                                        <p class="text-[11px] text-gray-400 mt-1 text-right">@reply.CreatedDate.ToString("MMM dd, yyyy h:mm tt")</p>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                var initial = "S";
+                                <div class="flex justify-start gap-2">
+                                    <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0 text-[10px] font-semibold text-amber-700">@initial</div>
+                                    <div class="max-w-[70%]">
+                                        <div class="bg-gray-100 rounded-2xl rounded-bl-md px-4 py-2.5">
+                                            <p class="text-gray-800">@reply.Message</p>
+                                        </div>
+                                        <p class="text-[11px] text-gray-400 mt-1">@reply.Author (Staff) · @reply.CreatedDate.ToString("MMM dd, yyyy h:mm tt")</p>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    }
+                    @if (!string.IsNullOrWhiteSpace(ticket.StaffReply) && !(ticket.Replies?.Any(r => r.AuthorRole == "Staff") ?? false))
+                    {
+                        <div class="flex justify-start gap-2">
+                            <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0 text-[10px] font-semibold text-amber-700">S</div>
+                            <div class="max-w-[70%]">
+                                <div class="bg-gray-100 rounded-2xl rounded-bl-md px-4 py-2.5">
+                                    <p class="text-gray-800">@ticket.StaffReply</p>
+                                </div>
+                                <p class="text-[11px] text-gray-400 mt-1">Staff reply</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Reply form -->
+                @if (ticket.Status != "Closed" && ticket.Status != "Resolved")
+                {
+                    <form method="post" asp-controller="Customer" asp-action="ReplyTicket" class="flex gap-2 p-4 border-t border-gray-100">
+                        <input type="hidden" name="ticketId" value="@ticket.Id" />
+                        <input type="text" name="message" required placeholder="Type your reply..."
+                               class="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-[13px] focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition" />
+                        <button type="submit" class="be-btn-primary px-5 py-2.5 text-white rounded-xl font-medium shadow-sm transition-colors hover:opacity-90">
+                            Send
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <div class="p-4 border-t border-gray-100 text-center text-[13px] text-gray-400">
+                        This ticket has been @ticket.Status.ToLower(). No further replies.
+                    </div>
+                }
             </div>
-
-            <div id="chat-messages" class="p-5 space-y-4 min-h-[320px]">
-                <div class="flex justify-end">
-                    <div class="max-w-[70%]">
-                        <div class="bg-blue-50 rounded-2xl rounded-br-md px-4 py-2.5">
-                            <p class="text-gray-800">Hi, I'm having trouble accessing my booking confirmation for order ORD-2024-001. Can you help?</p>
-                        </div>
-                        <p class="text-[11px] text-gray-400 mt-1 text-right">Feb 12, 2025 10:32 AM</p>
-                    </div>
-                </div>
-
-                <div class="flex justify-start gap-2">
-                    <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0 text-[10px] font-semibold text-gray-600">S</div>
-                    <div class="max-w-[70%]">
-                        <div class="bg-gray-100 rounded-2xl rounded-bl-md px-4 py-2.5">
-                            <p class="text-gray-800">Hello! Thank you for reaching out. I'll look into this for you right away.</p>
-                        </div>
-                        <p class="text-[11px] text-gray-400 mt-1">Feb 12, 2025 10:45 AM</p>
-                    </div>
-                </div>
-
-                <div class="flex justify-end">
-                    <div class="max-w-[70%]">
-                        <div class="bg-blue-50 rounded-2xl rounded-br-md px-4 py-2.5">
-                            <p class="text-gray-800">Thanks! The email I used was john@example.com.</p>
-                        </div>
-                        <p class="text-[11px] text-gray-400 mt-1 text-right">Feb 12, 2025 10:52 AM</p>
-                    </div>
-                </div>
-
-                <div class="flex justify-start gap-2">
-                    <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0 text-[10px] font-semibold text-gray-600">S</div>
-                    <div class="max-w-[70%]">
-                        <div class="bg-gray-100 rounded-2xl rounded-bl-md px-4 py-2.5">
-                            <p class="text-gray-800">I've resent the confirmation to your email. Please check your inbox and spam folder. Let me know if you receive it!</p>
-                        </div>
-                        <p class="text-[11px] text-gray-400 mt-1">Feb 12, 2025 11:05 AM</p>
-                    </div>
-                </div>
-
-                <div class="flex justify-end">
-                    <div class="max-w-[70%]">
-                        <div class="bg-blue-50 rounded-2xl rounded-br-md px-4 py-2.5">
-                            <p class="text-gray-800">Got it, thank you so much for your help!</p>
-                        </div>
-                        <p class="text-[11px] text-gray-400 mt-1 text-right">Feb 12, 2025 11:18 AM</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex gap-2 p-4 border-t border-gray-100">
-                <input type="text" id="reply-input" placeholder="Type your reply..."
-                       class="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-[13px] focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
-                <button type="button" id="send-btn" class="px-5 py-2.5 text-white rounded-xl font-medium shadow-sm transition-colors hover:opacity-90" style="background-color:#3b82f6;">
-                    Send
-                </button>
-            </div>
-        </div>
+        }
     </div>
-</div>
-
-<div id="toast" class="fixed bottom-6 right-6 px-4 py-2.5 bg-gray-900 text-white text-[13px] rounded-lg shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
-    Message sent
 </div>
 
 @section Scripts {
 <script>
-    (function() {
-        var input = document.getElementById('reply-input');
-        var sendBtn = document.getElementById('send-btn');
-        var chatMessages = document.getElementById('chat-messages');
-        var toast = document.getElementById('toast');
-
-        function showToast() {
-            toast.classList.remove('opacity-0');
-            toast.classList.add('opacity-100');
-            setTimeout(function() {
-                toast.classList.remove('opacity-100');
-                toast.classList.add('opacity-0');
-            }, 2500);
-        }
-
-        function appendMessage(text) {
-            var now = new Date();
-            var timeStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' +
-                now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-            var html = '<div class="flex justify-end">' +
-                '<div class="max-w-[70%]">' +
-                '<div class="bg-blue-50 rounded-2xl rounded-br-md px-4 py-2.5">' +
-                '<p class="text-gray-800">' + text.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</p>' +
-                '</div>' +
-                '<p class="text-[11px] text-gray-400 mt-1 text-right">' + timeStr + '</p>' +
-                '</div>' +
-                '</div>';
-            chatMessages.insertAdjacentHTML('beforeend', html);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-
-        function handleSend() {
-            var text = (input.value || '').trim();
-            if (!text) return;
-            appendMessage(text);
-            input.value = '';
-            showToast();
-        }
-
-        sendBtn.addEventListener('click', handleSend);
-        input.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                handleSend();
-            }
-        });
-    })();
+    var chatEl = document.getElementById('chat-messages');
+    if (chatEl) chatEl.scrollTop = chatEl.scrollHeight;
 </script>
 }

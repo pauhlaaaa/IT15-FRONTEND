@@ -56,8 +56,8 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
             </svg>
         </div>
-        <h3 class="mb-2 text-lg font-bold text-gray-900">Confirm Action</h3>
-        <p class="mb-6 text-sm text-gray-500" id="deleteModalMsg">Are you sure you want to delete this record? This action cannot be undone.</p>
+        <h3 class="mb-2 text-lg font-bold text-gray-900">Archive</h3>
+        <p class="mb-6 text-sm text-gray-500" id="deleteModalMsg">Are you sure you want to archive this record? This action cannot be undone.</p>
         <div class="flex justify-center space-x-3">
             <button onclick="closeModal('deleteModal')" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</button>
             <button onclick="confirmDeleteModal()" class="px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-lg hover:bg-red-700 transition">Confirm</button>
@@ -83,7 +83,7 @@
             </div>
             <div>
                 <label class="block mb-1.5 text-[12px] font-medium text-gray-600">New Stock Quantity</label>
-                <input type="number" id="stockModalNew" min="0" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Enter new quantity" />
+                <input type="number" id="stockModalNew" min="0" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" placeholder="Enter new quantity" />
             </div>
         </div>
         <div class="flex justify-end space-x-3">
@@ -136,7 +136,7 @@
             fields.forEach(function(f, idx) {
                 var div = document.createElement('div');
                 div.innerHTML = '<label class="block mb-1.5 text-[12px] font-medium text-gray-600">' + f.label + '</label>' +
-                    '<input type="' + (f.type || 'text') + '" value="' + (f.value || '') + '" data-field-idx="' + idx + '" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />';
+                    '<input type="' + (f.type || 'text') + '" value="' + (f.value || '') + '" data-field-idx="' + idx + '" class="w-full px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />';
                 body.appendChild(div);
             });
         }
@@ -217,7 +217,7 @@
             setTimeout(function() { row.remove(); }, 300);
         }
         closeModal('deleteModal');
-        showActionToast('Record deleted successfully!', 'success');
+        showActionToast('Record archived successfully!', 'success');
         _activeRow = null;
     }
 
@@ -299,40 +299,42 @@
     // -- DOWNLOAD INVOICE AS PDF (print dialog) --
     function downloadInvoicePDF(invoiceId, orderId, customer, date, amount, status) {
         var w = window.open('', '_blank', 'width=800,height=900');
-        w.document.write('<!DOCTYPE html><html><head><title>Invoice ' + invoiceId + '</title>');
-        w.document.write('<style>');
-        w.document.write('*{margin:0;padding:0;box-sizing:border-box}');
-        w.document.write('body{font-family:Poppins,Segoe UI,Arial,sans-serif;color:#1f2937;padding:40px 50px;max-width:800px;margin:0 auto}');
-        w.document.write('.header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:40px;padding-bottom:20px;border-bottom:2px solid #e5e7eb}');
-        w.document.write('.brand{font-size:24px;font-weight:700;color:#1e40af}');
-        w.document.write('.brand-sub{font-size:11px;color:#6b7280;margin-top:2px}');
-        w.document.write('.inv-label{font-size:28px;font-weight:700;color:#1f2937;text-align:right}');
-        w.document.write('.inv-id{font-size:13px;color:#6b7280;text-align:right;margin-top:4px}');
-        w.document.write('.meta{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-bottom:30px}');
-        w.document.write('.meta-group h4{font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:#9ca3af;font-weight:600;margin-bottom:6px}');
-        w.document.write('.meta-group p{font-size:14px;color:#1f2937;margin-bottom:3px}');
-        w.document.write('table{width:100%;border-collapse:collapse;margin-bottom:30px}');
-        w.document.write('thead th{background:#f9fafb;text-align:left;padding:10px 16px;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb}');
-        w.document.write('tbody td{padding:12px 16px;font-size:13px;border-bottom:1px solid #f3f4f6}');
-        w.document.write('.total-row{display:flex;justify-content:flex-end;margin-bottom:30px}');
-        w.document.write('.total-box{background:#f9fafb;padding:16px 24px;border-radius:8px;text-align:right}');
-        w.document.write('.total-box .label{font-size:12px;color:#6b7280;margin-bottom:4px}');
-        w.document.write('.total-box .value{font-size:22px;font-weight:700;color:#1f2937}');
-        w.document.write('.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}');
-        w.document.write('.badge-paid{background:#dcfce7;color:#166534}');
-        w.document.write('.badge-unpaid{background:#fef2f2;color:#991b1b}');
-        w.document.write('.footer{margin-top:40px;padding-top:20px;border-top:1px solid #e5e7eb;text-align:center;font-size:11px;color:#9ca3af}');
-        w.document.write('@@media print{body{padding:20px 30px}@@page{margin:0.5in}}');
-        w.document.write('</style></head><body>');
-        w.document.write('<div class="header"><div><div class="brand">BookEase</div><div class="brand-sub">Online Bookstore</div></div><div><div class="inv-label">INVOICE</div><div class="inv-id">' + invoiceId + '</div></div></div>');
-        w.document.write('<div class="meta"><div class="meta-group"><h4>Bill To</h4><p><strong>' + customer + '</strong></p><p>customer@@email.com</p></div>');
-        w.document.write('<div class="meta-group" style="text-align:right"><h4>Invoice Details</h4><p><strong>Date:</strong> ' + date + '</p><p><strong>Order:</strong> ' + orderId + '</p><p><strong>Status:</strong> <span class="badge ' + (status === 'Paid' ? 'badge-paid' : 'badge-unpaid') + '">' + status + '</span></p></div></div>');
-        w.document.write('<table><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th style="text-align:right">Total</th></tr></thead>');
-        w.document.write('<tbody><tr><td>Book Order (' + orderId + ')</td><td>1</td><td>' + amount + '</td><td style="text-align:right;font-weight:600">' + amount + '</td></tr></tbody></table>');
-        w.document.write('<div class="total-row"><div class="total-box"><div class="label">Total Amount</div><div class="value">' + amount + '</div></div></div>');
-        w.document.write('<div class="footer"><p>Thank you for your purchase! &mdash; BookEase Online Bookstore</p><p style="margin-top:4px">This is a computer-generated invoice.</p></div>');
-        w.document.write('</body></html>');
-        w.document.close();
+        var d = w.document;
+        var html = '<!DOCTYPE html><html><head><title>Invoice ' + invoiceId + '<\/title>'
+            + '<style>'
+            + '*{margin:0;padding:0;box-sizing:border-box}'
+            + 'body{font-family:Poppins,Segoe UI,Arial,sans-serif;color:#1f2937;padding:40px 50px;max-width:800px;margin:0 auto}'
+            + '.header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:40px;padding-bottom:20px;border-bottom:2px solid #e5e7eb}'
+            + '.brand{font-size:24px;font-weight:700;color:#1e40af}'
+            + '.brand-sub{font-size:11px;color:#6b7280;margin-top:2px}'
+            + '.inv-label{font-size:28px;font-weight:700;color:#1f2937;text-align:right}'
+            + '.inv-id{font-size:13px;color:#6b7280;text-align:right;margin-top:4px}'
+            + '.meta{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-bottom:30px}'
+            + '.meta-group h4{font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:#9ca3af;font-weight:600;margin-bottom:6px}'
+            + '.meta-group p{font-size:14px;color:#1f2937;margin-bottom:3px}'
+            + 'table{width:100%;border-collapse:collapse;margin-bottom:30px}'
+            + 'thead th{background:#f9fafb;text-align:left;padding:10px 16px;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb}'
+            + 'tbody td{padding:12px 16px;font-size:13px;border-bottom:1px solid #f3f4f6}'
+            + '.total-row{display:flex;justify-content:flex-end;margin-bottom:30px}'
+            + '.total-box{background:#f9fafb;padding:16px 24px;border-radius:8px;text-align:right}'
+            + '.total-box .label{font-size:12px;color:#6b7280;margin-bottom:4px}'
+            + '.total-box .value{font-size:22px;font-weight:700;color:#1f2937}'
+            + '.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}'
+            + '.badge-paid{background:#dcfce7;color:#166534}'
+            + '.badge-unpaid{background:#fef2f2;color:#991b1b}'
+            + '.footer{margin-top:40px;padding-top:20px;border-top:1px solid #e5e7eb;text-align:center;font-size:11px;color:#9ca3af}'
+            + '@@media print{body{padding:20px 30px}@@page{margin:0.5in}}'
+            + '<\/style><\/head><body>'
+            + '<div class="header"><div><div class="brand">BookEase<\/div><div class="brand-sub">Online Bookstore<\/div><\/div><div><div class="inv-label">INVOICE<\/div><div class="inv-id">' + invoiceId + '<\/div><\/div><\/div>'
+            + '<div class="meta"><div class="meta-group"><h4>Bill To<\/h4><p><strong>' + customer + '<\/strong><\/p><p>customer@@email.com<\/p><\/div>'
+            + '<div class="meta-group" style="text-align:right"><h4>Invoice Details<\/h4><p><strong>Date:<\/strong> ' + date + '<\/p><p><strong>Order:<\/strong> ' + orderId + '<\/p><p><strong>Status:<\/strong> <span class="badge ' + (status === 'Paid' ? 'badge-paid' : 'badge-unpaid') + '">' + status + '<\/span><\/p><\/div><\/div>'
+            + '<table><thead><tr><th>Item<\/th><th>Qty<\/th><th>Price<\/th><th style="text-align:right">Total<\/th><\/tr><\/thead>'
+            + '<tbody><tr><td>Book Order (' + orderId + ')<\/td><td>1<\/td><td>' + amount + '<\/td><td style="text-align:right;font-weight:600">' + amount + '<\/td><\/tr><\/tbody><\/table>'
+            + '<div class="total-row"><div class="total-box"><div class="label">Total Amount<\/div><div class="value">' + amount + '<\/div><\/div><\/div>'
+            + '<div class="footer"><p>Thank you for your purchase! &mdash; BookEase Online Bookstore<\/p><p style="margin-top:4px">This is a computer-generated invoice.<\/p><\/div>'
+            + '<\/body><\/html>';
+        d.write(html);
+        d.close();
         setTimeout(function() { w.print(); }, 300);
     }
 </script>

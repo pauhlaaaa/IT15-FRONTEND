@@ -1,0 +1,167 @@
+@using BookEase.Models
+@{
+    ViewData["Title"] = "Support Inbox";
+    Layout = "_StaffLayout";
+    var ticket = ViewBag.Ticket as SupportTicket;
+    var linkedInvoice = ViewBag.LinkedInvoiceNumber as string;
+    var statusClass = (ticket?.Status ?? "") switch
+    {
+        "Pending" => "text-amber-700 font-semibold",
+        "In Review" => "text-indigo-700 font-semibold",
+        "Return Authorized" => "text-blue-700 font-semibold",
+        "Replied" => "text-blue-700 font-semibold",
+        "Closed" => "text-green-700 font-semibold",
+        _ => "text-gray-700 font-semibold"
+    };
+}
+
+<div class="font-poppins text-[13px]">
+    <a asp-controller="Staff" asp-action="SupportTickets" class="inline-flex items-center mb-4 text-gray-500 hover:text-blue-600 transition">
+        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+        Back to Support Inbox
+    </a>
+
+    @if (ticket == null)
+    {
+        <div class="be-card p-6 text-gray-500">Ticket not found.</div>
+    }
+    else
+    {
+        <div class="be-page-header flex items-center gap-3 mb-6">
+            <h1 class="text-2xl font-bold text-stone-800">@ticket.TicketNumber</h1>
+            <span class="text-[12px] @statusClass">@ticket.Status</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="be-card p-4">
+                <p class="text-[11px] uppercase text-gray-400 font-medium">Customer</p>
+                <p class="text-sm font-semibold text-gray-900 mt-1">@(ticket.User?.FullName ?? "Customer")</p>
+                <p class="text-[12px] text-gray-500">@(ticket.User?.Email ?? "—")</p>
+            </div>
+            <div class="be-card p-4">
+                <p class="text-[11px] uppercase text-gray-400 font-medium">Subject</p>
+                <p class="text-sm font-semibold text-gray-900 mt-1">@ticket.Subject</p>
+                @if (ticket.Order != null)
+                {
+                    <p class="text-[12px] text-blue-600 mt-1">Order: @ticket.Order.OrderNumber</p>
+                    @if (!string.IsNullOrWhiteSpace(linkedInvoice))
+                    {
+                        <a asp-controller="Staff" asp-action="Invoices" class="text-[12px] text-blue-700 hover:underline">Linked Invoice: @linkedInvoice</a>
+                    }
+                }
+            </div>
+            <div class="be-card p-4">
+                <p class="text-[11px] uppercase text-gray-400 font-medium">Created</p>
+                <p class="text-sm font-semibold text-gray-900 mt-1">@ticket.CreatedDate.ToString("MMM dd, yyyy h:mm tt")</p>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(ticket.AttachmentPath))
+        {
+            <div class="be-card p-4 mb-6">
+                <h3 class="text-sm font-semibold text-gray-800 mb-2">Damage Evidence</h3>
+                <a href="@ticket.AttachmentPath" target="_blank" class="inline-flex items-center gap-1.5 text-[12px] text-blue-600 hover:underline">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                    View Uploaded Proof
+                </a>
+            </div>
+        }
+
+        @if (ticket.Order != null && ticket.Order.ShippingStatus != "Returned" && ticket.Order.ShippingStatus != "Cancelled")
+        {
+            <div class="be-card p-4 mb-6">
+                <h3 class="text-sm font-semibold text-gray-800 mb-2">Return Workflow</h3>
+                <p class="text-[12px] text-gray-500 mb-3">Approve return to trigger reverse logistics and refund processing workflow.</p>
+                <div class="flex flex-wrap items-center gap-2">
+                    <form method="post" asp-controller="Staff" asp-action="ApproveReturn">
+                        <input type="hidden" name="ticketId" value="@ticket.Id" />
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-amber-700 border border-amber-200 rounded-full hover:bg-amber-50 transition">
+                            Approve Return
+                        </button>
+                    </form>
+                    @if (ticket.Subject.StartsWith("Damaged Goods Claim"))
+                    {
+                        <form method="post" asp-controller="Staff" asp-action="SetReturnAuthorized">
+                            <input type="hidden" name="ticketId" value="@ticket.Id" />
+                            <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-700 border border-blue-200 rounded-full hover:bg-blue-50 transition">
+                                Set Return Authorized
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="be-card overflow-hidden">
+            <div class="p-4 border-b border-gray-100 bg-gray-50">
+                <h3 class="text-sm font-semibold text-gray-800">Conversation</h3>
+            </div>
+            <div id="ticketConversation" class="p-5 space-y-4 max-h-[500px] overflow-y-auto">
+                <div class="flex justify-start gap-2">
+                    <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold flex items-center justify-center">C</div>
+                    <div class="max-w-[75%]">
+                        <div class="bg-blue-50 rounded-2xl rounded-bl-md px-4 py-2.5">
+                            <p class="text-gray-800">@(!string.IsNullOrWhiteSpace(ticket.Message) ? ticket.Message : ticket.Description)</p>
+                        </div>
+                        <p class="text-[11px] text-gray-400 mt-1">@ticket.CreatedDate.ToString("MMM dd, yyyy h:mm tt")</p>
+                    </div>
+                </div>
+
+                @foreach (var reply in (ticket.Replies ?? new List<TicketReply>()))
+                {
+                    var isStaff = reply.AuthorRole == "Staff";
+                    if (isStaff)
+                    {
+                        <div class="flex justify-end">
+                            <div class="max-w-[75%]">
+                                <div class="rounded-2xl rounded-br-md px-4 py-2.5 bg-amber-50">
+                                    <p class="text-gray-800">@reply.Message</p>
+                                </div>
+                                <p class="text-[11px] text-gray-400 mt-1 text-right">@reply.Author · @reply.CreatedDate.ToString("MMM dd, yyyy h:mm tt")</p>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="flex justify-start gap-2">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold flex items-center justify-center">C</div>
+                            <div class="max-w-[75%]">
+                                <div class="bg-blue-50 rounded-2xl rounded-bl-md px-4 py-2.5">
+                                    <p class="text-gray-800">@reply.Message</p>
+                                </div>
+                                <p class="text-[11px] text-gray-400 mt-1">@reply.Author · @reply.CreatedDate.ToString("MMM dd, yyyy h:mm tt")</p>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+
+            @if (ticket.Status != "Closed")
+            {
+                <form method="post" asp-controller="Staff" asp-action="ReplyTicket" class="flex gap-2 p-4 border-t border-gray-100">
+                    <input type="hidden" name="ticketId" value="@ticket.Id" />
+                    <input type="text" name="message" required placeholder="Type your staff reply..."
+                           class="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-[13px] focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition" />
+                    <button type="submit" class="px-5 py-2.5 text-white rounded-xl font-medium bg-blue-600 hover:bg-blue-700 transition">
+                        Send Reply
+                    </button>
+                </form>
+            }
+            else
+            {
+                <div class="p-4 border-t border-gray-100 text-center text-gray-500">
+                    This ticket is closed.
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+<script>
+    (function() {
+        var chat = document.getElementById('ticketConversation');
+        if (chat) chat.scrollTop = chat.scrollHeight;
+    })();
+</script>
+}

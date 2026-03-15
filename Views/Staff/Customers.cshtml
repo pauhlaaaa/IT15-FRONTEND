@@ -8,50 +8,53 @@
     var inactiveCount = customers.Count(c => c.Status != "Active");
 }
 
-<div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-900">Customer Accounts</h1>
-    <p class="mt-1 text-gray-500">View customer information (read-only)</p>
+<div class="be-page-header mb-8">
+    <h1 class="text-2xl font-bold text-stone-800">Customer Accounts</h1>
+    <p class="mt-1 text-[13px] text-stone-600/70">View customer information (read-only)</p>
 </div>
 
 <!-- Stats Row -->
-<div class="grid grid-cols-1 gap-5 mb-6 sm:grid-cols-3">
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+<div class="st-stats-grid st-stats-4 mb-6">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Total Customers</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
                 <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">@totalCustomers.ToString("N0")</p>
-        <p class="text-xs font-medium text-gray-500">Total Customers</p>
+        <p class="st-stat-value">@totalCustomers.ToString("N0")</p>
+        <p class="st-stat-note text-blue-700">Registered accounts</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Active</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-50">
                 <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-green-600">@activeCount.ToString("N0")</p>
-        <p class="text-xs font-medium text-gray-500">Active</p>
+        <p class="st-stat-value">@activeCount.ToString("N0")</p>
+        <p class="st-stat-note text-green-700">Active users</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Inactive</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50">
                 <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-red-600">@inactiveCount.ToString("N0")</p>
-        <p class="text-xs font-medium text-gray-500">Inactive</p>
+        <p class="st-stat-value">@inactiveCount.ToString("N0")</p>
+        <p class="st-stat-note text-red-700">Inactive users</p>
     </div>
 </div>
 
 <!-- Filter Bar -->
-<div class="p-4 mb-6 bg-white border border-gray-100 rounded-xl shadow-sm">
+<div class="p-4 mb-6 be-card">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div class="relative flex-1">
+        <div class="relative st-search-wrap">
             <svg class="absolute left-3 top-1/2 w-5 h-5 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            <input type="text" id="custSearch" placeholder="Search by name, email..." class="w-full py-2 pl-10 pr-4 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+            <input type="text" id="custSearch" placeholder="Search by name, email..." class="st-filter-control w-full py-2 pl-10 pr-4 border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
         </div>
-        <select id="custFilter" class="px-4 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+        <select id="custFilter" class="st-filter-control px-4 py-2 border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none">
             <option value="">All</option>
             <option value="Active">Active</option>
             <option value="Inactive">Inactive</option>
@@ -60,7 +63,7 @@
 </div>
 
 <!-- Customer Table -->
-<div class="overflow-hidden bg-white border border-gray-100 rounded-xl shadow-sm">
+<div class="overflow-hidden be-card">
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-100" id="custTable">
             <thead class="bg-gray-50">
@@ -78,11 +81,11 @@
                 }
                 @foreach (var c in customers)
                 {
-                    var statusBadge = c.Status == "Active" ? "text-green-800 bg-green-100" : "text-red-800 bg-red-100";
+                    var statusTextClass = c.Status == "Active" ? "text-green-700 font-semibold" : "text-red-700 font-semibold";
                     <tr class="hover:bg-gray-50 cust-row" data-status="@c.Status" data-name="@c.FullName.ToLower()" data-email="@c.Email.ToLower()">
                         <td class="px-6 py-4 text-sm font-medium text-gray-900">@c.FullName</td>
                         <td class="px-6 py-4 text-sm text-gray-600">@c.Email</td>
-                        <td class="px-6 py-4"><span class="px-2.5 py-1 text-xs font-semibold @statusBadge rounded-full">@c.Status</span></td>
+                        <td class="px-6 py-4"><span class="text-sm @statusTextClass">@c.Status</span></td>
                         <td class="px-6 py-4 text-sm text-gray-600">@c.CreatedAt.ToString("MMM dd, yyyy")</td>
                     </tr>
                 }
@@ -92,13 +95,13 @@
     <!-- Pagination -->
     <div class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
         <p class="text-sm text-gray-600" id="custPageInfo"></p>
-        <div class="flex gap-1" id="custPageBtns"></div>
+        <div class="be-pagination-shell" id="custPageBtns"></div>
     </div>
 </div>
 
 <script>
 (function() {
-    var perPage = 10;
+    var perPage = 5;
     var allRows = Array.from(document.querySelectorAll('#custTable tbody .cust-row'));
     var visibleRows = allRows;
     var current = 1;
@@ -115,6 +118,24 @@
         render();
     }
 
+    function buildPager(currentPage, totalPages) {
+        var pages = [1, totalPages, currentPage - 1, currentPage, currentPage + 1]
+            .filter(function(p) { return p >= 1 && p <= totalPages; })
+            .filter(function(p, i, arr) { return arr.indexOf(p) === i; })
+            .sort(function(a, b) { return a - b; });
+
+        var html = '';
+        html += '<button onclick="custGoPage(' + (currentPage - 1) + ')" class="be-page-btn is-nav" ' + (currentPage === 1 ? 'disabled' : '') + '>Previous</button>';
+        var last = 0;
+        pages.forEach(function(p) {
+            if (last && p - last > 1) html += '<span class="be-page-ellipsis">...</span>';
+            html += '<button onclick="custGoPage(' + p + ')" class="be-page-btn' + (p === currentPage ? ' is-current' : '') + '">' + p + '</button>';
+            last = p;
+        });
+        html += '<button onclick="custGoPage(' + (currentPage + 1) + ')" class="be-page-btn is-nav is-next" ' + (currentPage === totalPages ? 'disabled' : '') + '>Next</button>';
+        return html;
+    }
+
     function render() {
         var total = visibleRows.length;
         var totalPages = Math.ceil(total / perPage) || 1;
@@ -127,10 +148,7 @@
         var end = Math.min(current * perPage, total);
         document.getElementById('custPageInfo').textContent = 'Showing ' + start + ' to ' + end + ' of ' + total + ' results';
 
-        var btns = '<button onclick="custGoPage(' + (current - 1) + ')" ' + (current === 1 ? 'disabled' : '') + ' class="px-3 py-1.5 text-sm font-medium ' + (current === 1 ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-600 border border-gray-200 bg-white hover:bg-gray-50') + ' rounded-lg">Previous</button>';
-        for (var p = 1; p <= totalPages; p++) { btns += '<button onclick="custGoPage(' + p + ')" class="px-3 py-1.5 text-sm font-medium ' + (p === current ? 'text-white bg-blue-600' : 'text-gray-600 border border-gray-200 bg-white hover:bg-gray-50') + ' rounded-lg">' + p + '</button>'; }
-        btns += '<button onclick="custGoPage(' + (current + 1) + ')" ' + (current === totalPages ? 'disabled' : '') + ' class="px-3 py-1.5 text-sm font-medium ' + (current === totalPages ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-600 border border-gray-200 bg-white hover:bg-gray-50') + ' rounded-lg">Next</button>';
-        document.getElementById('custPageBtns').innerHTML = btns;
+        document.getElementById('custPageBtns').innerHTML = buildPager(current, totalPages);
     }
 
     window.custGoPage = function(p) { var totalPages = Math.ceil(visibleRows.length / perPage) || 1; if (p >= 1 && p <= totalPages) { current = p; render(); } };

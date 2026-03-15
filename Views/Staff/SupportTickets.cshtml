@@ -3,94 +3,105 @@
     ViewData["Title"] = "Support Tickets";
     Layout = "_StaffLayout";
     var tickets = ViewBag.Tickets as List<SupportTicket> ?? new List<SupportTicket>();
+    var invoiceByOrderId = ViewBag.InvoiceByOrderId as Dictionary<int, string> ?? new Dictionary<int, string>();
     var totalTickets = tickets.Count;
     var openCount = (int)(ViewBag.OpenCount ?? 0);
     var inProgressCount = (int)(ViewBag.InProgressCount ?? 0);
     var resolvedCount = (int)(ViewBag.ResolvedCount ?? 0);
     var escalatedCount = tickets.Count(t => t.Priority == "Urgent");
+    var ticketMsg = TempData["TicketMsg"] as string;
+}
+
+@if (!string.IsNullOrWhiteSpace(ticketMsg))
+{
+    <div id="ticketToast" class="fixed top-4 right-4 z-50 flex items-center gap-3 px-5 py-3 bg-blue-600 text-white rounded-lg shadow-lg text-sm font-medium">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        @ticketMsg
+    </div>
 }
 
 <!-- Page Header -->
-<div class="mb-8">
-    <h1 class="text-2xl font-bold text-gray-900">Support Tickets</h1>
-    <p class="mt-1 text-[13px] text-gray-500">Manage and respond to customer support requests</p>
+<div class="be-page-header mb-8">
+    <h1 class="text-2xl font-bold text-stone-800">Support Inbox</h1>
+    <p class="mt-1 text-[13px] text-stone-600/70">Review customer concerns and send staff replies</p>
 </div>
 
 <!-- Stats Row -->
-<div class="grid grid-cols-2 gap-4 mb-6 lg:grid-cols-5">
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+<div class="st-stats-grid st-stats-5 mb-6">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Total Tickets</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50">
                 <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-gray-900">@totalTickets</p>
-        <p class="text-xs font-medium text-gray-500">Total Tickets</p>
+        <p class="st-stat-value">@totalTickets</p>
+        <p class="st-stat-note text-blue-700">All support items</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Open</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-indigo-50">
                 <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-blue-600">@openCount</p>
-        <p class="text-xs font-medium text-gray-500">Open</p>
+        <p class="st-stat-value">@openCount</p>
+        <p class="st-stat-note text-sky-700">New requests</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">In Progress</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-50">
                 <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-amber-600">@inProgressCount</p>
-        <p class="text-xs font-medium text-gray-500">In Progress</p>
+        <p class="st-stat-value">@inProgressCount</p>
+        <p class="st-stat-note text-amber-700">In progress</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Resolved</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-green-50">
                 <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-green-600">@resolvedCount</p>
-        <p class="text-xs font-medium text-gray-500">Resolved</p>
+        <p class="st-stat-value">@resolvedCount</p>
+        <p class="st-stat-note text-green-700">Resolved items</p>
     </div>
-    <div class="p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+    <div class="be-stat-card st-stat-card">
+        <div class="st-stat-head">
+            <p class="st-stat-label">Escalated</p>
             <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50">
                 <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
             </div>
         </div>
-        <p class="text-2xl font-bold text-red-600">@escalatedCount</p>
-        <p class="text-xs font-medium text-gray-500">Escalated</p>
+        <p class="st-stat-value">@escalatedCount</p>
+        <p class="st-stat-note text-red-700">Needs attention</p>
     </div>
 </div>
 
 <!-- Filter Bar -->
-<div class="p-4 mb-6 bg-white border border-gray-200 rounded-xl">
+<div class="p-4 mb-6 be-card">
     <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div class="relative flex-1">
+        <div class="relative st-search-wrap">
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
             </div>
-            <input type="text" placeholder="Search by Ticket ID or Customer Name..." class="w-full pl-10 pr-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input id="stktSearch" type="text" placeholder="Search by Ticket ID or Customer Name..." class="st-filter-control w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
-        <select class="lg:w-36 px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <select id="stktStatusFilter" class="st-filter-control lg:w-36 px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="">All Status</option>
-            <option>Open</option>
-            <option>In Progress</option>
-            <option>Resolved</option>
-        </select>
-        <select class="lg:w-36 px-4 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="">All Priority</option>
-            <option>Low</option>
-            <option>Medium</option>
-            <option>High</option>
+            <option>Pending</option>
+            <option>In Review</option>
+            <option>Return Authorized</option>
+            <option>Replied</option>
+            <option>Closed</option>
         </select>
     </div>
 </div>
 
 <!-- Tickets Table -->
-<div class="overflow-hidden bg-white border border-gray-200 rounded-xl">
+<div class="overflow-hidden be-card">
     <div class="overflow-x-auto">
         <table class="w-full">
             <thead>
@@ -112,37 +123,63 @@
                 }
                 @foreach (var t in tickets)
                 {
-                    var priBadge = t.Priority switch { "High" or "Urgent" => "bg-red-100 text-red-700", "Normal" or "Medium" => "bg-blue-100 text-blue-700", _ => "bg-gray-200 text-gray-700" };
-                    var stsBadge = t.Status switch { "Open" => "bg-blue-100 text-blue-700", "In Progress" => "bg-amber-100 text-amber-700", "Resolved" or "Closed" => "bg-green-100 text-green-700", _ => "bg-gray-200 text-gray-700" };
+                    var priBadge = t.Priority switch { "High" or "Urgent" => "text-red-700 font-semibold", "Normal" or "Medium" => "text-blue-700 font-semibold", _ => "text-gray-700 font-semibold" };
+                    var stsBadge = t.Status switch { "Pending" => "text-amber-700 font-semibold", "In Review" => "text-indigo-700 font-semibold", "Return Authorized" => "text-blue-700 font-semibold", "Replied" => "text-blue-700 font-semibold", "Closed" => "text-green-700 font-semibold", _ => "text-gray-700 font-semibold" };
                     var custName = t.User?.FullName ?? "N/A";
                     var orderNum = t.Order?.OrderNumber ?? "N/A";
-                    <tr class="transition hover:bg-gray-50 stkt-row">
+                    var invoiceNum = t.OrderId.HasValue && invoiceByOrderId.TryGetValue(t.OrderId.Value, out var num) ? num : null;
+                    var canArchiveTicket = string.Equals(t.Status, "Resolved", StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(t.Status, "Closed", StringComparison.OrdinalIgnoreCase);
+                    <tr class="transition hover:bg-gray-50 stkt-row"
+                        data-ticket="@t.TicketNumber.ToLower()"
+                        data-customer="@custName.ToLower()"
+                        data-status="@t.Status.ToLower()">
                         <td class="px-6 py-4"><a asp-action="TicketDetails" asp-route-id="@t.Id" class="text-[13px] font-medium text-blue-600 hover:underline">@t.TicketNumber</a></td>
                         <td class="px-6 py-4 text-[13px] text-gray-900">@custName</td>
-                        <td class="px-6 py-4 text-[13px] @(orderNum == "N/A" ? "italic text-gray-400" : "text-gray-500")">@orderNum</td>
+                        <td class="px-6 py-4 text-[13px]">
+                            @if (orderNum == "N/A")
+                            {
+                                <span class="italic text-gray-400">N/A</span>
+                            }
+                            else
+                            {
+                                <div class="text-gray-500">@orderNum</div>
+                                @if (!string.IsNullOrWhiteSpace(invoiceNum))
+                                {
+                                    <div>
+                                        <a asp-controller="Staff" asp-action="Invoices" class="text-[11px] text-blue-600 hover:underline">Invoice: @invoiceNum</a>
+                                    </div>
+                                }
+                            }
+                        </td>
                         <td class="px-6 py-4 text-[13px] text-gray-600 max-w-[180px] truncate">@t.Subject</td>
-                        <td class="px-6 py-4"><span class="px-2 py-0.5 text-[11px] font-semibold @priBadge rounded-full">@t.Priority</span></td>
-                        <td class="px-6 py-4"><span class="px-2 py-0.5 text-[11px] font-semibold @stsBadge rounded-full">@t.Status</span></td>
+                        <td class="px-6 py-4"><span class="text-[12px] @priBadge">@t.Priority</span></td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[12px] @stsBadge">@t.Status</span>
+                                @if (t.IsViewed)
+                                {
+                                    <span class="text-[11px] font-semibold text-emerald-700">Viewed</span>
+                                }
+                            </div>
+                        </td>
                         <td class="px-6 py-4 text-[13px] text-gray-500">@t.CreatedDate.ToString("MMM dd, yyyy")</td>
                         <td class="px-6 py-4">
-                            <div class="flex items-center justify-center gap-1">
-                                <a asp-action="TicketDetails" asp-route-id="@t.Id" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="View Ticket">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            <div class="flex items-center justify-center gap-2">
+                                <a asp-action="TicketDetails" asp-route-id="@t.Id" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-200 rounded-full hover:bg-blue-50 transition" title="Reply">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                                    Reply
                                 </a>
-                                <form method="post" asp-action="UpdateTicketStatus" class="inline">
-                                    <input type="hidden" name="ticketId" value="@t.Id" />
-                                    <input type="hidden" name="status" value="In Progress" />
-                                    <button type="submit" class="p-1.5 text-purple-600 hover:bg-purple-50 rounded-lg transition" title="Mark In Progress">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                                    </button>
-                                </form>
-                                <form method="post" asp-action="UpdateTicketStatus" class="inline">
-                                    <input type="hidden" name="ticketId" value="@t.Id" />
-                                    <input type="hidden" name="status" value="Resolved" />
-                                    <button type="submit" class="p-1.5 text-green-600 hover:bg-green-50 rounded-lg transition" title="Mark Resolved">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                    </button>
-                                </form>
+                                @if (canArchiveTicket)
+                                {
+                                    <form method="post" asp-controller="Staff" asp-action="ArchiveSupportTicket" class="inline" onsubmit="return confirm('Archive this ticket?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="ticketId" value="@t.Id" />
+                                        <button type="submit" class="inline-flex items-center justify-center w-8 h-8 text-red-600 border border-red-200 rounded-full hover:bg-red-50 transition" title="Archive">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"></path></svg>
+                                        </button>
+                                    </form>
+                                }
                             </div>
                         </td>
                     </tr>
@@ -153,12 +190,12 @@
     <!-- Pagination -->
     <div class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
         <p class="text-[13px] text-gray-500" id="stktPageInfo"></p>
-        <div class="flex gap-1" id="stktPageBtns"></div>
+        <div class="be-pagination-shell" id="stktPageBtns"></div>
     </div>
 </div>
 
 <!-- Respond Modal -->
-<div id="respondModal" class="fixed inset-0 z-50 hidden flex items-center justify-center">
+<div id="respondModal" class="fixed inset-0 z-50 hidden items-center justify-center">
     <div class="fixed inset-0 bg-black/50" onclick="closeStaffModal('respondModal')"></div>
     <div class="relative w-full max-w-lg p-6 mx-4 bg-white rounded-xl shadow-xl">
         <div class="flex items-center justify-between mb-4">
@@ -184,7 +221,7 @@
         <!-- Reply Box -->
         <div class="mb-4">
             <label class="block mb-1.5 text-[12px] font-medium text-gray-600">Your Response</label>
-            <textarea id="respondMessage" rows="4" class="w-full px-4 py-3 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none" placeholder="Type your response to the customer..."></textarea>
+            <textarea id="respondMessage" rows="4" class="w-full px-4 py-3 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none resize-none" placeholder="Type your response to the customer..."></textarea>
         </div>
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -206,7 +243,7 @@
 </div>
 
 <!-- Update Status Modal -->
-<div id="statusModal" class="fixed inset-0 z-50 hidden flex items-center justify-center">
+<div id="statusModal" class="fixed inset-0 z-50 hidden items-center justify-center">
     <div class="fixed inset-0 bg-black/50" onclick="closeStaffModal('statusModal')"></div>
     <div class="relative w-full max-w-sm p-6 mx-4 bg-white rounded-xl shadow-xl">
         <div class="flex items-center justify-between mb-4">
@@ -261,7 +298,9 @@
         document.getElementById('respondTitle').textContent = 'Respond - ' + ticketId;
         document.getElementById('respondCustomer').textContent = 'Customer: ' + customer;
         document.getElementById('respondMessage').value = '';
-        document.getElementById('respondModal').classList.remove('hidden');
+        var modal = document.getElementById('respondModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
         document.body.style.overflow = 'hidden';
         setTimeout(function() { document.getElementById('respondMessage').focus(); }, 100);
     }
@@ -271,12 +310,16 @@
         document.getElementById('statusTitle').textContent = 'Update Status - ' + ticketId;
         var radios = document.querySelectorAll('input[name="ticketStatus"]');
         radios.forEach(function(r) { r.checked = r.value === currentStatus; });
-        document.getElementById('statusModal').classList.remove('hidden');
+        var modal = document.getElementById('statusModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
         document.body.style.overflow = 'hidden';
     }
 
     function closeStaffModal(id) {
-        document.getElementById(id).classList.add('hidden');
+        var modal = document.getElementById(id);
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
         document.body.style.overflow = '';
     }
 
@@ -314,23 +357,78 @@
     });
 
     (function() {
-        var perPage = 10;
-        var rows = document.querySelectorAll('.stkt-row');
-        var total = rows.length;
-        var totalPages = Math.ceil(total / perPage) || 1;
+        var perPage = 5;
+        var allRows = Array.from(document.querySelectorAll('.stkt-row'));
+        var visibleRows = allRows;
         var current = 1;
+        var searchInput = document.getElementById('stktSearch');
+        var statusFilter = document.getElementById('stktStatusFilter');
+
+        function applyFilters() {
+            var search = (searchInput && searchInput.value || '').toLowerCase().trim();
+            var status = (statusFilter && statusFilter.value || '').toLowerCase().trim();
+
+            visibleRows = allRows.filter(function(r) {
+                var matchSearch = !search
+                    || (r.dataset.ticket && r.dataset.ticket.indexOf(search) !== -1)
+                    || (r.dataset.customer && r.dataset.customer.indexOf(search) !== -1);
+                var matchStatus = !status || (r.dataset.status === status);
+                return matchSearch && matchStatus;
+            });
+
+            current = 1;
+            render();
+        }
+
+        function buildPager(currentPage, totalPages) {
+            var pages = [1, totalPages, currentPage - 1, currentPage, currentPage + 1]
+                .filter(function(p) { return p >= 1 && p <= totalPages; })
+                .filter(function(p, i, arr) { return arr.indexOf(p) === i; })
+                .sort(function(a, b) { return a - b; });
+
+            var html = '';
+            html += '<button onclick="stktGoPage(' + (currentPage - 1) + ')" class="be-page-btn is-nav" ' + (currentPage === 1 ? 'disabled' : '') + '>Previous</button>';
+            var last = 0;
+            pages.forEach(function(p) {
+                if (last && p - last > 1) html += '<span class="be-page-ellipsis">...</span>';
+                html += '<button onclick="stktGoPage(' + p + ')" class="be-page-btn' + (p === currentPage ? ' is-current' : '') + '">' + p + '</button>';
+                last = p;
+            });
+            html += '<button onclick="stktGoPage(' + (currentPage + 1) + ')" class="be-page-btn is-nav is-next" ' + (currentPage === totalPages ? 'disabled' : '') + '>Next</button>';
+            return html;
+        }
+
         function render() {
-            rows.forEach(function(r, i) { r.style.display = (i >= (current - 1) * perPage && i < current * perPage) ? '' : 'none'; });
+            var total = visibleRows.length;
+            var totalPages = Math.ceil(total / perPage) || 1;
+            if (current > totalPages) current = totalPages;
+
+            allRows.forEach(function(r) { r.style.display = 'none'; });
+            visibleRows.forEach(function(r, i) {
+                r.style.display = (i >= (current - 1) * perPage && i < current * perPage) ? '' : 'none';
+            });
+
             var start = total === 0 ? 0 : (current - 1) * perPage + 1;
             var end = Math.min(current * perPage, total);
             document.getElementById('stktPageInfo').textContent = 'Showing ' + start + ' to ' + end + ' of ' + total + ' tickets';
-            var btns = '<button onclick="stktGoPage(' + (current - 1) + ')" ' + (current === 1 ? 'disabled' : '') + ' class="px-3 py-1.5 text-[13px] font-medium ' + (current === 1 ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">Previous</button>';
-            for (var p = 1; p <= totalPages; p++) { btns += '<button onclick="stktGoPage(' + p + ')" class="px-3 py-1.5 text-[13px] font-medium ' + (p === current ? 'text-white bg-blue-600' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">' + p + '</button>'; }
-            btns += '<button onclick="stktGoPage(' + (current + 1) + ')" ' + (current === totalPages ? 'disabled' : '') + ' class="px-3 py-1.5 text-[13px] font-medium ' + (current === totalPages ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">Next</button>';
-            document.getElementById('stktPageBtns').innerHTML = btns;
+
+            document.getElementById('stktPageBtns').innerHTML = buildPager(current, totalPages);
         }
-        window.stktGoPage = function(p) { if (p >= 1 && p <= totalPages) { current = p; render(); } };
+
+        window.stktGoPage = function(p) {
+            var totalPages = Math.ceil(visibleRows.length / perPage) || 1;
+            if (p >= 1 && p <= totalPages) {
+                current = p;
+                render();
+            }
+        };
+
+        if (searchInput) searchInput.addEventListener('input', applyFilters);
+        if (statusFilter) statusFilter.addEventListener('change', applyFilters);
         render();
     })();
+
+    var toast = document.getElementById('ticketToast');
+    if (toast) { setTimeout(function() { toast.remove(); }, 4000); }
 </script>
 }

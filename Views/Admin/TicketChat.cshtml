@@ -1,0 +1,163 @@
+@using BookEase.Models
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Ticket Conversation";
+    var ticket = ViewBag.Ticket as SupportTicket;
+    var ticketMsg = TempData["TicketMsg"] as string;
+
+    var statClass = (ticket?.Status ?? "") switch {
+        "Pending" => "bg-amber-100 text-amber-700",
+        "In Review" => "bg-indigo-100 text-indigo-700",
+        "Replied" => "bg-blue-100 text-blue-700",
+        "Closed" => "bg-green-100 text-green-700",
+        _ => "bg-gray-100 text-gray-700"
+    };
+}
+
+@if (!string.IsNullOrEmpty(ticketMsg))
+{
+    <div id="chatToast" class="fixed top-4 right-4 z-50 flex items-center gap-3 px-5 py-3 bg-green-600 text-white rounded-lg shadow-lg text-sm font-medium" style="animation: slide-in 0.3s ease-out">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        @ticketMsg
+    </div>
+}
+
+<div class="font-poppins text-[13px]">
+            <a asp-controller="Admin" asp-action="Support" class="inline-flex items-center text-[13px] text-gray-500 hover:text-blue-600 mb-4 transition">
+        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+        Back to Support
+    </a>
+
+    @if (ticket != null)
+    {
+                <div class="be-page-header flex items-center gap-3 mb-6">
+            <h1 class="text-2xl font-bold text-stone-800">Ticket #@ticket.TicketNumber</h1>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-medium @statClass">@ticket.Status</span>
+        </div>
+
+        <!-- Ticket Info -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="p-4 be-card">
+                <p class="text-[11px] text-gray-400 font-medium uppercase mb-1">Customer</p>
+                <p class="text-sm font-medium text-gray-900">@(ticket.User?.FullName ?? "Unknown")</p>
+                <p class="text-[12px] text-gray-500">@(ticket.User?.Email ?? "")</p>
+            </div>
+            <div class="p-4 be-card">
+                <p class="text-[11px] text-gray-400 font-medium uppercase mb-1">Subject</p>
+                <p class="text-sm font-medium text-gray-900">@ticket.Subject</p>
+                    @if (ticket.Order != null)
+                    {
+                        <p class="text-[12px] text-blue-600 mt-1">Order: @ticket.Order.OrderNumber</p>
+                        <p class="text-[12px] text-gray-500 mt-1">Shipping: @ticket.Order.ShippingStatus</p>
+                        <p class="text-[12px] text-gray-500">Payment: @ticket.Order.PaymentStatus</p>
+                    }
+            </div>
+            <div class="p-4 be-card">
+                <p class="text-[11px] text-gray-400 font-medium uppercase mb-1">Created</p>
+                <p class="text-sm font-medium text-gray-900">@ticket.CreatedDate.ToString("MMM dd, yyyy h:mm tt")</p>
+                @if (!string.IsNullOrEmpty(ticket.AttachmentPath))
+                {
+                    <a href="@ticket.AttachmentPath" target="_blank" class="inline-flex items-center gap-1 mt-1 text-[11px] text-blue-600 hover:underline">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                        View Attachment
+                    </a>
+                }
+            </div>
+        </div>
+
+        @if (ticket.Order != null)
+        {
+            <div class="be-card p-4 mb-6">
+                <h3 class="text-sm font-semibold text-gray-800 mb-3">Financial Reversal Actions</h3>
+                <div class="flex flex-wrap gap-2">
+                    <form asp-controller="Admin" asp-action="ApproveRefund" method="post">
+                        <input type="hidden" name="orderId" value="@ticket.Order.Id" />
+                        <input type="hidden" name="markVoided" value="false" />
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-amber-700 border border-amber-200 rounded-full hover:bg-amber-50 transition">
+                            Approve Refund
+                        </button>
+                    </form>
+                    <form asp-controller="Admin" asp-action="ApproveRefund" method="post">
+                        <input type="hidden" name="orderId" value="@ticket.Order.Id" />
+                        <input type="hidden" name="markVoided" value="true" />
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-700 border border-red-200 rounded-full hover:bg-red-50 transition">
+                            Mark as Voided
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+
+        <!-- Conversation -->
+        <div class="be-card overflow-hidden">
+            <div class="p-4 border-b border-gray-100 bg-gray-50">
+                <h3 class="text-sm font-semibold text-gray-700">Conversation</h3>
+            </div>
+
+            <div id="chat-messages" class="p-5 space-y-4 min-h-[300px] max-h-[500px] overflow-y-auto">
+                <!-- Original ticket description -->
+                <div class="flex justify-start gap-2">
+                    <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0 text-[10px] font-semibold text-blue-700">C</div>
+                    <div class="max-w-[70%]">
+                        <div class="bg-blue-50 rounded-2xl rounded-bl-md px-4 py-2.5">
+                            <p class="text-gray-800">@(!string.IsNullOrWhiteSpace(ticket.Message) ? ticket.Message : ticket.Description)</p>
+                        </div>
+                        <p class="text-[11px] text-gray-400 mt-1">@(ticket.User?.FullName ?? "Customer") · @ticket.CreatedDate.ToString("MMM dd, yyyy h:mm tt")</p>
+                    </div>
+                </div>
+
+                @if (ticket.Replies != null)
+                {
+                    @foreach (var reply in ticket.Replies)
+                    {
+                        var isStaff = reply.AuthorRole == "Staff";
+                        if (isStaff)
+                        {
+                            <div class="flex justify-end">
+                                <div class="max-w-[70%]">
+                                    <div class="rounded-2xl rounded-br-md px-4 py-2.5" style="background: rgb(254, 243, 199);">
+                                        <p class="text-gray-800">@reply.Message</p>
+                                    </div>
+                                    <p class="text-[11px] text-gray-400 mt-1 text-right">@reply.Author (Staff) · @reply.CreatedDate.ToString("MMM dd, yyyy h:mm tt")</p>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="flex justify-start gap-2">
+                                <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0 text-[10px] font-semibold text-blue-700">C</div>
+                                <div class="max-w-[70%]">
+                                    <div class="bg-blue-50 rounded-2xl rounded-bl-md px-4 py-2.5">
+                                        <p class="text-gray-800">@reply.Message</p>
+                                    </div>
+                                    <p class="text-[11px] text-gray-400 mt-1">@reply.Author · @reply.CreatedDate.ToString("MMM dd, yyyy h:mm tt")</p>
+                                </div>
+                            </div>
+                        }
+                    }
+                }
+            </div>
+
+            <div class="p-4 border-t border-gray-100 text-center text-[13px] text-gray-500">
+                Admin monitoring only. Staff handles customer replies from the Support Inbox.
+            </div>
+        </div>
+    }
+    else
+    {
+        <p class="text-gray-500">Ticket not found.</p>
+    }
+</div>
+
+<style>
+    @@keyframes slide-in { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+</style>
+
+@section Scripts {
+<script>
+    var chatEl = document.getElementById('chat-messages');
+    if (chatEl) chatEl.scrollTop = chatEl.scrollHeight;
+    var toast = document.getElementById('chatToast');
+    if (toast) { setTimeout(function() { toast.style.transition = 'opacity 0.5s'; toast.style.opacity = '0'; setTimeout(function() { toast.remove(); }, 500); }, 4000); }
+</script>
+}

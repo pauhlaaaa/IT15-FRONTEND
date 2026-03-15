@@ -9,32 +9,38 @@
     var shippedOrders = (int)(ViewBag.ShippedOrders ?? 0);
     var deliveredOrders = (int)(ViewBag.DeliveredOrders ?? 0);
     var cancelledOrders = (int)(ViewBag.CancelledOrders ?? 0);
-    var totalRevenue = (decimal)(ViewBag.TotalRevenue ?? 0m);
     var orderMsg = TempData["OrderMsg"] as string;
 }
 
 @if (!string.IsNullOrEmpty(orderMsg))
 {
-    <div id="orderToast" class="fixed top-4 right-4 z-50 flex items-center gap-3 px-5 py-3 bg-green-600 text-white rounded-lg shadow-lg text-sm font-medium animate-slide-in">
+    <div id="orderToast" class="fixed top-4 right-4 z-50 flex items-center gap-3 px-5 py-3 bg-green-600 text-white rounded-lg shadow-lg text-sm font-medium font-poppins animate-slide-in">
         <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
         @orderMsg
     </div>
 }
 
-<div class="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between">
+<div class="font-poppins text-[13px]">
+
+<!-- Page Header -->
+<div class="flex flex-col gap-4 mb-8 be-page-header xl:flex-row xl:items-center xl:justify-between">
     <div>
-        <h1 class="text-2xl font-bold text-gray-900">Orders Management</h1>
-        <p class="mt-1 text-[13px] text-gray-500">Track, validate, and manage all customer orders</p>
+        <h1 class="text-2xl font-bold text-gray-900">Orders Monitoring</h1>
+        <p class="mt-1 text-[13px] text-gray-500">Monitor order statuses (managed by Staff)</p>
     </div>
-    <div class="flex items-center gap-3">
-        <a href="@Url.Action("ExportOrdersExcel", "Admin")"
-           class="inline-flex items-center px-4 py-2.5 text-[13px] font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition shrink-0">
+    <div class="flex flex-wrap items-center gap-3 xl:flex-nowrap">
+        <input type="date" id="dateFrom" class="w-40 px-3 py-2 text-[13px] border border-stone-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
+        <span class="text-xs text-stone-500">to</span>
+        <input type="date" id="dateTo" class="w-40 px-3 py-2 text-[13px] border border-stone-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none" />
+        <a id="exportOrdersExcel"
+           href="@Url.Action("ExportOrdersExcel", "Admin")"
+           class="inline-flex items-center px-4 py-2.5 text-[13px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full hover:bg-amber-100 transition shrink-0 whitespace-nowrap">
             <svg class="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
             Export Excel
         </a>
-        <a href="@Url.Action("ExportOrdersPdf", "Admin")"
-           class="inline-flex items-center px-5 py-2.5 text-[13px] font-semibold text-white rounded-lg hover:opacity-90 transition shrink-0"
-           style="background-color: #2D60FF; border-radius: 8px;">
+        <a id="exportOrdersPdf"
+           href="@Url.Action("ExportOrdersPdf", "Admin")"
+           class="inline-flex items-center px-5 py-2.5 text-[13px] font-semibold rounded-full be-btn-primary transition shrink-0 whitespace-nowrap">
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
             Generate Monthly Report
         </a>
@@ -42,130 +48,208 @@
 </div>
 
 <!-- Stats Row -->
-<div class="grid grid-cols-2 gap-4 mb-8 lg:grid-cols-6">
-    <div class="p-4 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <p class="text-2xl font-bold text-gray-900">@totalOrders</p>
-        <p class="text-xs font-medium text-gray-500">Total Orders</p>
+<div class="ad-stats-grid ad-stats-6 mb-6">
+    <div class="be-stat-card ad-stat-card border-l-4 border-blue-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Total Orders</p>
+            <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-blue-50">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+            </div>
+        </div>
+        <p class="ad-stat-value text-gray-900">@totalOrders</p>
+        <p class="ad-stat-note text-blue-700">All records</p>
     </div>
-    <div class="p-4 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <p class="text-2xl font-bold text-amber-600">@pendingOrders</p>
-        <p class="text-xs font-medium text-gray-500">Pending</p>
+    <div class="be-stat-card ad-stat-card border-l-4 border-amber-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Pending</p>
+            <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-amber-50">
+                <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+        </div>
+        <p class="ad-stat-value text-amber-600">@pendingOrders</p>
+        <p class="ad-stat-note text-amber-700">Awaiting process</p>
     </div>
-    <div class="p-4 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <p class="text-2xl font-bold text-blue-600">@processingOrders</p>
-        <p class="text-xs font-medium text-gray-500">Processing</p>
+    <div class="be-stat-card ad-stat-card border-l-4 border-sky-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Processing</p>
+            <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-sky-50">
+                <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1"></path></svg>
+            </div>
+        </div>
+        <p class="ad-stat-value text-sky-600">@processingOrders</p>
+        <p class="ad-stat-note text-sky-700">In progress</p>
     </div>
-    <div class="p-4 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <p class="text-2xl font-bold text-indigo-600">@shippedOrders</p>
-        <p class="text-xs font-medium text-gray-500">Shipped</p>
+    <div class="be-stat-card ad-stat-card border-l-4 border-indigo-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Shipped</p>
+            <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-indigo-50">
+                <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h13v10H3zM16 10h3l2 3v4h-5zM7 20a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4z"></path></svg>
+            </div>
+        </div>
+        <p class="ad-stat-value text-indigo-600">@shippedOrders</p>
+        <p class="ad-stat-note text-indigo-700">In transit</p>
     </div>
-    <div class="p-4 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <p class="text-2xl font-bold text-green-600">@deliveredOrders</p>
-        <p class="text-xs font-medium text-gray-500">Delivered</p>
+    <div class="be-stat-card ad-stat-card border-l-4 border-green-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Delivered</p>
+            <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-green-50">
+                <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+        </div>
+        <p class="ad-stat-value text-green-600">@deliveredOrders</p>
+        <p class="ad-stat-note text-green-700">Completed</p>
     </div>
-    <div class="p-4 bg-white border border-gray-100 rounded-xl shadow-sm">
-        <p class="text-2xl font-bold text-red-600">@cancelledOrders</p>
-        <p class="text-xs font-medium text-gray-500">Cancelled</p>
+    <div class="be-stat-card ad-stat-card border-l-4 border-red-500">
+        <div class="ad-stat-head">
+            <p class="ad-stat-label">Cancelled</p>
+            <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-red-50">
+                <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </div>
+        </div>
+        <p class="ad-stat-value text-red-600">@cancelledOrders</p>
+        <p class="ad-stat-note text-red-700">Cancelled orders</p>
     </div>
 </div>
 
-<!-- Revenue -->
-<p class="mb-6 text-[13px] text-gray-500">Total Revenue (Paid): <span class="font-semibold text-gray-900">₱@totalRevenue.ToString("N2")</span></p>
-
-<!-- Orders Table -->
-<div class="bg-white border border-gray-100 rounded-xl shadow-sm">
-    <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200" id="ordersTable">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="px-5 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Order #</th>
-                    <th class="px-5 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Customer</th>
-                    <th class="px-5 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Date</th>
-                    <th class="px-5 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Items</th>
-                    <th class="px-5 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Total</th>
-                    <th class="px-5 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Payment</th>
-                    <th class="px-5 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Shipping</th>
-                    <th class="px-5 py-3 text-xs font-medium tracking-wider text-right text-gray-500 uppercase">Actions</th>
-                </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-                @if (orders.Count == 0)
-                {
-                    <tr><td colspan="8" class="px-6 py-12 text-center text-gray-400 text-sm">No orders found.</td></tr>
-                }
-                @foreach (var order in orders)
-                {
-                    var payBadge = order.PaymentStatus switch { "Paid" => "text-green-700 bg-green-100", "Pending" => "text-amber-700 bg-amber-100", "Refunded" => "text-purple-700 bg-purple-100", _ => "text-red-700 bg-red-100" };
-                    var shipBadge = order.ShippingStatus switch { "Delivered" => "text-green-700 bg-green-100", "Shipped" => "text-indigo-700 bg-indigo-100", "Processing" => "text-blue-700 bg-blue-100", "Pending" => "text-amber-700 bg-amber-100", _ => "text-red-700 bg-red-100" };
-                    var customerName = order.User?.FullName ?? "Unknown";
-                    var itemCount = order.Items?.Count ?? 0;
-                    <tr class="hover:bg-gray-50 order-row">
-                        <td class="px-5 py-4 whitespace-nowrap"><span class="text-sm font-medium text-blue-600">@order.OrderNumber</span></td>
-                        <td class="px-5 py-4 text-sm text-gray-700 whitespace-nowrap">@customerName</td>
-                        <td class="px-5 py-4 text-sm text-gray-600 whitespace-nowrap">@order.OrderDate.ToString("MMM dd, yyyy")</td>
-                        <td class="px-5 py-4 text-sm text-gray-600 whitespace-nowrap">@itemCount item(s)</td>
-                        <td class="px-5 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">₱@order.TotalAmount.ToString("N2")</td>
-                        <td class="px-5 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold @payBadge rounded-full">@order.PaymentStatus</span></td>
-                        <td class="px-5 py-4 whitespace-nowrap"><span class="px-2.5 py-1 text-xs font-semibold @shipBadge rounded-full">@order.ShippingStatus</span></td>
-                        <td class="px-5 py-4 text-right whitespace-nowrap">
-                            <div class="relative inline-block text-left">
-                                <button type="button" onclick="event.stopPropagation(); toggleOrderMenu(this)" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
-                                    Actions <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                                </button>
-                                <div class="absolute right-0 z-20 mt-1 w-52 py-1 bg-white border border-gray-200 rounded-lg shadow-lg hidden order-menu max-h-60 overflow-y-auto" onclick="event.stopPropagation()">
-                                    <p class="px-4 py-1.5 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Change Shipping Status</p>
-                                    @foreach (var status in new[] { "Pending", "Processing", "Shipped", "Delivered" })
-                                    {
-                                        if (order.ShippingStatus != status && order.ShippingStatus != "Cancelled")
-                                        {
-                                            <form method="post" asp-controller="Admin" asp-action="UpdateOrderStatus" class="inline">
-                                                <input type="hidden" name="orderId" value="@order.Id" />
-                                                <input type="hidden" name="shippingStatus" value="@status" />
-                                                <button type="submit" class="block w-full px-4 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-50">Mark as @status</button>
-                                            </form>
-                                        }
-                                    }
-                                    @if (order.ShippingStatus != "Cancelled" && order.ShippingStatus != "Delivered")
-                                    {
-                                        <div class="my-1 border-t border-gray-100"></div>
-                                        <p class="px-4 py-1.5 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Payment Status</p>
-                                        @foreach (var ps in new[] { "Pending", "Paid", "Failed", "Refunded" })
-                                        {
-                                            if (order.PaymentStatus != ps)
-                                            {
-                                                <form method="post" asp-controller="Admin" asp-action="UpdateOrderStatus" class="inline">
-                                                    <input type="hidden" name="orderId" value="@order.Id" />
-                                                    <input type="hidden" name="paymentStatus" value="@ps" />
-                                                    <button type="submit" class="block w-full px-4 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-50">Payment: @ps</button>
-                                                </form>
-                                            }
-                                        }
-                                        <div class="my-1 border-t border-gray-100"></div>
-                                        <form method="post" asp-controller="Admin" asp-action="CancelOrder" class="inline">
-                                            <input type="hidden" name="orderId" value="@order.Id" />
-                                            <button type="submit" onclick="return confirm('Cancel this order?')" class="block w-full px-4 py-1.5 text-left text-sm text-red-600 hover:bg-red-50 font-medium">Cancel Order</button>
-                                        </form>
-                                    }
-                                    <div class="my-1 border-t border-gray-100"></div>
-                                    <form method="post" asp-controller="Admin" asp-action="DeleteOrder" class="inline">
-                                        <input type="hidden" name="orderId" value="@order.Id" />
-                                        <button type="submit" onclick="return confirm('Delete this order permanently?')" class="block w-full px-4 py-1.5 text-left text-sm text-red-600 hover:bg-red-50">Delete Order</button>
-                                    </form>
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+<!-- Search + Filter -->
+<div class="p-4 mb-6 be-card">
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div class="relative w-full lg:max-w-md">
+            <svg class="absolute w-4 h-4 text-gray-400 -translate-y-1/2 left-3 top-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input type="text" id="orderSearch" placeholder="Search by Order #, Customer, Book Title..." class="w-full pl-10 pr-4 py-2.5 text-[13px] font-medium text-gray-700 placeholder:text-gray-400 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition" />
+        </div>
+        <select id="filterShipping" class="lg:w-44 px-4 py-2.5 text-[13px] font-medium text-gray-700 border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none bg-white">
+            <option value="">All Status</option>
+            <option value="Pending">Pending</option>
+            <option value="Processing">Processing</option>
+            <option value="Shipped">Shipped</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+        </select>
     </div>
+</div>
+
+<!-- Order Cards -->
+<div class="space-y-4" id="orderCards">
+    @if (orders.Count == 0)
+    {
+        <div class="p-12 be-card text-center">
+            <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+            <p class="text-sm text-gray-400">No orders found.</p>
+        </div>
+    }
+
+    @foreach (var order in orders)
+    {
+        var payBadge = order.PaymentStatus switch { "Paid" => "text-green-700", "Pending" => "text-amber-700", "Refunded" => "text-orange-700", "Voided" => "text-red-700", _ => "text-red-700" };
+        var shipBadge = order.ShippingStatus switch { "Delivered" => "text-green-700", "Returned" => "text-orange-700", "Shipped" => "text-indigo-700", "Processing" => "text-blue-700", "Pending" => "text-amber-700", _ => "text-red-700" };
+        var customerName = order.User?.FullName ?? "Unknown";
+        var orderItems = order.Items ?? new List<OrderItem>();
+        var totalItems = orderItems.Sum(i => i.Quantity);
+        var canArchive = order.ShippingStatus == "Delivered" || order.ShippingStatus == "Returned" || order.ShippingStatus == "Cancelled";
+        var orderSummary = string.Join(", ", orderItems.Take(3).Select(i => $"{i.BookTitle} (x{i.Quantity})"));
+        if (orderItems.Count > 3) { orderSummary += ", ..."; }
+        var viewData = new
+        {
+            title = "Order " + order.OrderNumber,
+            rows = new[]
+            {
+                new { label = "Order Number", value = order.OrderNumber },
+                new { label = "Order Date", value = order.OrderDate.ToString("MMM dd, yyyy") },
+                new { label = "Customer", value = customerName },
+                new { label = "Payment Status", value = order.PaymentStatus },
+                new { label = "Shipping Status", value = order.ShippingStatus },
+                new { label = "Total Items", value = totalItems.ToString() },
+                new { label = "Total Amount", value = "₱" + order.TotalAmount.ToString("N2") },
+                new { label = "Items", value = string.IsNullOrWhiteSpace(orderSummary) ? "-" : orderSummary }
+            }
+        };
+
+        <div class="be-order-card order-card"
+             data-shipping="@order.ShippingStatus"
+             data-search="@order.OrderNumber.ToLower() @customerName.ToLower() @(string.Join(" ", orderItems.Select(i => i.BookTitle.ToLower())))">
+
+            <!-- Card Header -->
+            <div class="flex flex-wrap items-center justify-between gap-3 be-order-header">
+                <div class="flex items-center gap-3">
+                    <svg class="w-4 h-4 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    <span class="font-bold text-gray-900 text-[13px]">@order.OrderNumber</span>
+                    <span class="text-gray-500 text-[12px]">@order.OrderDate.ToString("MMM dd, yyyy")</span>
+                    <span class="text-gray-400 text-[12px]">&middot;</span>
+                    <span class="text-gray-600 text-[12px] font-medium">@customerName</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[12px] font-semibold @payBadge">@order.PaymentStatus</span>
+                    <span class="text-[12px] font-semibold @shipBadge">@order.ShippingStatus</span>
+                </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="divide-y divide-gray-50">
+                @foreach (var item in orderItems)
+                {
+                    var unitPrice = item.Quantity > 0 ? (item.Subtotal / item.Quantity) : item.Subtotal;
+                    <div class="flex items-center gap-4 px-5 py-3">
+                        <div class="w-12 h-16 bg-gray-50 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden border border-gray-100">
+                            @if (!string.IsNullOrEmpty(item.ImageUrl))
+                            {
+                                <img src="@item.ImageUrl" alt="@item.BookTitle" class="w-full h-full object-cover" />
+                            }
+                            else
+                            {
+                                <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                            }
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-semibold text-gray-900 text-[13px] truncate">@item.BookTitle</p>
+                            <p class="text-[12px] text-gray-400 mt-0.5">Qty: @item.Quantity &times; ₱@unitPrice.ToString("N2")</p>
+                        </div>
+                        <div class="text-right flex-shrink-0">
+                            <p class="font-bold text-[14px] text-blue-600">₱@item.Subtotal.ToString("N2")</p>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Card Footer — Total + Action Buttons -->
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-t border-gray-100 bg-gray-50/50">
+                <div class="flex items-center gap-2">
+                    <span class="text-[12px] text-gray-500">@totalItems item@(totalItems == 1 ? "" : "s") &middot; Order Total:</span>
+                    <span class="font-bold text-[16px] text-blue-600">₱@order.TotalAmount.ToString("N2")</span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button"
+                            data-view='@Html.Raw(System.Text.Json.JsonSerializer.Serialize(viewData).Replace("'", "&#39;"))'
+                            onclick="var d=JSON.parse(this.getAttribute('data-view'));openViewModal(d.title,d.rows);"
+                            class="inline-flex items-center px-3 py-1.5 text-[12px] font-medium text-blue-600 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition">
+                        <svg class="inline w-3.5 h-3.5 mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        View
+                    </button>
+                    @if (canArchive)
+                    {
+                        <form asp-controller="Admin" asp-action="DeleteOrder" method="post" class="inline" onsubmit="return confirm('Archive this order?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="orderId" value="@order.Id" />
+                            <button type="submit" class="inline-flex items-center px-3 py-1.5 text-[12px] font-medium text-red-600 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition">
+                                <svg class="inline w-3.5 h-3.5 mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8l1-3h12l1 3M4 8h16v10a2 2 0 01-2 2H6a2 2 0 01-2-2V8zm6 4h4"></path></svg>
+                                Archive
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    }
 </div>
 
 <!-- Pagination -->
 <div class="flex items-center justify-between mt-6" id="ordersPagination">
     <p class="text-sm text-gray-500" id="ordersPageInfo"></p>
-    <div class="flex items-center gap-1" id="ordersPageBtns"></div>
+    <div class="be-pagination-shell" id="ordersPageBtns"></div>
 </div>
+
+</div><!-- end font-poppins -->
 
 <style>
     @@keyframes slide-in { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
@@ -179,27 +263,91 @@
     }
     document.addEventListener('click', function() { document.querySelectorAll('.order-menu').forEach(function(m) { m.classList.add('hidden'); }); });
 
-    // Pagination
     (function() {
-        var perPage = 10;
-        var rows = document.querySelectorAll('#ordersTable tbody .order-row');
-        var total = rows.length;
-        var totalPages = Math.ceil(total / perPage) || 1;
+        var perPage = 5;
+        var allCards = Array.from(document.querySelectorAll('#orderCards .order-card'));
         var current = 1;
-        function render() {
-            rows.forEach(function(r, i) { r.style.display = (i >= (current - 1) * perPage && i < current * perPage) ? '' : 'none'; });
-            var start = total === 0 ? 0 : (current - 1) * perPage + 1;
-            var end = Math.min(current * perPage, total);
-            document.getElementById('ordersPageInfo').textContent = 'Showing ' + start + ' to ' + end + ' of ' + total + ' orders';
-            var btns = '<button onclick="ordersGoPage(' + (current - 1) + ')" ' + (current === 1 ? 'disabled' : '') + ' class="px-3 py-1.5 text-sm font-medium ' + (current === 1 ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">Previous</button>';
-            for (var p = 1; p <= totalPages; p++) {
-                btns += '<button onclick="ordersGoPage(' + p + ')" class="px-3 py-1.5 text-sm font-medium ' + (p === current ? 'text-white bg-blue-600' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">' + p + '</button>';
-            }
-            btns += '<button onclick="ordersGoPage(' + (current + 1) + ')" ' + (current === totalPages ? 'disabled' : '') + ' class="px-3 py-1.5 text-sm font-medium ' + (current === totalPages ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">Next</button>';
-            document.getElementById('ordersPageBtns').innerHTML = btns;
+        var pageBtnsEl = document.getElementById('ordersPageBtns');
+
+        var searchInput = document.getElementById('orderSearch');
+        var filterShipping = document.getElementById('filterShipping');
+        var dateFrom = document.getElementById('dateFrom');
+        var dateTo = document.getElementById('dateTo');
+        var exportExcel = document.getElementById('exportOrdersExcel');
+        var exportPdf = document.getElementById('exportOrdersPdf');
+
+        searchInput.addEventListener('input', function() { current = 1; render(); });
+        filterShipping.addEventListener('change', function() { current = 1; render(); });
+        dateFrom.addEventListener('change', updateExportLinks);
+        dateTo.addEventListener('change', updateExportLinks);
+
+        function getFiltered() {
+            var q = searchInput.value.toLowerCase();
+            var s = filterShipping.value;
+            return allCards.filter(function(c) {
+                var matchSearch = !q || c.getAttribute('data-search').indexOf(q) >= 0;
+                var matchStatus = !s || c.getAttribute('data-shipping') === s;
+                return matchSearch && matchStatus;
+            });
         }
-        window.ordersGoPage = function(p) { if (p >= 1 && p <= totalPages) { current = p; render(); } };
+
+        function render() {
+            var filtered = getFiltered();
+            var totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+            if (current > totalPages) current = totalPages;
+
+            allCards.forEach(function(c) { c.style.display = 'none'; });
+            var start = (current - 1) * perPage;
+            var end = start + perPage;
+            filtered.slice(start, end).forEach(function(c) { c.style.display = ''; });
+
+            var showing = filtered.length > 0 ? (start + 1) + ' to ' + Math.min(end, filtered.length) : '0';
+            document.getElementById('ordersPageInfo').textContent = 'Showing ' + showing + ' of ' + filtered.length + ' orders';
+
+            if (!pageBtnsEl) return;
+            if (typeof window.beBuildCompactPagination === 'function') {
+                pageBtnsEl.innerHTML = window.beBuildCompactPagination(current, totalPages, 'ordersGoPage');
+            } else {
+                pageBtnsEl.innerHTML = buildPagerFallback(current, totalPages);
+            }
+        }
+
+        window.ordersGoPage = function(page) {
+            var totalPages = Math.max(1, Math.ceil(getFiltered().length / perPage));
+            if (page >= 1 && page <= totalPages) { current = page; render(); }
+        };
+        updateExportLinks();
         render();
+
+        function buildPagerFallback(currentPage, totalPages) {
+            var pages = [1, totalPages, currentPage - 1, currentPage, currentPage + 1]
+                .filter(function(p) { return p >= 1 && p <= totalPages; })
+                .filter(function(p, i, arr) { return arr.indexOf(p) === i; })
+                .sort(function(a, b) { return a - b; });
+            var html = '<button onclick="ordersGoPage(' + (currentPage - 1) + ')" class="be-page-btn is-nav" ' + (currentPage === 1 ? 'disabled' : '') + '>Previous</button>';
+            var last = 0;
+            pages.forEach(function(p) {
+                if (last && p - last > 1) html += '<span class="be-page-ellipsis">...</span>';
+                html += '<button onclick="ordersGoPage(' + p + ')" class="be-page-btn' + (p === currentPage ? ' is-current' : '') + '">' + p + '</button>';
+                last = p;
+            });
+            html += '<button onclick="ordersGoPage(' + (currentPage + 1) + ')" class="be-page-btn is-nav is-next" ' + (currentPage === totalPages ? 'disabled' : '') + '>Next</button>';
+            return html;
+        }
+
+        function updateExportLinks() {
+            var from = dateFrom.value;
+            var to = dateTo.value;
+            setExportUrl(exportExcel, '@Url.Action("ExportOrdersExcel", "Admin")', from, to);
+            setExportUrl(exportPdf, '@Url.Action("ExportOrdersPdf", "Admin")', from, to);
+        }
+
+        function setExportUrl(el, base, from, to) {
+            var qs = [];
+            if (from) qs.push('from=' + encodeURIComponent(from));
+            if (to) qs.push('to=' + encodeURIComponent(to));
+            el.href = base + (qs.length ? ('?' + qs.join('&')) : '');
+        }
     })();
 
     var toast = document.getElementById('orderToast');

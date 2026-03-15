@@ -38,5 +38,6 @@ namespace BookEase.Models
         [Display(Name = "Published Date")]
         [DataType(DataType.Date)]
         public DateTime PublishedDate { get; set; } = DateTime.Now;
+        public bool IsActive { get; set; } = true;
     }
 }

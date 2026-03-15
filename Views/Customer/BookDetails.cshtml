@@ -11,6 +11,10 @@
     var bookPublisher = ViewBag.BookPublisher as string ?? "Unknown Publisher";
     var defaultCover = "https://via.placeholder.com/300x450?text=No+Cover";
     var coverImg = !string.IsNullOrEmpty(bookThumbnail) ? bookThumbnail : defaultCover;
+    int parsedBookId;
+    int? localBookId = int.TryParse((ViewBag.BookId as string) ?? "", out parsedBookId) ? parsedBookId : null;
+    var isAvailable = ViewBag.IsAvailable as bool? ?? true;
+    var bookStock = ViewBag.BookStock as int? ?? 0;
 }
 
 <div class="min-h-screen bg-light-bg font-poppins text-[13px]">
@@ -64,12 +68,27 @@
                 <hr class="mb-6 border-gray-200" />
 
                 <div class="space-y-3">
-                    <a asp-controller="Cart" asp-action="AddToCart" asp-route-bookTitle="@bookTitle" asp-route-price="0" asp-route-imageUrl="@coverImg" class="block w-full py-3.5 text-center font-semibold text-blue-600 border-2 border-blue-600 rounded-lg hover:bg-blue-50 transition">
-                        Add to Cart
-                    </a>
-                    <a asp-controller="Customer" asp-action="Checkout" class="block w-full py-3.5 text-center font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
-                        Buy Now
-                    </a>
+                    @if (localBookId.HasValue && !isAvailable)
+                    {
+                        <div class="w-full py-3 text-center text-[13px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg">
+                            Out of stock - this item is currently unavailable
+                        </div>
+                        <span class="block w-full py-3.5 text-center font-semibold text-gray-400 border-2 border-gray-300 rounded-lg cursor-not-allowed">
+                            Add to Cart
+                        </span>
+                        <span class="block w-full py-3.5 text-center font-semibold text-white bg-gray-300 rounded-lg cursor-not-allowed">
+                            Buy Now
+                        </span>
+                    }
+                    else
+                    {
+                        <a asp-controller="Cart" asp-action="AddToCart" asp-route-bookId="@localBookId" asp-route-bookTitle="@bookTitle" asp-route-price="0" asp-route-imageUrl="@coverImg" class="block w-full py-3.5 text-center font-semibold text-blue-600 border-2 border-blue-600 rounded-lg hover:bg-blue-50 transition">
+                            Add to Cart
+                        </a>
+                        <a asp-controller="Customer" asp-action="Checkout" class="block w-full py-3.5 text-center font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+                            Buy Now
+                        </a>
+                    }
                 </div>
             </div>
         </div>

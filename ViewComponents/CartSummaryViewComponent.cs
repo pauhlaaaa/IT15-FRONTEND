@@ -1,27 +1,51 @@
 using System.Text.Json;
+using BookEase.Data;
 using BookEase.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace BookEase.ViewComponents
 {
     public class CartSummaryViewComponent : ViewComponent
     {
-        public IViewComponentResult Invoke()
+        private readonly ApplicationDbContext _context;
+
+        public CartSummaryViewComponent(ApplicationDbContext context)
         {
-            var count = GetCartCount();
+            _context = context;
+        }
+
+        public async Task<IViewComponentResult> InvokeAsync()
+        {
+            var count = await GetCartCountAsync();
             return View(count);
         }
 
-        private int GetCartCount()
+        private async Task<int> GetCartCountAsync()
         {
-            var json = HttpContext.Session.GetString("Cart");
-            if (string.IsNullOrEmpty(json)) return 0;
-            try
+            var userIdStr = HttpContext.User.FindFirst("UserId")?.Value;
+            if (int.TryParse(userIdStr, out var userId))
             {
-                var cart = JsonSerializer.Deserialize<List<CartItem>>(json);
-                return cart?.Sum(i => i.Quantity) ?? 0;
+                return await _context.CartItems
+                    .Where(c => c.UserId == userId)
+                    .SumAsync(c => c.Quantity);
             }
-            catch { return 0; }
+
+            var guestJson = HttpContext.Session.GetString("GuestCart");
+            if (!string.IsNullOrEmpty(guestJson))
+            {
+                try
+                {
+                    var items = JsonSerializer.Deserialize<List<GuestCartItem>>(guestJson);
+                    return items?.Sum(i => i.Quantity) ?? 0;
+                }
+                catch
+                {
+                    return 0;
+                }
+            }
+
+            return 0;
         }
     }
 }

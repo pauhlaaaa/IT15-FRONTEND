@@ -4,27 +4,38 @@
     ViewData["Title"] = "My Orders";
     ViewData["ActiveMenu"] = "orders";
     var orders = ViewBag.Orders as List<Order> ?? new List<Order>();
+    var orderMsg = TempData["OrderMsg"] as string;
+    var damageClaimOrderIds = (ViewBag.DamageClaimOrderIds as IEnumerable<int> ?? Enumerable.Empty<int>()).ToHashSet();
 }
 
-<div class="font-poppins text-[13px] min-h-screen" style="background-color: #f9fafb;">
-    <div class="mb-6">
-        <h1 class="text-[22px] font-bold text-gray-900">My Orders</h1>
-        <p class="text-[13px] text-gray-500 mt-0.5">Manage and track your orders</p>
+@if (!string.IsNullOrEmpty(orderMsg))
+{
+    <div id="orderToast" class="fixed top-4 right-4 z-50 flex items-center gap-3 px-5 py-3 bg-green-600 text-white rounded-lg shadow-lg text-sm font-medium font-poppins animate-slide-in">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        @orderMsg
+    </div>
+}
+
+<div class="font-poppins text-[13px] min-h-screen" style="background-color: #f5f0e8;">
+    <div class="be-page-header mb-6">
+        <h1 class="text-2xl font-bold text-stone-800">My Orders</h1>
+        <p class="mt-1 text-[13px] text-stone-600/70">Manage and track your orders</p>
     </div>
 
     <!-- Search Bar -->
     <div class="mb-5">
         <div class="relative max-w-sm">
             <svg class="absolute w-4 h-4 text-gray-400 -translate-y-1/2 left-3 top-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-            <input type="text" id="orderSearch" placeholder="Search by Order ID or Book Title..." class="w-full pl-10 pr-4 py-2.5 text-[13px] bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
+            <input type="text" id="orderSearch" placeholder="Search by Order ID or Book Title..." class="w-full pl-10 pr-4 py-2.5 text-[13px] bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition" />
         </div>
     </div>
 
     <!-- Tabs -->
-    <div class="flex gap-0 mb-5 overflow-hidden bg-white border border-gray-100 rounded-t-xl">
-        <button type="button" data-tab="all" class="tab-btn px-6 py-3 text-[13px] whitespace-nowrap transition focus:outline-none bg-[rgb(254,243,199)] text-gray-900 font-semibold border-b-2 border-blue-600">All</button>
+    <div class="flex gap-0 mb-5 be-card rounded-t-xl">
+        <button type="button" data-tab="all" class="tab-btn px-6 py-3 text-[13px] whitespace-nowrap transition focus:outline-none be-tab-active text-gray-900 font-semibold border-b-2 border-amber-600">All</button>
         <button type="button" data-tab="topay" class="tab-btn px-6 py-3 text-[13px] font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap transition focus:outline-none border-b-2 border-transparent">To Pay</button>
         <button type="button" data-tab="processing" class="tab-btn px-6 py-3 text-[13px] font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap transition focus:outline-none border-b-2 border-transparent">Processing</button>
+        <button type="button" data-tab="shipped" class="tab-btn px-6 py-3 text-[13px] font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap transition focus:outline-none border-b-2 border-transparent">Shipped</button>
         <button type="button" data-tab="completed" class="tab-btn px-6 py-3 text-[13px] font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap transition focus:outline-none border-b-2 border-transparent">Completed</button>
         <button type="button" data-tab="cancelled" class="tab-btn px-6 py-3 text-[13px] font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap transition focus:outline-none border-b-2 border-transparent">Cancelled</button>
     </div>
@@ -33,44 +44,101 @@
     <div id="tab-all" class="space-y-4 tab-content">
         @if (orders.Count == 0)
         {
-            <div class="p-12 bg-white border border-gray-100 rounded-xl text-center">
+            <div class="p-12 be-card text-center">
                 <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
                 <p class="text-sm text-gray-400">No orders yet. Start shopping to see your orders here.</p>
             </div>
         }
         @foreach (var order in orders)
         {
-            var statusText = order.ShippingStatus switch { "Delivered" => "Completed", "Pending" => (order.PaymentStatus == "Pending" ? "To Pay" : "Processing"), "Cancelled" => "Cancelled", _ => "Processing" };
-            var tabKey = statusText switch { "Completed" => "completed", "To Pay" => "topay", "Cancelled" => "cancelled", _ => "processing" };
-            var badgeClass = statusText switch { "Completed" => "bg-green-100 text-green-700", "Processing" => "bg-blue-100 text-blue-700", "To Pay" => "bg-amber-100 text-amber-700", _ => "bg-red-100 text-red-700" };
-            var firstItem = order.Items?.FirstOrDefault();
-            var bookTitle = firstItem?.BookTitle ?? "Order";
-            var qty = firstItem?.Quantity ?? 0;
-            var itemCount = order.Items?.Count ?? 0;
-            <div class="overflow-hidden bg-white border border-gray-100 shadow-sm order-card rounded-xl" data-status="@tabKey">
-                <div class="flex items-center justify-between px-5 py-3 border-b border-gray-100 bg-gray-50/50">
+            var statusText = order.ShippingStatus switch { "Delivered" => "Completed", "Returned" => "Returned", "Shipped" => "Shipped", "In Review" => "In Review", "Cancellation Requested" => "Cancellation Requested", "Pending" => (order.PaymentStatus == "Pending" ? "To Pay" : "Processing"), "Cancelled" => "Cancelled", _ => "Processing" };
+            var tabKey = statusText switch { "Completed" => "completed", "Shipped" => "shipped", "To Pay" => "topay", "In Review" => "cancelled", "Cancellation Requested" => "cancelled", "Cancelled" => "cancelled", "Returned" => "cancelled", _ => "processing" };
+            var badgeClass = statusText switch { "Completed" => "status-success", "Returned" => "status-warning", "Shipped" => "status-info", "In Review" => "status-info", "Processing" => "status-processing", "To Pay" => "status-warning", "Cancellation Requested" => "status-processing", _ => "status-danger" };
+            var orderItems = order.Items ?? new List<OrderItem>();
+            var totalItems = orderItems.Sum(i => i.Quantity);
+
+            <div class="be-order-card order-card" data-status="@tabKey">
+                <!-- Order header -->
+                <div class="flex items-center justify-between be-order-header">
                     <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                         <span class="font-bold text-gray-900 text-[13px]">@order.OrderNumber</span>
-                        <span class="text-gray-400 text-[12px]">@order.OrderDate.ToString("MMM dd, yyyy")</span>
+                        <span class="text-gray-500 text-[12px]">@order.OrderDate.ToString("MMM dd, yyyy")</span>
                     </div>
-                    <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full @badgeClass">@statusText</span>
+                    <span class="status-text @badgeClass">@statusText</span>
                 </div>
-                <div class="flex gap-4 px-5 py-4">
-                    <div class="w-[56px] h-[72px] bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="font-semibold text-gray-900 text-[14px]">@bookTitle</p>
-                        <p class="text-[12px] text-gray-500">@itemCount item(s)</p>
-                        @if (firstItem != null)
-                        {
-                            <p class="text-[12px] text-gray-400 mt-1">Qty: @qty &times; ₱@(qty > 0 ? (firstItem.Subtotal / qty).ToString("N2") : firstItem.Subtotal.ToString("N2"))</p>
-                        }
-                    </div>
+
+                <!-- All items in this order -->
+                <div class="divide-y divide-gray-50">
+                    @foreach (var item in orderItems)
+                    {
+                        var unitPrice = item.Quantity > 0 ? (item.Subtotal / item.Quantity) : item.Subtotal;
+                        <div class="flex items-center gap-4 px-5 py-4">
+                            <!-- Image -->
+                            <div class="w-16 h-20 bg-gray-50 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden border border-gray-100">
+                                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                {
+                                    <img src="@item.ImageUrl" alt="@item.BookTitle" class="w-full h-full object-cover" />
+                                }
+                                else
+                                {
+                                    <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                }
+                            </div>
+                            <!-- Details -->
+                            <div class="flex-1 min-w-0">
+                                <p class="font-semibold text-gray-900 text-[13px] truncate">@item.BookTitle</p>
+                                <p class="text-[12px] text-gray-400 mt-0.5">Qty: @item.Quantity &times; ₱@unitPrice.ToString("N2")</p>
+                            </div>
+                            <!-- Item subtotal -->
+                            <div class="text-right flex-shrink-0">
+                                <p class="font-bold text-[14px] text-blue-600">₱@item.Subtotal.ToString("N2")</p>
+                            </div>
+                        </div>
+                    }
                 </div>
-                <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-t border-gray-100">
-                    <span class="font-bold text-[15px] text-blue-600">₱@order.TotalAmount.ToString("N2")</span>
+
+                <!-- Order footer with total + actions -->
+                <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-t border-gray-100 bg-[#faf7f2]">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[12px] text-gray-500">@totalItems item@(totalItems == 1 ? "" : "s") &middot; Order Total:</span>
+                        <span class="font-bold text-[16px] text-blue-600">₱@order.TotalAmount.ToString("N2")</span>
+                    </div>
                     <div class="flex flex-wrap gap-2">
+                        @if (order.ShippingStatus == "Delivered")
+                        {
+                            if (damageClaimOrderIds.Contains(order.Id))
+                            {
+                                <button type="button" class="px-3.5 py-1.5 text-[12px] font-medium text-amber-700 border border-amber-200 rounded-lg bg-amber-50 cursor-not-allowed" disabled>
+                                    Damage Reported
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button"
+                                        onclick="openDamageModal(@order.Id, '@order.OrderNumber')"
+                                        class="px-3.5 py-1.5 text-[12px] font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+                                    Report Damage
+                                </button>
+                            }
+                        }
+                        @if (order.ShippingStatus == "Pending" || order.ShippingStatus == "Processing" || order.ShippingStatus == "Shipped")
+                        {
+                            <button type="button"
+                                    onclick="openCancellationModal(@order.Id, '@order.OrderNumber')"
+                                    class="px-3.5 py-1.5 text-[12px] font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+                                Cancel Order
+                            </button>
+                        }
+                        @if (order.ShippingStatus == "Shipped")
+                        {
+                            <button type="button"
+                                    onclick="confirmReceived(@order.Id, '@order.OrderNumber')"
+                                    class="px-4 py-1.5 text-[12px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition shadow-sm">
+                                <svg class="inline w-3.5 h-3.5 mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                Order Received
+                            </button>
+                        }
                         <a asp-controller="Customer" asp-action="OrderDetails" asp-route-id="@order.OrderNumber" class="px-3.5 py-1.5 text-[12px] font-medium border-2 border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition">Track Order</a>
                         <a href="/#featured" class="px-3.5 py-1.5 text-[12px] font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Buy Again</a>
                     </div>
@@ -82,18 +150,179 @@
     <!-- Filtered tabs -->
     <div id="tab-topay" class="hidden space-y-4 tab-content"></div>
     <div id="tab-processing" class="hidden space-y-4 tab-content"></div>
+    <div id="tab-shipped" class="hidden space-y-4 tab-content"></div>
     <div id="tab-completed" class="hidden space-y-4 tab-content"></div>
     <div id="tab-cancelled" class="hidden space-y-4 tab-content"></div>
 
     <!-- Pagination -->
     <div class="flex items-center justify-between mt-6" id="custOrdersPagination">
         <p class="text-sm text-gray-500" id="coPageInfo"></p>
-        <div class="flex items-center gap-1" id="coPageBtns"></div>
+        <div class="be-pagination-shell" id="coPageBtns"></div>
     </div>
 </div>
 
+<!-- Hidden form for confirm received -->
+<form id="confirmReceivedForm" method="post" asp-controller="Customer" asp-action="ConfirmReceived" class="hidden">
+    <input type="hidden" name="orderId" id="confirmOrderId" />
+</form>
+
+<!-- Hidden form for cancellation request -->
+<form id="cancelOrderForm" method="post" asp-controller="Customer" asp-action="CancelOrder" class="hidden">
+    <input type="hidden" name="orderId" id="cancelOrderId" />
+    <input type="hidden" name="cancellationReason" id="cancelReasonInput" />
+    <input type="hidden" name="cancellationComment" id="cancelCommentInput" />
+</form>
+
+<!-- Confirm dialog overlay -->
+<div id="confirmDialog" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40">
+    <div class="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full mx-4 font-poppins">
+        <div class="flex items-center justify-center w-12 h-12 mx-auto mb-4 rounded-full bg-blue-50">
+            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <h3 class="text-[16px] font-bold text-gray-900 text-center mb-1">Confirm Order Received</h3>
+        <p class="text-[13px] text-gray-500 text-center mb-5">Are you sure you have received order <span id="confirmOrderNum" class="font-semibold text-gray-700"></span>?</p>
+        <div class="flex gap-3">
+            <button type="button" onclick="closeConfirmDialog()" class="flex-1 px-4 py-2.5 text-[13px] font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</button>
+            <button type="button" onclick="submitConfirmReceived()" class="flex-1 px-4 py-2.5 text-[13px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Yes, Received</button>
+        </div>
+    </div>
+</div>
+
+<!-- Cancellation reason modal -->
+<div id="cancelReasonModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 font-poppins">
+    <div class="bg-white rounded-2xl shadow-xl p-6 max-w-md w-full mx-4">
+        <div class="flex items-center justify-center w-12 h-12 mx-auto mb-4 rounded-full bg-blue-50">
+            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </div>
+        <h3 class="text-[16px] font-bold text-gray-900 text-center mb-1">Reason for Cancellation</h3>
+        <p class="text-[13px] text-gray-500 text-center mb-5">Order <span id="cancelOrderNum" class="font-semibold text-gray-700"></span></p>
+
+        <div class="space-y-3">
+            <div>
+                <label for="cancelReasonSelect" class="block mb-1 text-[12px] font-medium text-gray-600">Reason</label>
+                <select id="cancelReasonSelect" class="w-full px-3 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    <option value="">Select a reason</option>
+                    <option value="Ordered by mistake">Ordered by mistake</option>
+                    <option value="Found a better price">Found a better price</option>
+                    <option value="Shipping takes too long">Shipping takes too long</option>
+                    <option value="Changed my mind">Changed my mind</option>
+                    <option value="Payment issue">Payment issue</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div>
+                <label for="cancelCommentText" class="block mb-1 text-[12px] font-medium text-gray-600">Comments</label>
+                <textarea id="cancelCommentText" rows="3" maxlength="500" class="w-full px-3 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none" placeholder="Optional additional details..."></textarea>
+            </div>
+        </div>
+
+        <div class="flex gap-3 mt-5">
+            <button type="button" onclick="closeCancellationModal()" class="flex-1 px-4 py-2.5 text-[13px] font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Back</button>
+            <button type="button" onclick="submitCancellationRequest()" class="flex-1 px-4 py-2.5 text-[13px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Submit Request</button>
+        </div>
+    </div>
+</div>
+
+<!-- Damage claim modal -->
+<div id="damageModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 font-poppins">
+    <form method="post" enctype="multipart/form-data" asp-controller="Customer" asp-action="ReportDamage" onsubmit="return prepareDamageReportSubmit();" class="bg-white rounded-2xl shadow-xl p-6 max-w-md w-full mx-4">
+        <input type="hidden" name="orderId" id="damageOrderId" />
+        <div class="flex items-center justify-center w-12 h-12 mx-auto mb-4 rounded-full bg-blue-50">
+            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 9a4 4 0 015.656 0M9.172 9A4 4 0 0115 14.828M9.172 9L5 13.172M15 14.828L19 11"></path></svg>
+        </div>
+        <h3 class="text-[16px] font-bold text-gray-900 text-center mb-1">Report Damaged Goods</h3>
+        <p class="text-[13px] text-gray-500 text-center mb-5">Order <span id="damageOrderNum" class="font-semibold text-gray-700"></span></p>
+        <div class="space-y-3">
+            <div>
+                <label class="block mb-1 text-[12px] font-medium text-gray-600">Damage Description</label>
+                <textarea name="description" id="damageDescriptionText" rows="3" maxlength="1200" class="w-full px-3 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none" placeholder="Describe the damage (e.g., ripped pages, torn cover, water damage)..." required></textarea>
+            </div>
+            <div>
+                <label class="block mb-1 text-[12px] font-medium text-gray-600">Upload Evidence Photo</label>
+                <input name="evidencePhoto" id="damageEvidenceFile" type="file" accept="image/*" class="w-full px-3 py-2.5 text-[13px] border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white" required />
+            </div>
+        </div>
+        <div class="flex gap-3 mt-5">
+            <button type="button" onclick="closeDamageModal()" class="flex-1 px-4 py-2.5 text-[13px] font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Cancel</button>
+            <button type="submit" class="flex-1 px-4 py-2.5 text-[13px] font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Submit Claim</button>
+        </div>
+    </form>
+</div>
+
+<style>
+    @@keyframes slide-in { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .animate-slide-in { animation: slide-in 0.3s ease-out; }
+</style>
+
 @section Scripts {
 <script>
+    var _damageOrderId = 0;
+    function openDamageModal(orderId, orderNum) {
+        _damageOrderId = orderId;
+        document.getElementById('damageOrderNum').textContent = '#' + orderNum;
+        document.getElementById('damageDescriptionText').value = '';
+        document.getElementById('damageEvidenceFile').value = '';
+        var m = document.getElementById('damageModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+    }
+    function closeDamageModal() {
+        var m = document.getElementById('damageModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    }
+    function prepareDamageReportSubmit() {
+        document.getElementById('damageOrderId').value = _damageOrderId;
+        return true;
+    }
+
+    var _cancelOrderId = 0;
+    function openCancellationModal(orderId, orderNum) {
+        _cancelOrderId = orderId;
+        document.getElementById('cancelOrderNum').textContent = '#' + orderNum;
+        document.getElementById('cancelReasonSelect').value = '';
+        document.getElementById('cancelCommentText').value = '';
+        var m = document.getElementById('cancelReasonModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+    }
+    function closeCancellationModal() {
+        var m = document.getElementById('cancelReasonModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    }
+    function submitCancellationRequest() {
+        var reason = document.getElementById('cancelReasonSelect').value;
+        var comment = document.getElementById('cancelCommentText').value.trim();
+        if (!reason) {
+            document.getElementById('cancelReasonSelect').focus();
+            return;
+        }
+        document.getElementById('cancelOrderId').value = _cancelOrderId;
+        document.getElementById('cancelReasonInput').value = reason;
+        document.getElementById('cancelCommentInput').value = comment;
+        document.getElementById('cancelOrderForm').submit();
+    }
+
+    function confirmReceived(orderId, orderNum) {
+        document.getElementById('confirmOrderId').value = orderId;
+        document.getElementById('confirmOrderNum').textContent = '#' + orderNum;
+        var d = document.getElementById('confirmDialog');
+        d.classList.remove('hidden');
+        d.classList.add('flex');
+    }
+    function closeConfirmDialog() {
+        var d = document.getElementById('confirmDialog');
+        d.classList.add('hidden');
+        d.classList.remove('flex');
+    }
+    function submitConfirmReceived() {
+        document.getElementById('confirmReceivedForm').submit();
+    }
+
+    var toast = document.getElementById('orderToast');
+    if (toast) { setTimeout(function() { toast.style.transition = 'opacity 0.5s'; toast.style.opacity = '0'; setTimeout(function() { toast.remove(); }, 500); }, 4000); }
+
     document.addEventListener('DOMContentLoaded', function () {
         var tabBtns = document.querySelectorAll('.tab-btn');
         var tabContents = document.querySelectorAll('.tab-content');
@@ -109,13 +338,13 @@
             btn.addEventListener('click', function () {
                 var targetTab = this.getAttribute('data-tab');
                 tabBtns.forEach(function (b) {
-                    b.classList.remove('bg-[rgb(254,243,199)]', 'text-gray-900', 'font-semibold');
+                    b.classList.remove('be-tab-active', 'text-gray-900', 'font-semibold');
                     b.classList.add('text-gray-500', 'font-medium');
                     b.style.borderBottomColor = 'transparent';
                 });
                 this.classList.remove('text-gray-500', 'font-medium');
-                this.classList.add('bg-[rgb(254,243,199)]', 'text-gray-900', 'font-semibold');
-                this.style.borderBottomColor = '#3b82f6';
+                this.classList.add('be-tab-active', 'text-gray-900', 'font-semibold');
+                this.style.borderBottomColor = '#d97706';
                 tabContents.forEach(function (c) { c.classList.add('hidden'); });
                 var t = document.getElementById('tab-' + targetTab);
                 if (t) t.classList.remove('hidden');
@@ -131,7 +360,7 @@
         });
 
         function initPagination() {
-            var perPage = 10;
+            var perPage = 5;
             var visibleContainer = document.querySelector('.tab-content:not(.hidden)');
             var cards = visibleContainer ? visibleContainer.querySelectorAll('.order-card') : [];
             var total = cards.length;
@@ -142,10 +371,7 @@
                 var start = total === 0 ? 0 : (current - 1) * perPage + 1;
                 var end = Math.min(current * perPage, total);
                 document.getElementById('coPageInfo').textContent = 'Showing ' + start + ' to ' + end + ' of ' + total + ' orders';
-                var btns = '<button onclick="coGoPage(' + (current - 1) + ')" ' + (current === 1 ? 'disabled' : '') + ' class="px-3 py-1.5 text-sm font-medium ' + (current === 1 ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">Previous</button>';
-                for (var p = 1; p <= totalPages; p++) { btns += '<button onclick="coGoPage(' + p + ')" class="px-3 py-1.5 text-sm font-medium ' + (p === current ? 'text-white bg-blue-600' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">' + p + '</button>'; }
-                btns += '<button onclick="coGoPage(' + (current + 1) + ')" ' + (current === totalPages ? 'disabled' : '') + ' class="px-3 py-1.5 text-sm font-medium ' + (current === totalPages ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50') + ' rounded-lg">Next</button>';
-                document.getElementById('coPageBtns').innerHTML = btns;
+                document.getElementById('coPageBtns').innerHTML = window.beBuildCompactPagination(current, totalPages, 'coGoPage');
             }
             window.coGoPage = function(p) { if (p >= 1 && p <= totalPages) { current = p; render(); } };
             render();

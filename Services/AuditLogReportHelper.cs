@@ -8,18 +8,23 @@ namespace BookEase.Services
 {
     public static class AuditLogReportHelper
     {
-        public static MemoryStream GeneratePdf(List<AuditLog> logs)
+        public static MemoryStream GeneratePdf(List<AuditLog> logs, string? webRootPath = null)
         {
+            var logoBytes = LoadLogoBytes(webRootPath);
             var document = Document.Create(container =>
             {
                 container.Page(page =>
                 {
                     page.Size(PageSizes.A4.Landscape());
                     page.Margin(30);
-                    page.Header().Row(row =>
+                    page.Header().Column(col =>
                     {
-                        row.RelativeItem().Text("BookEase — Audit Logs Report").FontSize(16).Bold().FontColor("#1e3a5f");
-                        row.RelativeItem().AlignRight().Text(DateTime.Now.ToString("MMMM dd, yyyy")).FontSize(10).FontColor("#6b7280");
+                        col.Item().Row(row =>
+                        {
+                            row.RelativeItem().Element(c => BrandHeader(c, logoBytes, "Audit Logs Report"));
+                            row.RelativeItem().AlignRight().Text(DateTime.Now.ToString("MMMM dd, yyyy")).FontSize(10).FontColor("#6b7280");
+                        });
+                        col.Item().PaddingTop(8).LineHorizontal(1).LineColor("#e5e7eb");
                     });
                     page.Content().PaddingVertical(10).Table(table =>
                     {
@@ -84,6 +89,39 @@ namespace BookEase.Services
             wb.SaveAs(stream);
             stream.Position = 0;
             return stream;
+        }
+
+        private static void BrandHeader(IContainer container, byte[]? logoBytes, string title)
+        {
+            container.Row(row =>
+            {
+                if (logoBytes != null)
+                {
+                    row.ConstantItem(42).Height(42).AlignMiddle().Image(logoBytes).FitArea();
+                }
+
+                row.RelativeItem().PaddingLeft(logoBytes != null ? 8 : 0).Column(c =>
+                {
+                    c.Item().Text("BookEase").FontSize(18).Bold().FontColor("#1e3a5f");
+                    c.Item().Text(title).FontSize(11).FontColor("#6b7280");
+                });
+            });
+        }
+
+        private static byte[]? LoadLogoBytes(string? webRootPath)
+        {
+            if (string.IsNullOrWhiteSpace(webRootPath))
+            {
+                return null;
+            }
+
+            var logoPath = Path.Combine(webRootPath, "logo.png");
+            if (!File.Exists(logoPath))
+            {
+                return null;
+            }
+
+            return File.ReadAllBytes(logoPath);
         }
     }
 }

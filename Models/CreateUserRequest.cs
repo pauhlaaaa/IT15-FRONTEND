@@ -17,4 +17,10 @@ namespace BookEase.Models
         [RegularExpression("^(Admin|Staff)$", ErrorMessage = "Role must be either 'Admin' or 'Staff'.")]
         public string Role { get; set; } = "Staff";
     }
+
+    public class ToggleStatusRequest
+    {
+        public int UserId { get; set; }
+        public string Status { get; set; } = "Active";
+    }
 }
